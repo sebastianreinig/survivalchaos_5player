@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# OS Specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary & scratch files
+scratch/
+*.tmp
+*.bak
+
+# Build outputs (keep pristine root SurvivalChaosReborn_v1.59c.w3x untouched)
+map/publish/*.w3x
+map/work/
+
+# Compiled native binaries / external tool checkouts
+tools/jass/pjass
+tools/devos-map-doctor/

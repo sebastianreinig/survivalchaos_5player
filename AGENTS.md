@@ -1,0 +1,118 @@
+# AGENTS.md — Survival Chaos Reborn v1.59c (Unofficial Dev & Test Workspace)
+
+## 1. Unofficial Status, Attribution & NO LICENSE Rule
+- **Strictly Unofficial / Private Testing Only:** This workspace exists solely for technical testing (Legacy Warcraft III Patch 1.29.2 / 1.30.4 compatibility research and a planned experimental 5-player prototype).
+- **DO NOT CREATE A `LICENSE` FILE:** Never add `LICENSE`, `LICENSE.md`, or open-source license claims to this repository. The underlying map belongs to its original author and contributors.
+- **Preserve Attribution:** Always retain clear credit to **Stvel** and `https://w3battle.net/map` (plus the official Discord `https://discord.gg/y9JuVjhJZA` and historical roots in *Survival Chaos OZ* by *Sur5al*):
+  > "Survival Chaos Reborn wird von Stvel entwickelt. Diese Website verfolgt jedes Survival Chaos Reborn-Spiel, das im Ladder-Modus gehostet wird." — https://w3battle.net/map
+- **Do not commit or push** to Git remotes unless explicitly requested by the user.
+
+---
+
+## 2. Hard Repository Isolation
+- This workspace is **strictly isolated** in `/Users/sebastian/Documents/survivalchaos_5player`.
+- **NEVER** create, edit, delete, or overwrite files in `/Users/sebastian/Documents/hellhalt_map_dev`, `/Users/sebastian/Documents/hellhalt_elo`, or any other sibling repository.
+- Sibling tools (`hellhalt_map_dev/tools/devos-map-doctor`, `hellhalt_map_dev/tools/jass/pjass`) may only be referenced **read-only** as fallbacks during setup/downporting.
+
+---
+
+## 3. Pristine Base Archive Immutability
+- `map/base/SurvivalChaosReborn_v1.59c.w3x` is the **pristine, read-only baseline** (`93,789,391` bytes, `CRC32 47e5258b`, `SHA-1 81857163e911ad341dd188bff8451b88c7631add`).
+- **NEVER** modify, overwrite, or inject files into `map/base/SurvivalChaosReborn_v1.59c.w3x`.
+- Keep the repository root completely free of `.w3x` files to avoid confusion between the pristine baseline (`map/base/`) and built outputs (`map/publish/`).
+- Always verify baseline integrity via `python3 scripts/extract_map.py --verify` (Gate 1 of `scripts/validate_map.py`).
+- All outputs go exclusively to `map/publish/` (gitignored) via single-pass StormLib delta injection (`scripts/build_map.py`, with automatic `mpqadd` fallback for the `read_only`-protected MPQ header). Never rebuild MPQs from scratch.
+
+---
+
+## 4. Target Warcraft III Versions & Compatibility Rules
+
+### Reforged / 2.0.4 Baseline (`--target reforged`)
+- Original map metadata: `war3map.w3i` format `33`, World Editor `6117`, game version `2.0.4.23745`, `script_lang=0` (JASS), `supported_modes=0x1` (Classic SD), `war3map.w3e` version `12` (`97×97`, 8 B/vertex), `war3map.w3t`/`w3b`/`w3d` format `3`.
+- Static type checking uses `tools/jass/3.0/{common.j,blizzard.j}` with `tools/jass/pjass`.
+- `war3map.j` is located at the MPQ root (`war3map.j`), compiled from **847 WurstScript packages** (210,131 lines, 2,609 functions).
+
+### Legacy Classic (`--target legacy-129` — Patch 1.29.2 / 1.30.4)
+- Target: the **24-player pre-1.31 Classic WC3** line (`1.29.2` / `1.30.4`), **NOT** Patch 1.26a/1.28.5 (which only support 12 players and lack 1.29 `Blz*` unit/ability stat natives).
+- Binary format requirements enforced by `scripts/audit_mpq.py --target legacy-129`:
+  - `war3map.w3i`: format `25`
+  - `war3map.w3e`: version `11` (7 bytes/vertex)
+  - `war3map.{w3u,w3a,w3t,w3b,w3d,w3h,w3q}`: version `<= 2`
+  - Models: all scanned `.mdx` must be version `<= 800` (11 v1200 models are downgraded during build)
+  - Textures: 0 referenced `.dds` files (4 `.dds` bars are converted to `.blp` during build)
+- JASS compatibility & known runtime caveats:
+  - Patch 1.29.2 natively supports the 62 `1.29.x` symbols used by the map (288 occ.).
+  - Post-1.29 symbols (1.30/1.31/1.32+) are shimmed by `devos-map-doctor`'s `version_downport` (including `dv_dmg_register` for `EVENT_PLAYER_UNIT_DAMAGED`/`DAMAGING`) and statically verified with `pjass` against `tools/jass/1.29/{common.j,blizzard.j}`.
+  - **`scripts/legacy_129_patcher.py` Runtime Engine (`sc_l129_*`):** Applied automatically after `devos-map-doctor`'s `1.29.2` downport:
+    - Un-consts & initializes 46 handle constants with distinct `Location(0., 0.)` handles in `sc_l129_Init()` (called at top of `main()`).
+    - **Virtual Frame Engine + Synchronous Native Dialog/Chat UI Bridge** (`-ui`, `-menu`, `-1..-N`, `-legacy`) hooked into `efd()` so Mode Select, Race Pick, Ban menus, Shrines, and Golem Workshop work without 1.31 `framehandle`s.
+    - **Leak-free DDS Bridge** wiring `dsA()`'s `EVENT_PLAYER_UNIT_DAMAGING`/`DAMAGED` to per-unit `EVENT_UNIT_DAMAGED` with 90s dead-unit cleanup + `sc_l129_UnitDamageTarget` call-stack tracking (119 call sites wrapped).
+    - **Ability Cooldown Tracker** bridging `BlzStartUnitAbilityCooldown`, `BlzGetUnitAbilityCooldownRemaining` (22 sites), and `BlzEndUnitAbilityCooldown` (2 sites).
+    - **Unit/Ability Field Emulation** (0.5s HP/Mana regen bonus timer, `UNIT_WEAPON_RF_ATTACK_RANGE`, `UNIT_IF_TARGETED_AS` structure bit, `UNIT_RF_SCALING_VALUE`, `ABILITY_RLF_*` defaults).
+    - **`SCRDY` Startup Gate Bypass:** Structurally patches `YOm` so games do not hang on `"WAITING FOR PLAYERS"` (disable with `--no-bypass-scrdy`).
+  - Statically verified with `pjass` against `tools/jass/1.29/{common.j,blizzard.j}` (0 errors, `224,183` lines) and StormLib MPQ read-back (`audit_mpq.py --target legacy-129`).
+  - Live in-game playtesting in WC3 1.29.2 / 1.30.4 is still recommended to verify dialog button label clarity and balance behavior on every sub-menu.
+
+---
+
+## 5. JASS, SLK & Text Table Safety Rules
+1. **Zero Duplicate Functions:** `war3map.j` must maintain strictly balanced `globals`/`endglobals`, balanced `function`/`endfunction`, zero duplicate function names, and both `config()` and `main()`.
+2. **String Escape Safety:** Never introduce unescaped single backslashes inside JASS string literals (use `\\` for paths).
+3. **Strict Windows CRLF (`\r\n`):** Keep CRLF line endings on `war3map.wts`, `war3mapSkin.txt`, `war3mapMisc.txt`, `TableLayout.toc`, `TableLayout.fdf`, `Units/AbilityData.slk`, and `Units/CampaignAbilityFunc.txt`.
+4. **SYLK `B;X/Y` Bounds:** `Units/AbilityData.slk` uses `B;X<cols>;Y<rows>;D0` ordering (both `X;Y` and `Y;X` are valid in our checker). Always keep `B;X >= max C;X` and `B;Y >= max C;Y` to avoid WC3 load hangs.
+5. **Read-Only External QA:** Always invoke `devos-map-doctor` through `scripts/map_doctor_audit.py` for inspection; never run mutating doctor commands directly on the pristine archive or `map/extract/`.
+6. **Mandatory Build Hashes:** Every build run emits CRC32 + SHA-1 JSON metadata for each output `.w3x`.
+
+---
+
+## 6. Standard Workspace Commands
+
+```bash
+# 1. Provision pjass and Patch 1.29 / 3.0 JASS headers (add --with-doctor to clone locally)
+bash scripts/setup_tools.sh
+
+# 2. Extract core editable sources from pristine base archive (or verify hashes)
+python3 scripts/extract_map.py
+python3 scripts/extract_map.py --verify
+
+# 3. Analyze archive metadata, patch symbol breakdown, and 4-player hotspots
+python3 scripts/analyze_map.py
+python3 scripts/analyze_map.py --json
+
+# 4. Fast JASS symbol lookup (FourCC <-> decimal <-> Wurst $hex, functions, globals, packages)
+python3 scripts/jass_index.py summary
+python3 scripts/jass_index.py fourcc '$7564756d'
+python3 scripts/jass_index.py package Race
+python3 scripts/jass_index.py players
+
+# 5. Read-only DevosMapDoctor audit
+python3 scripts/map_doctor_audit.py check
+python3 scripts/map_doctor_audit.py card
+
+# 6. Validate extracted workspace (8 gates incl. pjass 3.0)
+python3 scripts/validate_map.py
+
+# 7. Build Reforged dev & Legacy 1.29/1.30 test archives
+python3 scripts/build_map.py --target reforged
+python3 scripts/build_map.py --target legacy-129
+python3 scripts/build_map.py --target both
+
+# 8. Post-build StormLib MPQ integrity audit
+python3 scripts/audit_mpq.py --target reforged
+python3 scripts/audit_mpq.py --target legacy-129
+
+# 9. Automated test suite
+python3 -m unittest discover -s tests -v
+```
+
+---
+
+## 7. Notes for Upcoming 5-Player Conversion (Not Started Yet)
+- Current player architecture uses a **stride-of-4 layout** across 16 slots:
+  - Yellow: `[0, 4, 8, 12]`
+  - Red: `[1, 5, 9, 13]`
+  - Blue: `[2, 6, 10, 14]`
+  - Green: `[3, 7, 11, 15]`
+  - Extra/neutral slots: `16..23`
+- WC3 1.29+, 1.30+, and Reforged support **24 player slots** (`0..23`), so 5 human players + 15 lane bots (`20` slots total) fits natively (with stride-of-5 or dedicated slot mapping), leaving neutral slots `20..23` free.
+- Terrain is a `96×96` square (`97×97` vertices, playable `92×92`), so the physical 5-base geometry is a dedicated design step before modifying `war3map.j` or `war3map.w3e`.

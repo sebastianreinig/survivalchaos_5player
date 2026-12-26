@@ -1,0 +1,151 @@
+{
+  "base_archive": {
+    "filename": "SurvivalChaosReborn_v1.59c.w3x",
+    "size": 93789391,
+    "crc32": "47e5258b",
+    "sha1": "81857163e911ad341dd188bff8451b88c7631add"
+  },
+  "extracted_at_utc": "2026-12-26T15:39:32Z",
+  "file_count": 23,
+  "missing": [],
+  "files": {
+    "war3map.j": {
+      "size": 4871928,
+      "crc32": "45bb33c4",
+      "sha1": "8c3f6e511b2976d2a6b63ef7cd41508b4da8b0fe",
+      "mpq_path": "war3map.j"
+    },
+    "war3map.w3i": {
+      "size": 1176,
+      "crc32": "49089b4c",
+      "sha1": "654cb1e0ce1bfe9515e1050dc7bff8c642b4a185",
+      "mpq_path": "war3map.w3i"
+    },
+    "war3map.wts": {
+      "size": 2211,
+      "crc32": "20efc8e3",
+      "sha1": "c7757542e7f015e496f2fd9a590bacbd103a6635",
+      "mpq_path": "war3map.wts"
+    },
+    "war3map.w3e": {
+      "size": 75341,
+      "crc32": "f6559b63",
+      "sha1": "27c1c078f68059891752219006396ec2075c5d96",
+      "mpq_path": "war3map.w3e"
+    },
+    "war3map.wpm": {
+      "size": 147472,
+      "crc32": "68efc22a",
+      "sha1": "c0376e57827286a5483f49ee09678d61f3bace48",
+      "mpq_path": "war3map.wpm"
+    },
+    "war3map.shd": {
+      "size": 147456,
+      "crc32": "d2db4a7d",
+      "sha1": "bf5dd859adc0841f856a05c125d5eb85dc8ab545",
+      "mpq_path": "war3map.shd"
+    },
+    "war3map.mmp": {
+      "size": 152,
+      "crc32": "dd99d97a",
+      "sha1": "9bd72868109a42f0c4f1d2ccb5c2126f88079856",
+      "mpq_path": "war3map.mmp"
+    },
+    "war3map.doo": {
+      "size": 201552,
+      "crc32": "a8ca9a93",
+      "sha1": "328cb09d4126119fcba78aabfdcb00c4781aa377",
+      "mpq_path": "war3map.doo"
+    },
+    "war3map.w3u": {
+      "size": 1581047,
+      "crc32": "ff24a15f",
+      "sha1": "83d66cfe86156181ab22480b4f2e8356b2bae2a0",
+      "mpq_path": "war3map.w3u"
+    },
+    "war3map.w3a": {
+      "size": 3126262,
+      "crc32": "ac766ca9",
+      "sha1": "19cb9c8c0dda8836d162e2cdefecdb932747e244",
+      "mpq_path": "war3map.w3a"
+    },
+    "war3map.w3t": {
+      "size": 164752,
+      "crc32": "7e0e8c58",
+      "sha1": "973695e22ea2a4fb597c49d5020418c9f4628234",
+      "mpq_path": "war3map.w3t"
+    },
+    "war3map.w3b": {
+      "size": 586,
+      "crc32": "597285f2",
+      "sha1": "f75b2edae81784fced7d0eaf938047c5788d5e9f",
+      "mpq_path": "war3map.w3b"
+    },
+    "war3map.w3d": {
+      "size": 3468,
+      "crc32": "199bb2a2",
+      "sha1": "5c8df97bf76d6da5a227d9f68db8cc5957786384",
+      "mpq_path": "war3map.w3d"
+    },
+    "war3map.w3h": {
+      "size": 163185,
+      "crc32": "91c75fa9",
+      "sha1": "13bb36790ece8ec9a99c64fcae06466f5b7172f6",
+      "mpq_path": "war3map.w3h"
+    },
+    "war3map.w3q": {
+      "size": 1359025,
+      "crc32": "135e036d",
+      "sha1": "2a2cd3e159735981e4163192e8058ec0155e15e7",
+      "mpq_path": "war3map.w3q"
+    },
+    "war3mapSkin.txt": {
+      "size": 6142,
+      "crc32": "810b4faa",
+      "sha1": "9dc2f93ed886fdbd70201632c1371725b1b25329",
+      "mpq_path": "war3mapSkin.txt"
+    },
+    "war3mapMisc.txt": {
+      "size": 1813,
+      "crc32": "92ded634",
+      "sha1": "8e8c7a6a1e7a004adb408a431a59f9f9116401d8",
+      "mpq_path": "war3mapMisc.txt"
+    },
+    "war3mapMap.blp": {
+      "size": 17476,
+      "crc32": "dc106782",
+      "sha1": "48173fbc69deb0cfc1af0e515c33c1f0c7d25a40",
+      "mpq_path": "war3mapMap.blp"
+    },
+    "war3mapPreview.tga": {
+      "size": 65263,
+      "crc32": "1d9c3e77",
+      "sha1": "0a7e94c818346b43e1eec1e43e208f24b02211cb",
+      "mpq_path": "war3mapPreview.tga"
+    },
+    "TableLayout.toc": {
+      "size": 19,
+      "crc32": "7972632b",
+      "sha1": "c21eb814fd8e5ce326201f75a4393954c69b0886",
+      "mpq_path": "TableLayout.toc"
+    },
+    "TableLayout.fdf": {
+      "size": 12396,
+      "crc32": "454738f2",
+      "sha1": "abbc3197d334994c3b4b192de19acd6ac899361a",
+      "mpq_path": "TableLayout.fdf"
+    },
+    "Units/AbilityData.slk": {
+      "size": 10229146,
+      "crc32": "dafe41d3",
+      "sha1": "872a994ec1856c58daa385db612bda51ae3ef8be",
+      "mpq_path": "Units\\AbilityData.slk"
+    },
+    "Units/CampaignAbilityFunc.txt": {
+      "size": 1706760,
+      "crc32": "97e2724a",
+      "sha1": "77073f2e03d9ec8fcf553b33b3cc4335a07a7602",
+      "mpq_path": "Units\\CampaignAbilityFunc.txt"
+    }
+  }
+}
