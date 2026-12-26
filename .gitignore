@@ -14,8 +14,8 @@ scratch/
 *.tmp
 *.bak
 
-# Build outputs (keep pristine root SurvivalChaosReborn_v1.59c.w3x untouched)
-map/publish/*.w3x
+# Build outputs (track Legacy test build in map/publish/ for collaborators; ignore Reforged dev duplicate & scratch work)
+map/publish/*DEV_REFORGED*.w3x
 map/work/
 
 # Compiled native binaries / external tool checkouts

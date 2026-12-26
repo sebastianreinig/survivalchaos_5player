@@ -25,11 +25,11 @@
 | **Basis-Map (`v1.59c`)** | ✅ Unverändert gesichert | `map/base/SurvivalChaosReborn_v1.59c.w3x` (`93.789.391` B, `CRC32 47e5258b`) — Repo-Root frei von `.w3x` |
 | **Analyse & Extraktion** | ✅ Fertig | 23 Kerndateien in `map/extract/` + [`docs/MAP_ANALYSIS.md`](docs/MAP_ANALYSIS.md) |
 | **Build-Target `reforged`** | ✅ Verifiziert | `map/publish/SurvivalChaosReborn_v1.59c_DEV_REFORGED.w3x`, `pjass 3.0` (`226.182` Zeilen) & MPQ-Audit PASS |
-| **Build-Target `legacy-129`** | ✅ Runtime-Engine & `pjass` PASS | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` (`98.221.150` B, `CRC32 f0c68e60`, `SHA-1 d318efa2...`): `w3i v25`, `w3e v11`, `w3t/w3b/w3d v2`, **0 MDX > v800**, **0 DDS**, `SCRDY`-Bypass, **Virtual Frame → Dialog/Chat-UI-Bridge (`-ui`, `-1..-N`, `-legacy`)**, **DDS-Bridge**, **Cooldown-Tracker**, **Field-/Regen-Emulation**, `pjass 1.29` (`224.183` Zeilen) PASS |
+| **Build-Target `legacy-129`** | ✅ Spielbare Test-Map im Repo | [`map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x`](map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x) (`98.221.150` B, `CRC32 f0c68e60`, `SHA-1 d318efa2...`): `w3i v25`, `w3e v11`, `w3t/w3b/w3d v2`, **0 MDX > v800**, **0 DDS**, `SCRDY`-Bypass, **Virtual Frame → Dialog/Chat-UI-Bridge (`-ui`, `-1..-N`, `-legacy`)**, **DDS-Bridge**, **Cooldown-Tracker**, **Field-/Regen-Emulation**, `pjass 1.29` (`224.183` Zeilen) PASS |
 | **In-Game-Feinschliff (1.29/1.30)** | ⏳ Testspiel empfohlen | Statisch & strukturell komplett; reales Testspiel in WC3 1.29.2 / 1.30.4 zur Prüfung der Dialog-Labels & Shims empfohlen |
-| **5-Spieler-Umbau** | ⏳ Geplant | Slot-Plan (`5 + 15 Bots = 20/24 Slots`) & Hotspots analysiert, noch nicht editiert |
+| **5-Spieler-Umbau** | ⏳ Geplant | Vollständiger Plan & Design-Entscheidungen im Handover: [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md) |
 
-Eine vollständige technische Auswertung (Binärformate, Patch-Native-Matrix, WurstScript-Pakete und 5-Spieler-Hotspots) findest du in **[`docs/MAP_ANALYSIS.md`](docs/MAP_ANALYSIS.md)**. Die Arbeitsregeln stehen in **[`AGENTS.md`](AGENTS.md)**.
+Eine vollständige technische Auswertung (Binärformate, Patch-Native-Matrix, WurstScript-Pakete und 5-Spieler-Hotspots) findest du in **[`docs/MAP_ANALYSIS.md`](docs/MAP_ANALYSIS.md)**. Änderungen und Build-Hashes werden in **[`CHANGELOG.md`](CHANGELOG.md)** geführt; Zusammenarbeit & Aufgabenpakete laufen über **[`handover/`](handover/README.md)**. Die verbindlichen Arbeitsregeln stehen in **[`AGENTS.md`](AGENTS.md)**.
 
 ---
 
@@ -84,15 +84,20 @@ python3 -m unittest discover -s tests -v
 
 ```text
 survivalchaos_5player/
-├── AGENTS.md                        # Regeln für Entwicklung, Isolation & Kompatibilität
+├── AGENTS.md                        # Regeln für Entwicklung, Isolation, Changelog & Handover
+├── CHANGELOG.md                     # Änderungs- & Build-Hash-Log gegenüber Baseline v1.59c
 ├── README.md                        # Diese Übersicht
 ├── docs/
 │   └── MAP_ANALYSIS.md              # Vollständige technische Analyse & 5-Spieler-Voranalyse
+├── handover/
+│   ├── README.md                    # Protokoll für Zusammenarbeit (TASK.md -> REPORT.md)
+│   └── 2026-12-26_5player_conversion_plan/
+│       └── TASK.md                  # 5-Spieler-Umbauplan & Phase-0 Legacy-Abnahme
 ├── map/
 │   ├── base/
 │   │   └── SurvivalChaosReborn_v1.59c.w3x  # Unveränderte, schreibgeschützte Baseline-Map
 │   ├── extract/                     # Extrahierte Kerndateien + MANIFEST.json (23 Dateien)
-│   └── publish/                     # Gebaute Test-Maps (gitignored)
+│   └── publish/                     # Legacy-Test-Map im Git tracked (*DEV_REFORGED*.w3x gitignored)
 ├── scripts/
 │   ├── setup_tools.sh               # Provisioniert pjass + JASS-Header (1.29 & 3.0)
 │   ├── extract_map.py               # Read-only StormLib-Extraktor & Hash-Prüfung

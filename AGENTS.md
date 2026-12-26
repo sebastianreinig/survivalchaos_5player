@@ -21,7 +21,7 @@
 - **NEVER** modify, overwrite, or inject files into `map/base/SurvivalChaosReborn_v1.59c.w3x`.
 - Keep the repository root completely free of `.w3x` files to avoid confusion between the pristine baseline (`map/base/`) and built outputs (`map/publish/`).
 - Always verify baseline integrity via `python3 scripts/extract_map.py --verify` (Gate 1 of `scripts/validate_map.py`).
-- All outputs go exclusively to `map/publish/` (gitignored) via single-pass StormLib delta injection (`scripts/build_map.py`, with automatic `mpqadd` fallback for the `read_only`-protected MPQ header). Never rebuild MPQs from scratch.
+- All outputs go exclusively to `map/publish/` via single-pass StormLib delta injection (`scripts/build_map.py`, with automatic `mpqadd` fallback for the `read_only`-protected MPQ header). `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` is **tracked in Git** so testers can pull and play directly; `*DEV_REFORGED*.w3x` and `map/work/` remain gitignored. Never rebuild MPQs from scratch.
 
 ---
 
@@ -107,12 +107,22 @@ python3 -m unittest discover -s tests -v
 
 ---
 
-## 7. Notes for Upcoming 5-Player Conversion (Not Started Yet)
+## 7. Changelog & Handover Collaboration Protocol
+1. **`CHANGELOG.md` (mandatory on changes):** Every functional change to `map/extract/`, `scripts/`, the Legacy 1.29/1.30 runtime engine, tests, or future 5-player work MUST be recorded in root [`CHANGELOG.md`](CHANGELOG.md) under `[Unreleased]` or a dated heading (`YYYY-MM-DD`), grouped into **Added / Changed / Fixed / Legacy 1.29–1.30 / 5-Player / Docs & Tooling**. Whenever a `.w3x` output changes, log its filename, byte size, `CRC32`, and `SHA-1`.
+2. **`handover/` (collaboration between developers, testers, machines & agents):**
+   - Put every self-contained task, review, playtest checklist, or design plan in `handover/<YYYY-MM-DD>_<slug>/TASK.md` (never inside `map/`), and index it in [`handover/README.md`](handover/README.md).
+   - Receivers answer with `REPORT.md` in the same folder and update `Status:` (`OPEN` → `IN PROGRESS` → `DONE` / `BLOCKED` / `OBSOLETE`).
+   - Exchange solely via Git; **never place secrets, tokens, or credentials** in `handover/`.
+
+---
+
+## 8. Notes for Upcoming 5-Player Conversion (Planned — Not Started Yet)
+- Full collaborative blueprint, open design decisions (`D1–D4`), Phase-0 Legacy checklist, risk log, and `REPORT.md` template live in [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md).
 - Current player architecture uses a **stride-of-4 layout** across 16 slots:
   - Yellow: `[0, 4, 8, 12]`
   - Red: `[1, 5, 9, 13]`
   - Blue: `[2, 6, 10, 14]`
   - Green: `[3, 7, 11, 15]`
-  - Extra/neutral slots: `16..23`
+  - Extra/neutral slots: `16..23` (note `Player(16..19)` vision/ally helpers must be moved before using Stride of 5!).
 - WC3 1.29+, 1.30+, and Reforged support **24 player slots** (`0..23`), so 5 human players + 15 lane bots (`20` slots total) fits natively (with stride-of-5 or dedicated slot mapping), leaving neutral slots `20..23` free.
 - Terrain is a `96×96` square (`97×97` vertices, playable `92×92`), so the physical 5-base geometry is a dedicated design step before modifying `war3map.j` or `war3map.w3e`.
