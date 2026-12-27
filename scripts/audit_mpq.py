@@ -32,6 +32,59 @@ CRLF_FILES = [
     "Units\\CampaignAbilityFunc.txt",
 ]
 OBJECT_EXTS = ("w3u", "w3a", "w3t", "w3b", "w3d", "w3h", "w3q")
+LEVEL_OBJECT_EXTS = {"w3a", "w3d", "w3q"}
+LEGACY_OBJ_STR_LIMIT = 1000
+
+
+def _check_obj_string_lengths(raw_bytes, ext, limit=LEGACY_OBJ_STR_LIMIT):
+    """Parses a v2 WC3 object file and verifies all NUL-terminated strings are <= limit bytes."""
+    if len(raw_bytes) < 4:
+        return 0, [f"war3map.{ext}: truncated header ({len(raw_bytes)} B)"]
+    ver = struct.unpack_from("<I", raw_bytes, 0)[0]
+    if ver > 2:
+        return 0, [f"war3map.{ext}: expected v<=2 for legacy string scan, got v{ver}"]
+    is_lvl = ext in LEVEL_OBJECT_EXTS
+    off = 4
+    max_len = 0
+    violations = []
+    for tname in ("orig", "custom"):
+        if off + 4 > len(raw_bytes):
+            return max_len, [f"war3map.{ext}: truncated {tname} count at {off:#x}"]
+        n_obj = struct.unpack_from("<I", raw_bytes, off)[0]
+        off += 4
+        for oi in range(n_obj):
+            if off + 12 > len(raw_bytes):
+                return max_len, [f"war3map.{ext}: truncated {tname}[{oi}] header at {off:#x}"]
+            oid = raw_bytes[off : off + 4].decode("latin1")
+            nid = raw_bytes[off + 4 : off + 8].decode("latin1")
+            n_mod = struct.unpack_from("<I", raw_bytes, off + 8)[0]
+            off += 12
+            for mi in range(n_mod):
+                if off + 8 > len(raw_bytes):
+                    return max_len, [f"war3map.{ext}: truncated mod {mi} in {oid}/{nid}"]
+                fid = raw_bytes[off : off + 4].decode("latin1")
+                vtype = struct.unpack_from("<I", raw_bytes, off + 4)[0]
+                off += 8
+                if is_lvl:
+                    off += 8
+                if vtype in (0, 1, 2):
+                    off += 4
+                elif vtype == 3:
+                    z = raw_bytes.find(b"\x00", off)
+                    if z < 0:
+                        return max_len, [f"war3map.{ext}: unterminated string in {oid}/{nid}.{fid}"]
+                    slen = z - off
+                    if slen > max_len:
+                        max_len = slen
+                    if slen > limit:
+                        violations.append(f"{tname} #{oi} {oid}/{nid}.{fid}: {slen} B > {limit} B")
+                    off = z + 1
+                else:
+                    return max_len, [f"war3map.{ext}: invalid vtype={vtype} in {oid}/{nid}.{fid}"]
+                off += 4
+    if off != len(raw_bytes):
+        return max_len, [f"war3map.{ext}: trailing bytes ({len(raw_bytes) - off} B)"]
+    return max_len, violations
 
 
 def _load_stormlib():
@@ -221,6 +274,23 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
             for ext, ver in obj_vers.items():
                 if ver > 2:
                     errors.append(f"Legacy 1.29/1.30 requires war3map.{ext} version <= 2, got {ver}")
+            obj_max_str = 0
+            obj_str_violations = []
+            for ext in OBJECT_EXTS:
+                d = read_mpq_file(storm, h_mpq, f"war3map.{ext}")
+                if not d:
+                    continue
+                ml, viol = _check_obj_string_lengths(d, ext, limit=LEGACY_OBJ_STR_LIMIT)
+                if ml > obj_max_str:
+                    obj_max_str = ml
+                obj_str_violations.extend(viol)
+            details["object_max_str_len"] = obj_max_str
+            details["object_str_violations"] = obj_str_violations
+            if obj_str_violations:
+                errors.append(
+                    f"Legacy object string limit exceeded ({len(obj_str_violations)} violation(s), max={obj_max_str} B): "
+                    f"{obj_str_violations[:3]}"
+                )
             mdx_checked, mdx_gt800, dds_found = _scan_asset_refs(storm, h_mpq)
             details["mdx_checked"] = mdx_checked
             details["mdx_gt_800"] = mdx_gt800
@@ -258,6 +328,10 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
             print("  [OK] Units\\AbilityData.slk SYLK B;X/Y bounds valid")
             print(f"  [OK] w3i fmt={details['w3i_format']}, w3e ver={details['w3e_version']}, objects={details['object_versions']}")
             if target in ("legacy-129", "legacy"):
+                print(
+                    f"  [OK] Legacy object string limit: max={details.get('object_max_str_len', 0)} B "
+                    f"(<= {LEGACY_OBJ_STR_LIMIT} B across 7 object files)"
+                )
                 print(f"  [OK] Legacy asset check: {details.get('mdx_checked', 0)} MDX checked, {len(details.get('mdx_gt_800', []))} > v800, {len(details.get('dds_present', []))} DDS")
         for w in warnings:
             print(f"  [WARN] {w}")

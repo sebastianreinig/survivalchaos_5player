@@ -94,6 +94,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             self.assertLessEqual(ver, 2, f"{ext} version {ver} > 2")
         self.assertEqual(details["mdx_gt_800"], [])
         self.assertEqual(details["dds_present"], [])
+        self.assertLessEqual(details["object_max_str_len"], 1000)
 
         # Extract war3map.j from legacy archive and check pjass 1.29 + SCRDY bypass
         storm = _load_stormlib()
@@ -213,6 +214,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             self.assertLessEqual(ver, 2, f"{ext} version {ver} > 2")
         self.assertEqual(details["mdx_gt_800"], [])
         self.assertEqual(details["dds_present"], [])
+        self.assertLessEqual(details["object_max_str_len"], 1000)
 
         storm = _load_stormlib()
         h_mpq = ctypes.c_void_p()

@@ -12,7 +12,7 @@
 | Target | Datei | Größe | CRC32 | SHA-1 | `pjass` | MPQ-Audit |
 |---|---|---:|---|---|---|---|
 | `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.045.037` B | `1ec3f499` | `3ee250b23b64e753f41680d7a4fd5e2b6ad73ecb` | `pjass 3.0`: `225.684` Z. PASS | PASS (`w3i=33`, `w3e=12`, `161×161`, `24`P/`6`F, `doo=24` B) |
-| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.416.598` B | `d3855aca` | `c725305949f4f1d3b014e8a80e00b6bec98dec41` | `pjass 1.29` (`223.685` Z.) + `1.30` (`223.767` Z.) PASS | PASS (`w3i=25`, `w3e=11`, `161×161`, `24`P/`6`F, obj `<=2`, `939` MDX `0 > v800`, `0` DDS) |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.929.840` B | `cef249c8` | `c33991a012b5bd19e025704c77fde1dafa137f90` | `pjass 1.29` (`223.685` Z.) + `1.30` (`223.767` Z.) PASS | PASS (`w3i=25`, `w3e=11`, `161×161`, `24`P/`6`F, obj `<=2`, `w3u` max `985` B, `939` MDX `0 > v800`, `0` DDS) |
 
 > **Pristine Baseline (`map/base/SurvivalChaosReborn_v1.59c.w3x`)** ist unverändert (`93.789.391` B, `CRC32 47e5258b`, `SHA-1 81857163e911ad341dd188bff8451b88c7631add`).  
 > Die bestehenden 4-Spieler-Targets (`reforged`, `legacy-129`, `both`) blieben unangetastet und bestehen alle Tests.
@@ -36,6 +36,7 @@
   - `unconst_handles`: `44`, `dropped_130_globals`: `["ANIM_TYPE_DEATH", "ANIM_TYPE_DECAY"]`, `removed_130_funcs`: `["BlzGetUnitZ", "BlzPlaySpecialEffect", "ConvertAnimType"]`, `stubs_upgraded`: `39`, `dsa_hooked`: `true`, `efd_hooked`: `true`, `wrapped_UnitDamageTarget`: `119`, `wrapped_CdRemaining`: `22`, `wrapped_EndCd`: `2`, `wrapped_GetUnitZ`: `4`, `wrapped_PlaySpecialEffect`: `2`, `main_init_injected`: `true`, `scrdy_status`: `patched YOm (prep=Rs, ready=hcT)`.
   - Alle 6 Player-Indexgrenzen auf `0..5` (`exitwhen i > 5`, `if pid < 0 or pid > 5 then`).
   - **WC3 1.30.4-Kollisionsfix (`todo/War3Log.txt`):** `ANIM_TYPE_DEATH`/`DECAY`, `BlzGetUnitZ`, `BlzPlaySpecialEffect` und `ConvertAnimType` kollidierten mit Patch `1.30.0.9655`; entfernt/umgeleitet und nun zusätzlich mit **`pjass 1.30`** (`tools/jass/1.30/{common.j,blizzard.j}`) abgesichert.
+  - **WC3 1.30.1 `war3map.w3u` 1.024-Byte-Buffer-Crashfix (`todo/argh.zip`):** `ACCESS_VIOLATION` beim Start auf `orig #44 oshy` (`utub` = `1.226` B); `sanitize_legacy_obj_strings()` kürzt **13 Strings** in `war3map.w3u` auf `<= 985` B (permanenter `<= 1.000`-B-Audit-Gate in `audit_mpq.py` + `test_map_pipeline.py`).
 - **Build-Integration (`scripts/build_map.py`):**
   - Neue CLI-Targets: `--target hex6p-reforged`, `--target hex6p-legacy-129`, `--target hex6p-both`.
   - Downport via `devos-map-doctor` (`1.29.2`, `6 file(s) rewritten, 0 removed`, `1` Warnung: `"pjass was not run (no pjass)"` — durch unseren eigenen `pjass 1.29`-Hard-Gate abgedeckt).

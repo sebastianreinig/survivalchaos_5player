@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -32,7 +33,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from analyze_map import parse_w3e, parse_w3i  # noqa: E402
-from audit_mpq import audit_archive, read_mpq_file  # noqa: E402
+from audit_mpq import LEVEL_OBJECT_EXTS, OBJECT_EXTS, audit_archive, read_mpq_file  # noqa: E402
 from extract_map import DEFAULT_BASE_MAP, DEFAULT_OUT_DIR, MANIFEST_NAME, STORMLIB_PATH  # noqa: E402
 from legacy_129_patcher import apply_legacy_129_runtime  # noqa: E402
 from validate_map import run_pjass, validate_all  # noqa: E402
@@ -263,6 +264,120 @@ def patch_scrdy_gate(jass_text):
     return new_text, True, f"patched {fn_name} (prep={rs_var}, ready={hct_var})"
 
 
+def _truncate_wc3_string(s_bytes, max_len=990):
+    """Safely truncates a WC3 latin1 tooltip string without splitting |cXXXXXXXX / |r / |n tags."""
+    if len(s_bytes) <= max_len:
+        return s_bytes
+    cut = max_len - 5  # room for "|r..."
+    window_start = max(0, cut - 120)
+    nl_pos = s_bytes.rfind(b"|n", window_start, cut)
+    if nl_pos == -1:
+        nl_pos = s_bytes.rfind(b"|N", window_start, cut)
+    sp_pos = s_bytes.rfind(b" ", window_start, cut)
+    if nl_pos >= window_start:
+        prefix = s_bytes[:nl_pos]
+    elif sp_pos >= window_start:
+        prefix = s_bytes[:sp_pos]
+    else:
+        prefix = s_bytes[:cut]
+
+    # Step back past any partial WC3 escape code at the tail (| or |c + <8 hex chars)
+    last_pipe = prefix.rfind(b"|")
+    if last_pipe != -1:
+        tail = prefix[last_pipe:]
+        if len(tail) == 1:
+            prefix = prefix[:last_pipe]
+        elif len(tail) < 10 and tail[1:2].lower() == b"c":
+            prefix = prefix[:last_pipe]
+    prefix = prefix.rstrip(b" ")
+
+    opens = len(re.findall(rb"\|[cC][0-9a-fA-F]{8}", prefix))
+    closes = len(re.findall(rb"\|[rR]", prefix))
+    out = prefix + (b"|r..." if opens > closes else b"...")
+    assert len(out) <= max_len, f"Truncated string still too long: {len(out)} > {max_len}"
+    assert b"\x00" not in out
+    return out
+
+
+def sanitize_legacy_obj_strings(raw_bytes, ext, max_len=990):
+    """Trims vtype==3 strings exceeding max_len in a v2 WC3 object file (1024-byte 1.29/1.30 buffer fix)."""
+    if len(raw_bytes) < 4:
+        raise ValueError(f"war3map.{ext}: truncated header ({len(raw_bytes)} B)")
+    ver = struct.unpack_from("<I", raw_bytes, 0)[0]
+    if ver > 2:
+        raise ValueError(f"war3map.{ext}: expected v<=2, got v{ver}")
+    is_lvl = ext in LEVEL_OBJECT_EXTS
+    out = bytearray(raw_bytes[:4])
+    off = 4
+    trimmed = 0
+    max_before = 0
+    max_after = 0
+
+    for tname in ("orig", "custom"):
+        if off + 4 > len(raw_bytes):
+            raise ValueError(f"war3map.{ext}: truncated {tname} count at {off:#x}")
+        n_obj = struct.unpack_from("<I", raw_bytes, off)[0]
+        out += raw_bytes[off : off + 4]
+        off += 4
+        for oi in range(n_obj):
+            if off + 12 > len(raw_bytes):
+                raise ValueError(f"war3map.{ext}: truncated {tname}[{oi}] header at {off:#x}")
+            n_mod = struct.unpack_from("<I", raw_bytes, off + 8)[0]
+            out += raw_bytes[off : off + 12]
+            off += 12
+            for mi in range(n_mod):
+                hdr_len = 16 if is_lvl else 8
+                if off + hdr_len > len(raw_bytes):
+                    raise ValueError(f"war3map.{ext}: truncated mod {mi} in {tname}[{oi}]")
+                vtype = struct.unpack_from("<I", raw_bytes, off + 4)[0]
+                out += raw_bytes[off : off + hdr_len]
+                off += hdr_len
+                if vtype in (0, 1, 2):
+                    out += raw_bytes[off : off + 4]
+                    off += 4
+                elif vtype == 3:
+                    z = raw_bytes.find(b"\x00", off)
+                    if z < 0:
+                        raise ValueError(f"war3map.{ext}: unterminated string in {tname}[{oi}] mod {mi}")
+                    s_bytes = raw_bytes[off:z]
+                    if len(s_bytes) > max_before:
+                        max_before = len(s_bytes)
+                    if len(s_bytes) > max_len:
+                        s_bytes = _truncate_wc3_string(s_bytes, max_len=max_len)
+                        trimmed += 1
+                    if len(s_bytes) > max_after:
+                        max_after = len(s_bytes)
+                    out += s_bytes + b"\x00"
+                    off = z + 1
+                else:
+                    raise ValueError(f"war3map.{ext}: invalid vtype={vtype} in {tname}[{oi}] mod {mi}")
+                out += raw_bytes[off : off + 4]
+                off += 4
+
+    if off != len(raw_bytes):
+        raise ValueError(f"war3map.{ext}: unparsed trailing bytes ({len(raw_bytes) - off} B)")
+    return bytes(out), trimmed, max_before, max_after
+
+
+def _collect_sanitized_obj_pairs(storm, h_mpq, tmp_dir, max_len=990):
+    """Reads all 7 object files from open MPQ handle and emits temp files for any trimmed > max_len."""
+    pairs = []
+    stats = {}
+    for ext in OBJECT_EXTS:
+        raw = read_mpq_file(storm, h_mpq, f"war3map.{ext}")
+        if not raw:
+            continue
+        cleaned, trimmed, max_b, max_a = sanitize_legacy_obj_strings(raw, ext, max_len=max_len)
+        if trimmed > 0:
+            tmp_path = os.path.join(tmp_dir, f"war3map.{ext}")
+            with open(tmp_path, "wb") as f:
+                f.write(cleaned)
+            pairs.append((tmp_path, f"war3map.{ext}"))
+            stats[ext] = {"trimmed": trimmed, "max_before": max_b, "max_after": max_a}
+            print(f"[INFO] Sanitized {trimmed} oversized string(s) in war3map.{ext} (max {max_b} B -> {max_a} B)")
+    return pairs, stats
+
+
 def build_reforged(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out_path=REFORGED_OUT, fix_30_buttonpos=False, skip_audit=False):
     print("\n=== BUILD TARGET: reforged ===")
     ok, _ = validate_all(base_map=base_map, extract_dir=extract_dir, target="reforged", verbose=True)
@@ -335,30 +450,32 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
     for w in port_report.get("warnings", [])[:15]:
         print(f"  [doctor WARN] {w}")
 
-    # Extract downported war3map.j, optionally patch SCRDY startup gate, and verify with pjass 1.29
+    # Extract downported war3map.j + sanitize oversized object strings (>990 B for 1.29/1.30 1024-byte buffer)
     storm = _load_stormlib()
     h_mpq = ctypes.c_void_p()
     if not storm.SFileOpenArchive(out_path.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)):
         raise RuntimeError(f"Failed reading downported archive: {out_path}")
-    try:
-        jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
-    finally:
-        storm.SFileCloseArchive(h_mpq)
-    if not jass_bytes:
-        raise RuntimeError("Downported archive has no war3map.j")
+    with tempfile.TemporaryDirectory() as tmp_obj_dir:
+        try:
+            jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+            obj_pairs, sanitized_obj_stats = _collect_sanitized_obj_pairs(storm, h_mpq, tmp_obj_dir, max_len=990)
+        finally:
+            storm.SFileCloseArchive(h_mpq)
+        if not jass_bytes:
+            raise RuntimeError("Downported archive has no war3map.j")
 
-    jass_text = jass_bytes.decode("latin1")
-    jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy)
-    scrdy_status = rt_stats["scrdy_status"]
-    print(f"[INFO] Legacy 1.29/1.30 runtime engine applied: {json.dumps(rt_stats)}")
+        jass_text = jass_bytes.decode("latin1")
+        jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy)
+        scrdy_status = rt_stats["scrdy_status"]
+        print(f"[INFO] Legacy 1.29/1.30 runtime engine applied: {json.dumps(rt_stats)}")
 
-    with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
-        tmp_jass = tf.name
-        tf.write(jass_text.encode("latin1"))
+        tmp_jass = os.path.join(tmp_obj_dir, "war3map.j")
+        with open(tmp_jass, "wb") as tf:
+            tf.write(jass_text.encode("latin1"))
 
-    try:
-        inject_files(out_path, [(tmp_jass, "war3map.j")])
-        print("[OK] Injected Legacy 1.29/1.30 runtime-patched war3map.j into legacy archive")
+        pairs = [(tmp_jass, "war3map.j"), *obj_pairs]
+        inject_files(out_path, pairs)
+        print(f"[OK] Injected Legacy 1.29/1.30 runtime-patched war3map.j + {len(obj_pairs)} sanitized object file(s)")
 
         pj_ok, pj_out = run_pjass(tmp_jass, target="legacy-129")
         if not pj_ok:
@@ -369,15 +486,13 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
         if not pj130_ok:
             raise RuntimeError(f"pjass 1.30 validation FAILED:\n{pj130_out[:2000]}")
         print(f"[OK] pjass 1.30 validation passed: {pj130_out.splitlines()[-1]}")
-    finally:
-        if os.path.exists(tmp_jass):
-            os.remove(tmp_jass)
 
     ok_audit, details = audit_archive(out_path, target="legacy-129", verbose=True)
     if not ok_audit:
         raise RuntimeError("Post-build MPQ audit failed for legacy-129 target")
     details["scrdy_status"] = scrdy_status
     details["runtime_stats"] = rt_stats
+    details["sanitized_obj_strings"] = sanitized_obj_stats
     details["downport_result"] = port_report.get("resultado")
     details["downport_warning_count"] = len(port_report.get("warnings", []))
     return details
@@ -576,31 +691,35 @@ def build_hex6p_legacy_129(
     h_mpq = ctypes.c_void_p()
     if not storm.SFileOpenArchive(out_path.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)):
         raise RuntimeError(f"Failed reading downported 6P archive: {out_path}")
-    try:
-        jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
-    finally:
-        storm.SFileCloseArchive(h_mpq)
-    if not jass_bytes:
-        raise RuntimeError("Downported 6P archive has no war3map.j")
+    with tempfile.TemporaryDirectory() as tmp_obj_dir:
+        try:
+            jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+            obj_pairs, sanitized_obj_stats = _collect_sanitized_obj_pairs(storm, h_mpq, tmp_obj_dir, max_len=990)
+        finally:
+            storm.SFileCloseArchive(h_mpq)
+        if not jass_bytes:
+            raise RuntimeError("Downported 6P archive has no war3map.j")
 
-    jass_text = jass_bytes.decode("latin1")
-    jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy, player_count=6)
-    scrdy_status = rt_stats["scrdy_status"]
-    print(f"[INFO] Legacy 1.29/1.30 6P runtime engine applied: {json.dumps(rt_stats)}")
+        jass_text = jass_bytes.decode("latin1")
+        jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy, player_count=6)
+        scrdy_status = rt_stats["scrdy_status"]
+        print(f"[INFO] Legacy 1.29/1.30 6P runtime engine applied: {json.dumps(rt_stats)}")
 
-    with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
-        tmp_jass = tf.name
-        tf.write(jass_text.encode("latin1"))
+        tmp_jass = os.path.join(tmp_obj_dir, "war3map.j")
+        with open(tmp_jass, "wb") as tf:
+            tf.write(jass_text.encode("latin1"))
 
-    try:
-        pairs = [(tmp_jass, "war3map.j")]
+        pairs = [(tmp_jass, "war3map.j"), *obj_pairs]
         for fn in HEX6P_STATIC_FILES:
             p = os.path.join(HEX6P_LEGACY_WORK, fn)
             if not os.path.isfile(p):
                 raise RuntimeError(f"Missing generated hex6p legacy asset: {p}")
             pairs.append((p, fn))
         inject_files(out_path, pairs)
-        print(f"[OK] Injected Legacy 1.29/1.30 6P runtime war3map.j + {len(HEX6P_STATIC_FILES)} hex6p legacy asset(s)")
+        print(
+            f"[OK] Injected Legacy 1.29/1.30 6P runtime war3map.j + {len(obj_pairs)} sanitized object file(s) "
+            f"+ {len(HEX6P_STATIC_FILES)} hex6p legacy asset(s)"
+        )
 
         pj_ok, pj_out = run_pjass(tmp_jass, target="legacy-129")
         if not pj_ok:
@@ -611,9 +730,6 @@ def build_hex6p_legacy_129(
         if not pj130_ok:
             raise RuntimeError(f"pjass 1.30 validation FAILED for hex6p-legacy-129:\n{pj130_out[:2000]}")
         print(f"[OK] pjass 1.30 validation passed: {pj130_out.splitlines()[-1]}")
-    finally:
-        if os.path.exists(tmp_jass):
-            os.remove(tmp_jass)
 
     ok_audit, details = audit_archive(out_path, target="legacy-129", verbose=True)
     if not ok_audit:
@@ -622,6 +738,7 @@ def build_hex6p_legacy_129(
     print(f"[OK] hex6p-legacy-129 meta verified: {json.dumps(details['hex6p_meta'])}")
     details["scrdy_status"] = scrdy_status
     details["runtime_stats"] = rt_stats
+    details["sanitized_obj_strings"] = sanitized_obj_stats
     details["downport_result"] = port_report.get("resultado")
     details["downport_warning_count"] = len(port_report.get("warnings", []))
     return details
