@@ -119,14 +119,11 @@ python3 -m unittest discover -s tests -v
 
 ---
 
-## 8. 6-Player Hexagon Conversion (Built & Statically Verified)
-- The earlier 5-player plan ([`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md)) was **superseded** by a symmetric **6-Player Flat-Top Hexagon** layout (`160×160`, `161×161` vertices, `R_hex=7168`, `R_base=5888`, `R_arena=1152`) that preserves exact 3-lane symmetry per corner (`(p+1)%6`, center spoke to `(p+3)%6`, `(p+5)%6`).
-- Full specification, build hashes, and live-WC3 playtest checklist live in [`handover/2026-12-26_6player_hexagon_plan/TASK.md`](handover/2026-12-26_6player_hexagon_plan/TASK.md) and [`handover/2026-12-26_6player_hexagon_plan/REPORT.md`](handover/2026-12-26_6player_hexagon_plan/REPORT.md).
-- **Slot Layout (Stride of 6 — `24/24` native WC3 slots):**
-  - Human slots: `0..5` (6 corners, 6 forces `[p, p+6, p+12, p+18]`)
-  - Lane bots: Left `6..11`, Center `12..17`, Right `18..23` (0 free observer slots)
-  - Helper players refactored: `BsR` → `Player(bj_PLAYER_NEUTRAL_EXTRA)` (`26`), `Edm`/`c3A`/`QeT` → `Player(PLAYER_NEUTRAL_PASSIVE)` (`27`), `Fog` → `Player(0..5)`, `"FLO"` → `false`.
-- **Outputs:**
-  - `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` (`w3i` fmt=33, `w3e` v12 `161×161`, `pjass 3.0` PASS, audit PASS)
-  - `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` (`w3i` fmt=25, `w3e` v11 `161×161`, `sc_l129_*` `player_count=6`, `pjass 1.29` PASS, audit PASS)
-- Live in-game WC3 playtesting (both Reforged and Legacy 1.29.2 / 1.30.4) is still pending.
+## 8. 6-Player Hexagon Conversion (Rework 2026-12-27, statically verified)
+- The earlier 5-player plan and the first 6P hexagon build (`handover/2026-12-26_*`) are **OBSOLETE**. The first build was not playable (no main building, 4P routing, empty terrain); causes and the new design are in [`docs/HEX6P_DESIGN.md`](docs/HEX6P_DESIGN.md).
+- **Geometry source of truth:** `scripts/hex6p_geometry.py`. Bases sit in the middle of the 6 hexagon edges (`R_BASE=7424`, angle `90+60*g`), lane ring through the 6 corners, 6 spokes to the centre, playable `150x130` cells.
+- **Slots:** position `g` == human player id `0..5`; lane bots `g+6`, `g+12`, `g+18`; 6 forces `{g, g+6, g+12, g+18}`. Helper players moved off slots 16..23: `BsR` -> `bj_PLAYER_NEUTRAL_EXTRA`, `Edm`/`c3A`/`QeT` -> `PLAYER_NEUTRAL_PASSIVE`, `"FLO"` checks -> `false`.
+- **Script:** `scripts/convert_6p_jass.py` (count-checked patches via `scripts/hex6p_patch.py`, verified line edits in `scripts/data/hex6p_line_edits.json`) plus runtime library `scripts/hex6p_jass_lib.py` (prefix `sc6_`: router, waypoint ids `200+16*g+k`, corners `296+s`, centre `302`). Every patch must fail loudly if the original text does not match.
+- **Terrain:** `scripts/generate_hex_layout.py` (w3e v12/v11, wpm corridors, doo trees/plants, preview `docs/hex_6p_preview.png`).
+- **Outputs:** `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` and `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` (`pjass 3.0` / `1.29` + `1.30`, audit PASS). Hashes in `CHANGELOG.md`.
+- Live in-game WC3 playtesting is still pending: [`handover/2026-12-27_6player_rework_playtest/TASK.md`](handover/2026-12-27_6player_rework_playtest/TASK.md).

@@ -1,6 +1,6 @@
 # Handover TASK — 6-Spieler-Hexagon-Umbauplan (Survival Chaos Reborn v1.59c)
 
-- **Status:** `DONE` *(Static Build & Audit; Live WC3 Playtest Pending — siehe [`REPORT.md`](REPORT.md))*
+- **Status:** `OBSOLETE` *(ersetzt durch den Rework 2026-12-27, siehe [`../../docs/HEX6P_DESIGN.md`](../../docs/HEX6P_DESIGN.md) und [`../2026-12-27_6player_rework_playtest/TASK.md`](../2026-12-27_6player_rework_playtest/TASK.md))*
 - **Erstellt:** `2026-12-26`
 - **Zielversionen:** Warcraft III **Reforged** **und** **Legacy 1.29.2 / 1.30.4** *(festgelegt)*
 - **Repo:** `survivalchaos_5player` (inoffiziell / nur zu Testzwecken, **keine `LICENSE`**, Credit: **Stvel** · [w3battle.net/map](https://w3battle.net/map) · [Discord](https://discord.gg/y9JuVjhJZA))

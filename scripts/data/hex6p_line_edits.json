@@ -1,0 +1,2874 @@
+[
+{
+"line": 11073,
+"old": "set pvd=Player(Lvd+4)",
+"new": "set pvd=Player(Lvd+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 11075,
+"old": "set pvd=Player(Lvd+8)",
+"new": "set pvd=Player(Lvd+12)",
+"why": [
+"bot offset +8"
+]
+},
+{
+"line": 11077,
+"old": "set pvd=Player(Lvd+12)",
+"new": "set pvd=Player(Lvd+18)",
+"why": [
+"bot offset +12"
+]
+},
+{
+"line": 11440,
+"old": "if (not gBT)or YY or GPR or Oks<0 or Oks>3 then",
+"new": "if (not gBT)or YY or GPR or Oks<0 or Oks>5 then",
+"why": [
+"cmp Oks>3"
+]
+},
+{
+"line": 11653,
+"old": "if V7 and xis>=0 and xis<=3 and mLT[xis]!=0 then",
+"new": "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then",
+"why": [
+"cmp xis<=3"
+]
+},
+{
+"line": 12060,
+"old": "exitwhen Bis or cis>3",
+"new": "exitwhen Bis or cis>5",
+"why": [
+"cmp cis>3"
+]
+},
+{
+"line": 18327,
+"old": "set M1m=EQ[ModuloInteger(u1m,4)]",
+"new": "set M1m=EQ[ModuloInteger(u1m,6)]",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 27620,
+"old": "set gVd=ModuloInteger(gVd,4)",
+"new": "set gVd=ModuloInteger(gVd,6)",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 27632,
+"old": "set UYd=ModuloInteger(UYd,4)",
+"new": "set UYd=ModuloInteger(UYd,6)",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 28172,
+"old": "if gVd<0 or gVd>3 then",
+"new": "if gVd<0 or gVd>5 then",
+"why": [
+"cmp gVd>3"
+]
+},
+{
+"line": 28892,
+"old": "exitwhen H6d>3",
+"new": "exitwhen H6d>5",
+"why": [
+"exitwhen H6d>3"
+]
+},
+{
+"line": 29413,
+"old": "exitwhen MKs>3",
+"new": "exitwhen MKs>5",
+"why": [
+"exitwhen MKs>3"
+]
+},
+{
+"line": 29575,
+"old": "if p1s<0 or p1s>3 then",
+"new": "if p1s<0 or p1s>5 then",
+"why": [
+"cmp p1s>3"
+]
+},
+{
+"line": 31709,
+"old": "if (not gBT)or h2A<0 or h2A>3 then",
+"new": "if (not gBT)or h2A<0 or h2A>5 then",
+"why": [
+"cmp h2A>3"
+]
+},
+{
+"line": 31882,
+"old": "return xNd(5,GetPlayerTechCount(Player(ModuloInteger(GetPlayerId(oBd),4)),NjT,true))",
+"new": "return xNd(5,GetPlayerTechCount(Player(ModuloInteger(GetPlayerId(oBd),6)),NjT,true))",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 32394,
+"old": "elseif vMA>=0 and vMA<4 and CfT[vMA]!=0 and gMA==EQ[vMA]then",
+"new": "elseif vMA>=0 and vMA<6 and CfT[vMA]!=0 and gMA==EQ[vMA]then",
+"why": [
+"cmp vMA<4"
+]
+},
+{
+"line": 32489,
+"old": "exitwhen vNs>3",
+"new": "exitwhen vNs>5",
+"why": [
+"exitwhen vNs>3"
+]
+},
+{
+"line": 33249,
+"old": "exitwhen Gam==4",
+"new": "exitwhen Gam==6",
+"why": [
+"exitwhen Gam==4"
+]
+},
+{
+"line": 33257,
+"old": "exitwhen Gam==4",
+"new": "exitwhen Gam==6",
+"why": [
+"exitwhen Gam==4"
+]
+},
+{
+"line": 33267,
+"old": "if (not bFT)or hcT or Fws<0 or Fws>3 then",
+"new": "if (not bFT)or hcT or Fws<0 or Fws>5 then",
+"why": [
+"cmp Fws>3"
+]
+},
+{
+"line": 33537,
+"old": "if Qxd>=0 and Qxd<=3 then",
+"new": "if Qxd>=0 and Qxd<=5 then",
+"why": [
+"cmp Qxd<=3"
+]
+},
+{
+"line": 33913,
+"old": "if uKu>=0 and uKu<=3 then",
+"new": "if uKu>=0 and uKu<=5 then",
+"why": [
+"cmp uKu<=3"
+]
+},
+{
+"line": 34402,
+"old": "if (not gBT)or u4T or B2A<0 or B2A>3 then",
+"new": "if (not gBT)or u4T or B2A<0 or B2A>5 then",
+"why": [
+"cmp B2A>3"
+]
+},
+{
+"line": 34411,
+"old": "exitwhen W2A==4",
+"new": "exitwhen W2A==6",
+"why": [
+"exitwhen W2A==4"
+]
+},
+{
+"line": 34428,
+"old": "exitwhen W2A==4",
+"new": "exitwhen W2A==6",
+"why": [
+"exitwhen W2A==4"
+]
+},
+{
+"line": 34716,
+"old": "if yhA<0 or yhA>3 then",
+"new": "if yhA<0 or yhA>5 then",
+"why": [
+"cmp yhA>3"
+]
+},
+{
+"line": 34930,
+"old": "exitwhen dhm>3",
+"new": "exitwhen dhm>5",
+"why": [
+"exitwhen dhm>3"
+]
+},
+{
+"line": 35767,
+"old": "exitwhen XMA>15",
+"new": "exitwhen XMA>23",
+"why": [
+"exitwhen XMA>15"
+]
+},
+{
+"line": 38643,
+"old": "exitwhen Byu>3",
+"new": "exitwhen Byu>5",
+"why": [
+"exitwhen Byu>3"
+]
+},
+{
+"line": 38657,
+"old": "exitwhen Zyu>3",
+"new": "exitwhen Zyu>5",
+"why": [
+"exitwhen Zyu>3"
+]
+},
+{
+"line": 39787,
+"old": "if Qys<0 or Qys>3 or hDR[Qys]==null then",
+"new": "if Qys<0 or Qys>5 or hDR[Qys]==null then",
+"why": [
+"cmp Qys>3"
+]
+},
+{
+"line": 40580,
+"old": "exitwhen uKm>3",
+"new": "exitwhen uKm>5",
+"why": [
+"exitwhen uKm>3"
+]
+},
+{
+"line": 41958,
+"old": "if QJs>=0 and QJs<4 then",
+"new": "if QJs>=0 and QJs<6 then",
+"why": [
+"cmp QJs<4"
+]
+},
+{
+"line": 42242,
+"old": "if NVs<0 or NVs>3 or Pd[NVs]then",
+"new": "if NVs<0 or NVs>5 or Pd[NVs]then",
+"why": [
+"cmp NVs>3"
+]
+},
+{
+"line": 43146,
+"old": "set wks=GetPlayerTechCount(Player(Cks+4),$52303947,true)",
+"new": "set wks=GetPlayerTechCount(Player(Cks+6),$52303947,true)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 43147,
+"old": "set Cks=GetPlayerTechCount(Player(Cks+4),$52303948,true)",
+"new": "set Cks=GetPlayerTechCount(Player(Cks+6),$52303948,true)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 44088,
+"old": "exitwhen qMd>3",
+"new": "exitwhen qMd>5",
+"why": [
+"exitwhen qMd>3"
+]
+},
+{
+"line": 45047,
+"old": "if (not gBT)or YY or c2s<0 or c2s>3 then",
+"new": "if (not gBT)or YY or c2s<0 or c2s>5 then",
+"why": [
+"cmp c2s>3"
+]
+},
+{
+"line": 45054,
+"old": "if c2s>=0 and c2s<4 and nAR[c2s]==0 and(not u4T) then",
+"new": "if c2s>=0 and c2s<6 and nAR[c2s]==0 and(not u4T) then",
+"why": [
+"cmp c2s<4"
+]
+},
+{
+"line": 51220,
+"old": "exitwhen Fos>3",
+"new": "exitwhen Fos>5",
+"why": [
+"exitwhen Fos>3"
+]
+},
+{
+"line": 52457,
+"old": "if (not BH)or jSd<0 or jSd>3 then",
+"new": "if (not BH)or jSd<0 or jSd>5 then",
+"why": [
+"cmp jSd>3"
+]
+},
+{
+"line": 56397,
+"old": "exitwhen m9s>3",
+"new": "exitwhen m9s>5",
+"why": [
+"exitwhen m9s>3"
+]
+},
+{
+"line": 56462,
+"old": "exitwhen m9s>3",
+"new": "exitwhen m9s>5",
+"why": [
+"exitwhen m9s>3"
+]
+},
+{
+"line": 56690,
+"old": "exitwhen m9s>15",
+"new": "exitwhen m9s>23",
+"why": [
+"exitwhen m9s>15"
+]
+},
+{
+"line": 56944,
+"old": "exitwhen m9s>15",
+"new": "exitwhen m9s>23",
+"why": [
+"exitwhen m9s>15"
+]
+},
+{
+"line": 57251,
+"old": "exitwhen m9s>15",
+"new": "exitwhen m9s>23",
+"why": [
+"exitwhen m9s>15"
+]
+},
+{
+"line": 57821,
+"old": "if GY>3 then",
+"new": "if GY>5 then",
+"why": [
+"cmp GY>3"
+]
+},
+{
+"line": 58076,
+"old": "exitwhen iLA or KLA>3",
+"new": "exitwhen iLA or KLA>5",
+"why": [
+"cmp KLA>3"
+]
+},
+{
+"line": 58301,
+"old": "exitwhen Ygm>3",
+"new": "exitwhen Ygm>5",
+"why": [
+"exitwhen Ygm>3"
+]
+},
+{
+"line": 61087,
+"old": "exitwhen iUu>3",
+"new": "exitwhen iUu>5",
+"why": [
+"exitwhen iUu>3"
+]
+},
+{
+"line": 61154,
+"old": "exitwhen Uhd>3",
+"new": "exitwhen Uhd>5",
+"why": [
+"exitwhen Uhd>3"
+]
+},
+{
+"line": 61546,
+"old": "if GY>=4*fK then",
+"new": "if GY>=6*fK then",
+"why": [
+"cmp GY>=4"
+]
+},
+{
+"line": 61630,
+"old": "exitwhen fCA>3",
+"new": "exitwhen fCA>5",
+"why": [
+"exitwhen fCA>3"
+]
+},
+{
+"line": 61689,
+"old": "if ARs>=0 and ARs<=3 and sRs>=0 and sRs<=3 then",
+"new": "if ARs>=0 and ARs<=5 and sRs>=0 and sRs<=5 then",
+"why": [
+"cmp ARs<=3 | sRs<=3"
+]
+},
+{
+"line": 61809,
+"old": "if jHd>=0 and jHd<=3 and OHd>=0 and OHd<=3 then",
+"new": "if jHd>=0 and jHd<=5 and OHd>=0 and OHd<=5 then",
+"why": [
+"cmp jHd<=3 | OHd<=3"
+]
+},
+{
+"line": 62218,
+"old": "if GY>3 then",
+"new": "if GY>5 then",
+"why": [
+"cmp GY>3"
+]
+},
+{
+"line": 62231,
+"old": "exitwhen wEs>3",
+"new": "exitwhen wEs>5",
+"why": [
+"exitwhen wEs>3"
+]
+},
+{
+"line": 62524,
+"old": "exitwhen J1d>3",
+"new": "exitwhen J1d>5",
+"why": [
+"exitwhen J1d>3"
+]
+},
+{
+"line": 62607,
+"old": "if (not BH)or DdT or UNA<0 or UNA>3 or(not nuu(kNA)) then",
+"new": "if (not BH)or DdT or UNA<0 or UNA>5 or(not nuu(kNA)) then",
+"why": [
+"cmp UNA>3"
+]
+},
+{
+"line": 62852,
+"old": "if TRA>3 or KRm(TRA) then",
+"new": "if TRA>5 or KRm(TRA) then",
+"why": [
+"cmp TRA>3"
+]
+},
+{
+"line": 62857,
+"old": "return n8T[pTA*4+TRA]",
+"new": "return n8T[pTA*6+TRA]",
+"why": [
+"*4 index arithmetic"
+]
+},
+{
+"line": 62928,
+"old": "if DnA<=3 then",
+"new": "if DnA<=5 then",
+"why": [
+"cmp DnA<=3"
+]
+},
+{
+"line": 63035,
+"old": "if Yld>.05 and Sld>3 or KRm(Sld) or QGR[old]==Sld then",
+"new": "if Yld>.05 and Sld>5 or KRm(Sld) or QGR[old]==Sld then",
+"why": [
+"cmp Sld>3"
+]
+},
+{
+"line": 63101,
+"old": "exitwhen wVm>3",
+"new": "exitwhen wVm>5",
+"why": [
+"exitwhen wVm>3"
+]
+},
+{
+"line": 63104,
+"old": "exitwhen IVm>3",
+"new": "exitwhen IVm>5",
+"why": [
+"exitwhen IVm>3"
+]
+},
+{
+"line": 63105,
+"old": "set n8T[wVm*4+IVm]=QGR[wVm]==IVm or IsVisibleToPlayer(O4T[wVm],IhT[wVm],Player(IVm))",
+"new": "set n8T[wVm*6+IVm]=QGR[wVm]==IVm or IsVisibleToPlayer(O4T[wVm],IhT[wVm],Player(IVm))",
+"why": [
+"*4 index arithmetic"
+]
+},
+{
+"line": 63136,
+"old": "exitwhen wVm>3",
+"new": "exitwhen wVm>5",
+"why": [
+"exitwhen wVm>3"
+]
+},
+{
+"line": 63161,
+"old": "if ZVm>=0 and ZVm<=3 then",
+"new": "if ZVm>=0 and ZVm<=5 then",
+"why": [
+"cmp ZVm<=3"
+]
+},
+{
+"line": 63189,
+"old": "elseif fVm>=0 and fVm<=3 then",
+"new": "elseif fVm>=0 and fVm<=5 then",
+"why": [
+"cmp fVm<=3"
+]
+},
+{
+"line": 63517,
+"old": "exitwhen HfA>3",
+"new": "exitwhen HfA>5",
+"why": [
+"exitwhen HfA>3"
+]
+},
+{
+"line": 63519,
+"old": "if TBA>=0 and TBA<=3 then",
+"new": "if TBA>=0 and TBA<=5 then",
+"why": [
+"cmp TBA<=3"
+]
+},
+{
+"line": 64026,
+"old": "exitwhen gPu>3",
+"new": "exitwhen gPu>5",
+"why": [
+"exitwhen gPu>3"
+]
+},
+{
+"line": 64157,
+"old": "if CPu>=0 and CPu<=3 and wPu==vAR[CPu] or wPu==o4T[CPu] or wPu==XxR[CPu] or wPu==ji[CPu]then",
+"new": "if CPu>=0 and CPu<=5 and wPu==vAR[CPu] or wPu==o4T[CPu] or wPu==XxR[CPu] or wPu==ji[CPu]then",
+"why": [
+"cmp CPu<=3"
+]
+},
+{
+"line": 64176,
+"old": "if GY>=4*XBT then",
+"new": "if GY>=6*XBT then",
+"why": [
+"cmp GY>=4"
+]
+},
+{
+"line": 64819,
+"old": "if NkA>=0 and NkA<=3 then",
+"new": "if NkA>=0 and NkA<=5 then",
+"why": [
+"cmp NkA<=3"
+]
+},
+{
+"line": 65049,
+"old": "exitwhen NkA>3",
+"new": "exitwhen NkA>5",
+"why": [
+"exitwhen NkA>3"
+]
+},
+{
+"line": 65104,
+"old": "exitwhen NkA>3",
+"new": "exitwhen NkA>5",
+"why": [
+"exitwhen NkA>3"
+]
+},
+{
+"line": 65391,
+"old": "exitwhen NkA>3",
+"new": "exitwhen NkA>5",
+"why": [
+"exitwhen NkA>3"
+]
+},
+{
+"line": 65767,
+"old": "exitwhen NkA>3",
+"new": "exitwhen NkA>5",
+"why": [
+"exitwhen NkA>3"
+]
+},
+{
+"line": 66890,
+"old": "exitwhen NkA>3",
+"new": "exitwhen NkA>5",
+"why": [
+"exitwhen NkA>3"
+]
+},
+{
+"line": 66915,
+"old": "call GroupEnumUnitsOfPlayer(AUA,Player(rUA+DUA*4),null)",
+"new": "call GroupEnumUnitsOfPlayer(AUA,Player(rUA+DUA*6),null)",
+"why": [
+"*4 index arithmetic"
+]
+},
+{
+"line": 67111,
+"old": "if NkA>=0 and NkA<=3 and HkA==vAR[NkA] or HkA==o4T[NkA] or HkA==XxR[NkA] or HkA==ji[NkA]then",
+"new": "if NkA>=0 and NkA<=5 and HkA==vAR[NkA] or HkA==o4T[NkA] or HkA==XxR[NkA] or HkA==ji[NkA]then",
+"why": [
+"cmp NkA<=3"
+]
+},
+{
+"line": 68211,
+"old": "exitwhen gkA>3",
+"new": "exitwhen gkA>5",
+"why": [
+"exitwhen gkA>3"
+]
+},
+{
+"line": 68479,
+"old": "set FkA=Player(NkA+4)",
+"new": "set FkA=Player(NkA+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 69976,
+"old": "set EEd=Player(XEd+4)",
+"new": "set EEd=Player(XEd+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 69982,
+"old": "if LEd>3 then",
+"new": "if LEd>5 then",
+"why": [
+"cmp LEd>3"
+]
+},
+{
+"line": 72276,
+"old": "exitwhen rts>3",
+"new": "exitwhen rts>5",
+"why": [
+"exitwhen rts>3"
+]
+},
+{
+"line": 73630,
+"old": "if eUu<0 or eUu>3 then",
+"new": "if eUu<0 or eUu>5 then",
+"why": [
+"cmp eUu>3"
+]
+},
+{
+"line": 75958,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+4),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+6),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 75959,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+8),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +8"
+]
+},
+{
+"line": 75960,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs),Player(NYs+18),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12"
+]
+},
+{
+"line": 75961,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+4),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+6),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 75962,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+4),Player(NYs+8),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+6),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +4,+8"
+]
+},
+{
+"line": 75963,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+4),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+6),Player(NYs+18),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12,+4"
+]
+},
+{
+"line": 75964,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+8),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +8"
+]
+},
+{
+"line": 75965,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+8),Player(NYs+4),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs+6),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +4,+8"
+]
+},
+{
+"line": 75966,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+8),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs+18),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12,+8"
+]
+},
+{
+"line": 75967,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+18),Player(NYs),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12"
+]
+},
+{
+"line": 75968,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs+4),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+18),Player(NYs+6),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12,+4"
+]
+},
+{
+"line": 75969,
+"old": "call SetPlayerAllianceStateBJ(Player(NYs+12),Player(NYs+8),bj_ALLIANCE_ALLIED_VISION)",
+"new": "call SetPlayerAllianceStateBJ(Player(NYs+18),Player(NYs+12),bj_ALLIANCE_ALLIED_VISION)",
+"why": [
+"bot offset +12,+8"
+]
+},
+{
+"line": 75971,
+"old": "exitwhen NYs>3",
+"new": "exitwhen NYs>5",
+"why": [
+"exitwhen NYs>3"
+]
+},
+{
+"line": 75987,
+"old": "exitwhen NYs>15",
+"new": "exitwhen NYs>23",
+"why": [
+"exitwhen NYs>15"
+]
+},
+{
+"line": 76302,
+"old": "exitwhen gYs>3",
+"new": "exitwhen gYs>5",
+"why": [
+"exitwhen gYs>3"
+]
+},
+{
+"line": 76357,
+"old": "set IgR[aYs]=PYs+4",
+"new": "set IgR[aYs]=PYs+6",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 76358,
+"old": "set hiR[aYs]=PYs+8",
+"new": "set hiR[aYs]=PYs+12",
+"why": [
+"bot offset +8"
+]
+},
+{
+"line": 76359,
+"old": "set doR[aYs]=PYs+12",
+"new": "set doR[aYs]=PYs+18",
+"why": [
+"bot offset +12"
+]
+},
+{
+"line": 76553,
+"old": "exitwhen NYs>3",
+"new": "exitwhen NYs>5",
+"why": [
+"exitwhen NYs>3"
+]
+},
+{
+"line": 76777,
+"old": "set jw=Player(fad+4)",
+"new": "set jw=Player(fad+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 79083,
+"old": "exitwhen Cru>3",
+"new": "exitwhen Cru>5",
+"why": [
+"exitwhen Cru>3"
+]
+},
+{
+"line": 79144,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79152,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79160,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79188,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79199,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79207,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79215,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79243,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79254,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79262,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79270,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79298,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79309,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79317,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79325,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79353,
+"old": "exitwhen GOm>3",
+"new": "exitwhen GOm>5",
+"why": [
+"exitwhen GOm>3"
+]
+},
+{
+"line": 79489,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 79500,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 79543,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 79577,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 79609,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 79618,
+"old": "exitwhen DZd>3",
+"new": "exitwhen DZd>5",
+"why": [
+"exitwhen DZd>3"
+]
+},
+{
+"line": 82141,
+"old": "exitwhen Ytu==4",
+"new": "exitwhen Ytu==6",
+"why": [
+"exitwhen Ytu==4"
+]
+},
+{
+"line": 82399,
+"old": "set G1s=Player(x1s+4)",
+"new": "set G1s=Player(x1s+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 82458,
+"old": "set G1s=Player(x1s+4)",
+"new": "set G1s=Player(x1s+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 82517,
+"old": "set G1s=Player(x1s+4)",
+"new": "set G1s=Player(x1s+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 82576,
+"old": "set G1s=Player(x1s+4)",
+"new": "set G1s=Player(x1s+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 83301,
+"old": "exitwhen WlA>15",
+"new": "exitwhen WlA>23",
+"why": [
+"exitwhen WlA>15"
+]
+},
+{
+"line": 84085,
+"old": "exitwhen tGA>3",
+"new": "exitwhen tGA>5",
+"why": [
+"exitwhen tGA>3"
+]
+},
+{
+"line": 84173,
+"old": "exitwhen hHm>3",
+"new": "exitwhen hHm>5",
+"why": [
+"exitwhen hHm>3"
+]
+},
+{
+"line": 87786,
+"old": "set dYR[KyA+4]=true",
+"new": "set dYR[KyA+6]=true",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 87787,
+"old": "set dYR[KyA+8]=true",
+"new": "set dYR[KyA+12]=true",
+"why": [
+"bot offset +8"
+]
+},
+{
+"line": 87788,
+"old": "set dYR[KyA+12]=true",
+"new": "set dYR[KyA+18]=true",
+"why": [
+"bot offset +12"
+]
+},
+{
+"line": 88241,
+"old": "exitwhen Ecs>15",
+"new": "exitwhen Ecs>23",
+"why": [
+"exitwhen Ecs>15"
+]
+},
+{
+"line": 88263,
+"old": "exitwhen Ecs>15",
+"new": "exitwhen Ecs>23",
+"why": [
+"exitwhen Ecs>15"
+]
+},
+{
+"line": 88730,
+"old": "if qYA<0 or qYA>3 then",
+"new": "if qYA<0 or qYA>5 then",
+"why": [
+"cmp qYA>3"
+]
+},
+{
+"line": 89493,
+"old": "exitwhen JQA>3",
+"new": "exitwhen JQA>5",
+"why": [
+"exitwhen JQA>3"
+]
+},
+{
+"line": 89642,
+"old": "if JUu<0 or JUu>3 then",
+"new": "if JUu<0 or JUu>5 then",
+"why": [
+"cmp JUu>3"
+]
+},
+{
+"line": 90841,
+"old": "exitwhen PdA>3",
+"new": "exitwhen PdA>5",
+"why": [
+"exitwhen PdA>3"
+]
+},
+{
+"line": 90852,
+"old": "exitwhen PdA>3",
+"new": "exitwhen PdA>5",
+"why": [
+"exitwhen PdA>3"
+]
+},
+{
+"line": 90883,
+"old": "if YY or rws<0 or rws>3 then",
+"new": "if YY or rws<0 or rws>5 then",
+"why": [
+"cmp rws>3"
+]
+},
+{
+"line": 91060,
+"old": "if YdT[Zes]<=0 and Zes>=0 and Zes<=3 and(not lxT[Zes]) then",
+"new": "if YdT[Zes]<=0 and Zes>=0 and Zes<=5 and(not lxT[Zes]) then",
+"why": [
+"cmp Zes<=3"
+]
+},
+{
+"line": 91084,
+"old": "if rVs>=0 and rVs<4 and vuR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and vuR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 91088,
+"old": "if rVs>=0 and rVs<4 and nAR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and nAR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 92365,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 92371,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 92377,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 92383,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 92392,
+"old": "if rVs>=0 and rVs<4 and vuR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and vuR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 92396,
+"old": "if rVs>=0 and rVs<4 and nAR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and nAR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 93673,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 93679,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 93685,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 93691,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 93700,
+"old": "if rVs>=0 and rVs<4 and vuR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and vuR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 93704,
+"old": "if rVs>=0 and rVs<4 and nAR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and nAR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 94981,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 94987,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 94993,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 94999,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 95008,
+"old": "if rVs>=0 and rVs<4 and vuR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and vuR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 95012,
+"old": "if rVs>=0 and rVs<4 and nAR[rVs]==0 and(not u4T) then",
+"new": "if rVs>=0 and rVs<6 and nAR[rVs]==0 and(not u4T) then",
+"why": [
+"cmp rVs<4"
+]
+},
+{
+"line": 96289,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 96295,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 96301,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 96307,
+"old": "set dVs=Player(Oes+4)",
+"new": "set dVs=Player(Oes+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 98569,
+"old": "if q2m<=3 then",
+"new": "if q2m<=5 then",
+"why": [
+"cmp q2m<=3"
+]
+},
+{
+"line": 100070,
+"old": "exitwhen qnd>3",
+"new": "exitwhen qnd>5",
+"why": [
+"exitwhen qnd>3"
+]
+},
+{
+"line": 100338,
+"old": "if (not hcT)and(not FeT) and VOm>=0 and VOm<=3 then",
+"new": "if (not hcT)and(not FeT) and VOm>=0 and VOm<=5 then",
+"why": [
+"cmp VOm<=3"
+]
+},
+{
+"line": 100590,
+"old": "exitwhen kBA>3",
+"new": "exitwhen kBA>5",
+"why": [
+"exitwhen kBA>3"
+]
+},
+{
+"line": 105422,
+"old": "exitwhen fbm>3",
+"new": "exitwhen fbm>5",
+"why": [
+"exitwhen fbm>3"
+]
+},
+{
+"line": 105448,
+"old": "exitwhen Ibm>3",
+"new": "exitwhen Ibm>5",
+"why": [
+"exitwhen Ibm>3"
+]
+},
+{
+"line": 105769,
+"old": "if Mlm>=0 and Mlm<=3 then",
+"new": "if Mlm>=0 and Mlm<=5 then",
+"why": [
+"cmp Mlm<=3"
+]
+},
+{
+"line": 109043,
+"old": "if yOs<0 or yOs>3 then",
+"new": "if yOs<0 or yOs>5 then",
+"why": [
+"cmp yOs>3"
+]
+},
+{
+"line": 109069,
+"old": "if yOs<0 or yOs>3 then",
+"new": "if yOs<0 or yOs>5 then",
+"why": [
+"cmp yOs>3"
+]
+},
+{
+"line": 110056,
+"old": "exitwhen DwA>3",
+"new": "exitwhen DwA>5",
+"why": [
+"exitwhen DwA>3"
+]
+},
+{
+"line": 110580,
+"old": "exitwhen VMm>3",
+"new": "exitwhen VMm>5",
+"why": [
+"exitwhen VMm>3"
+]
+},
+{
+"line": 110609,
+"old": "exitwhen VMm>3",
+"new": "exitwhen VMm>5",
+"why": [
+"exitwhen VMm>3"
+]
+},
+{
+"line": 110638,
+"old": "exitwhen VMm>3",
+"new": "exitwhen VMm>5",
+"why": [
+"exitwhen VMm>3"
+]
+},
+{
+"line": 110667,
+"old": "exitwhen VMm>3",
+"new": "exitwhen VMm>5",
+"why": [
+"exitwhen VMm>3"
+]
+},
+{
+"line": 111055,
+"old": "if fvA<0 or fvA>3 then",
+"new": "if fvA<0 or fvA>5 then",
+"why": [
+"cmp fvA>3"
+]
+},
+{
+"line": 112636,
+"old": "if fjA<0 or fjA>3 then",
+"new": "if fjA<0 or fjA>5 then",
+"why": [
+"cmp fjA>3"
+]
+},
+{
+"line": 112691,
+"old": "exitwhen tru>3",
+"new": "exitwhen tru>5",
+"why": [
+"exitwhen tru>3"
+]
+},
+{
+"line": 113418,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 113480,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 113507,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 113516,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 113542,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 114341,
+"old": "call MultiboardSetColumnCount(OGs,5)",
+"new": "call MultiboardSetColumnCount(OGs,7)",
+"why": [
+"MultiboardSetColumnCount(OGs,5)"
+]
+},
+{
+"line": 114783,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 115237,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 115290,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 115387,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 115527,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 116723,
+"old": "exitwhen DMs>3",
+"new": "exitwhen DMs>5",
+"why": [
+"exitwhen DMs>3"
+]
+},
+{
+"line": 118234,
+"old": "exitwhen RGs>3",
+"new": "exitwhen RGs>5",
+"why": [
+"exitwhen RGs>3"
+]
+},
+{
+"line": 119290,
+"old": "exitwhen UMs>3",
+"new": "exitwhen UMs>5",
+"why": [
+"exitwhen UMs>3"
+]
+},
+{
+"line": 120682,
+"old": "if RGs>=0 and RGs<=3 and oGs==hx[RGs]then",
+"new": "if RGs>=0 and RGs<=5 and oGs==hx[RGs]then",
+"why": [
+"cmp RGs<=3"
+]
+},
+{
+"line": 121262,
+"old": "exitwhen SGs>3",
+"new": "exitwhen SGs>5",
+"why": [
+"exitwhen SGs>3"
+]
+},
+{
+"line": 121293,
+"old": "exitwhen RGs>3",
+"new": "exitwhen RGs>5",
+"why": [
+"exitwhen RGs>3"
+]
+},
+{
+"line": 121943,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 122005,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 122032,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 122041,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 122067,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 122866,
+"old": "call MultiboardSetColumnCount(OGs,5)",
+"new": "call MultiboardSetColumnCount(OGs,7)",
+"why": [
+"MultiboardSetColumnCount(OGs,5)"
+]
+},
+{
+"line": 123308,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 123762,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 123815,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 123912,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 124052,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 125248,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 125617,
+"old": "exitwhen DGs>3",
+"new": "exitwhen DGs>5",
+"why": [
+"exitwhen DGs>3"
+]
+},
+{
+"line": 126064,
+"old": "exitwhen bMs>3",
+"new": "exitwhen bMs>5",
+"why": [
+"exitwhen bMs>3"
+]
+},
+{
+"line": 126807,
+"old": "exitwhen RGs>3",
+"new": "exitwhen RGs>5",
+"why": [
+"exitwhen RGs>3"
+]
+},
+{
+"line": 126851,
+"old": "exitwhen eMs>3",
+"new": "exitwhen eMs>5",
+"why": [
+"exitwhen eMs>3"
+]
+},
+{
+"line": 126881,
+"old": "exitwhen RGs>3",
+"new": "exitwhen RGs>5",
+"why": [
+"exitwhen RGs>3"
+]
+},
+{
+"line": 126931,
+"old": "exitwhen RGs>3",
+"new": "exitwhen RGs>5",
+"why": [
+"exitwhen RGs>3"
+]
+},
+{
+"line": 127952,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 128014,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 128041,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 128050,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 128076,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 128875,
+"old": "call MultiboardSetColumnCount(OGs,5)",
+"new": "call MultiboardSetColumnCount(OGs,7)",
+"why": [
+"MultiboardSetColumnCount(OGs,5)"
+]
+},
+{
+"line": 129317,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 129771,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 129824,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 129921,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 130061,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131257,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131497,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131559,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131586,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131595,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 131621,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 132420,
+"old": "call MultiboardSetColumnCount(OGs,5)",
+"new": "call MultiboardSetColumnCount(OGs,7)",
+"why": [
+"MultiboardSetColumnCount(OGs,5)"
+]
+},
+{
+"line": 132862,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 133316,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 133369,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 133466,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 133606,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 134802,
+"old": "exitwhen lMs>3",
+"new": "exitwhen lMs>5",
+"why": [
+"exitwhen lMs>3"
+]
+},
+{
+"line": 141091,
+"old": "exitwhen Dws>3",
+"new": "exitwhen Dws>5",
+"why": [
+"exitwhen Dws>3"
+]
+},
+{
+"line": 142103,
+"old": "exitwhen ulA>3",
+"new": "exitwhen ulA>5",
+"why": [
+"exitwhen ulA>3"
+]
+},
+{
+"line": 142562,
+"old": "exitwhen G9m>3",
+"new": "exitwhen G9m>5",
+"why": [
+"exitwhen G9m>3"
+]
+},
+{
+"line": 142638,
+"old": "exitwhen xAm>3",
+"new": "exitwhen xAm>5",
+"why": [
+"exitwhen xAm>3"
+]
+},
+{
+"line": 143025,
+"old": "if GetPlayerTechCount(Player(Cqd+4),$52303850,true)<21 then",
+"new": "if GetPlayerTechCount(Player(Cqd+6),$52303850,true)<21 then",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143026,
+"old": "call svA(wqd,$52303850,GetPlayerTechCount(Player(Cqd+4),$52303850,true)+1)",
+"new": "call svA(wqd,$52303850,GetPlayerTechCount(Player(Cqd+6),$52303850,true)+1)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143032,
+"old": "if GetPlayerTechCount(Player(Cqd+4),$52303852,true)<21 then",
+"new": "if GetPlayerTechCount(Player(Cqd+6),$52303852,true)<21 then",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143033,
+"old": "call svA(wqd,$52303852,GetPlayerTechCount(Player(Cqd+4),$52303852,true)+1)",
+"new": "call svA(wqd,$52303852,GetPlayerTechCount(Player(Cqd+6),$52303852,true)+1)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143039,
+"old": "if GetPlayerTechCount(Player(Cqd+4),$52303851,true)<21 then",
+"new": "if GetPlayerTechCount(Player(Cqd+6),$52303851,true)<21 then",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143040,
+"old": "call svA(wqd,$52303851,GetPlayerTechCount(Player(Cqd+4),$52303851,true)+1)",
+"new": "call svA(wqd,$52303851,GetPlayerTechCount(Player(Cqd+6),$52303851,true)+1)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143046,
+"old": "if GetPlayerTechCount(Player(Cqd+4),$52303853,true)<21 then",
+"new": "if GetPlayerTechCount(Player(Cqd+6),$52303853,true)<21 then",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 143047,
+"old": "call svA(wqd,$52303853,GetPlayerTechCount(Player(Cqd+4),$52303853,true)+1)",
+"new": "call svA(wqd,$52303853,GetPlayerTechCount(Player(Cqd+6),$52303853,true)+1)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 144171,
+"old": "exitwhen YNu==4",
+"new": "exitwhen YNu==6",
+"why": [
+"exitwhen YNu==4"
+]
+},
+{
+"line": 144274,
+"old": "exitwhen hSu==4",
+"new": "exitwhen hSu==6",
+"why": [
+"exitwhen hSu==4"
+]
+},
+{
+"line": 145400,
+"old": "if oyA<0 or oyA>3 or JyA==null or JyA!=EQ[oyA] or GetOwningPlayer(JyA)!=lyA or yF[oyA]then",
+"new": "if oyA<0 or oyA>5 or JyA==null or JyA!=EQ[oyA] or GetOwningPlayer(JyA)!=lyA or yF[oyA]then",
+"why": [
+"cmp oyA>3"
+]
+},
+{
+"line": 147032,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147069,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147113,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147157,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147201,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147245,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147314,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147391,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147518,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147588,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147632,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147726,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147837,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 147948,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148059,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148170,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148281,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148342,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148386,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148455,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148507,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148551,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148570,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148601,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148620,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148631,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 148667,
+"old": "exitwhen nCd>3",
+"new": "exitwhen nCd>5",
+"why": [
+"exitwhen nCd>3"
+]
+},
+{
+"line": 149796,
+"old": "if Nqm<0 or Nqm>3 then",
+"new": "if Nqm<0 or Nqm>5 then",
+"why": [
+"cmp Nqm>3"
+]
+},
+{
+"line": 150490,
+"old": "exitwhen inm>3",
+"new": "exitwhen inm>5",
+"why": [
+"exitwhen inm>3"
+]
+},
+{
+"line": 150499,
+"old": "exitwhen inm>3",
+"new": "exitwhen inm>5",
+"why": [
+"exitwhen inm>3"
+]
+},
+{
+"line": 150602,
+"old": "exitwhen V2d>3",
+"new": "exitwhen V2d>5",
+"why": [
+"exitwhen V2d>3"
+]
+},
+{
+"line": 151598,
+"old": "exitwhen odA>15",
+"new": "exitwhen odA>23",
+"why": [
+"exitwhen odA>15"
+]
+},
+{
+"line": 151892,
+"old": "if Uxs>=0 and Uxs<=3 then",
+"new": "if Uxs>=0 and Uxs<=5 then",
+"why": [
+"cmp Uxs<=3"
+]
+},
+{
+"line": 152947,
+"old": "exitwhen ZyA>3",
+"new": "exitwhen ZyA>5",
+"why": [
+"exitwhen ZyA>3"
+]
+},
+{
+"line": 152958,
+"old": "exitwhen ByA>3",
+"new": "exitwhen ByA>5",
+"why": [
+"exitwhen ByA>3"
+]
+},
+{
+"line": 154426,
+"old": "exitwhen JlA==4",
+"new": "exitwhen JlA==6",
+"why": [
+"exitwhen JlA==4"
+]
+},
+{
+"line": 154523,
+"old": "exitwhen llA==4",
+"new": "exitwhen llA==6",
+"why": [
+"exitwhen llA==4"
+]
+},
+{
+"line": 154573,
+"old": "exitwhen JlA==4",
+"new": "exitwhen JlA==6",
+"why": [
+"exitwhen JlA==4"
+]
+},
+{
+"line": 155789,
+"old": "exitwhen rks>3",
+"new": "exitwhen rks>5",
+"why": [
+"exitwhen rks>3"
+]
+},
+{
+"line": 155822,
+"old": "exitwhen yms>15",
+"new": "exitwhen yms>23",
+"why": [
+"exitwhen yms>15"
+]
+},
+{
+"line": 156699,
+"old": "call SetPlayerTechResearched(Player(pNm+4),$44474347,1)",
+"new": "call SetPlayerTechResearched(Player(pNm+6),$44474347,1)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 158255,
+"old": "exitwhen Uvm>3",
+"new": "exitwhen Uvm>5",
+"why": [
+"exitwhen Uvm>3"
+]
+},
+{
+"line": 158738,
+"old": "if m6s<0 or m6s>3 then",
+"new": "if m6s<0 or m6s>5 then",
+"why": [
+"cmp m6s>3"
+]
+},
+{
+"line": 160716,
+"old": "exitwhen yVu>3",
+"new": "exitwhen yVu>5",
+"why": [
+"exitwhen yVu>3"
+]
+},
+{
+"line": 161276,
+"old": "exitwhen duA>3",
+"new": "exitwhen duA>5",
+"why": [
+"exitwhen duA>3"
+]
+},
+{
+"line": 161428,
+"old": "if q6m>=0 and q6m<4 then",
+"new": "if q6m>=0 and q6m<6 then",
+"why": [
+"cmp q6m<4"
+]
+},
+{
+"line": 173488,
+"old": "if tVA>3 or QGR[KVA]!=tVA then",
+"new": "if tVA>5 or QGR[KVA]!=tVA then",
+"why": [
+"cmp tVA>3"
+]
+},
+{
+"line": 174134,
+"old": "local player HcA=Player(XcA+4)",
+"new": "local player HcA=Player(XcA+6)",
+"why": [
+"bot offset +4"
+]
+},
+{
+"line": 174240,
+"old": "exitwhen dus or sus>3",
+"new": "exitwhen dus or sus>5",
+"why": [
+"cmp sus>3"
+]
+},
+{
+"line": 174696,
+"old": "if mus>=0 and mus<=3 and j2T[mus]then",
+"new": "if mus>=0 and mus<=5 and j2T[mus]then",
+"why": [
+"cmp mus<=3"
+]
+},
+{
+"line": 176275,
+"old": "exitwhen rUd>15",
+"new": "exitwhen rUd>23",
+"why": [
+"exitwhen rUd>15"
+]
+},
+{
+"line": 176567,
+"old": "exitwhen lUd>3",
+"new": "exitwhen lUd>5",
+"why": [
+"exitwhen lUd>3"
+]
+},
+{
+"line": 176889,
+"old": "exitwhen DUd or rUd>3",
+"new": "exitwhen DUd or rUd>5",
+"why": [
+"cmp rUd>3"
+]
+},
+{
+"line": 176890,
+"old": "set YUd=ModuloInteger(lUd+rUd,4)",
+"new": "set YUd=ModuloInteger(lUd+rUd,6)",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 176930,
+"old": "exitwhen DUd or YUd>3",
+"new": "exitwhen DUd or YUd>5",
+"why": [
+"cmp YUd>3"
+]
+},
+{
+"line": 176931,
+"old": "set KUd=ModuloInteger(rUd+YUd,4)",
+"new": "set KUd=ModuloInteger(rUd+YUd,6)",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 177095,
+"old": "set sMR=ModuloInteger(nLA()+1,4)",
+"new": "set sMR=ModuloInteger(nLA()+1,6)",
+"why": [
+"ModuloInteger(...,4)"
+]
+},
+{
+"line": 177334,
+"old": "exitwhen wUd or GUd>3",
+"new": "exitwhen wUd or GUd>5",
+"why": [
+"cmp GUd>3"
+]
+},
+{
+"line": 177790,
+"old": "if MUd>=0 and MUd<=3 and j2T[MUd]then",
+"new": "if MUd>=0 and MUd<=5 and j2T[MUd]then",
+"why": [
+"cmp MUd<=3"
+]
+},
+{
+"line": 181654,
+"old": "exitwhen ErA>3",
+"new": "exitwhen ErA>5",
+"why": [
+"exitwhen ErA>3"
+]
+},
+{
+"line": 181664,
+"old": "exitwhen ErA>3",
+"new": "exitwhen ErA>5",
+"why": [
+"exitwhen ErA>3"
+]
+},
+{
+"line": 182143,
+"old": "exitwhen jLs>15",
+"new": "exitwhen jLs>23",
+"why": [
+"exitwhen jLs>15"
+]
+},
+{
+"line": 182206,
+"old": "exitwhen LNA>3",
+"new": "exitwhen LNA>5",
+"why": [
+"exitwhen LNA>3"
+]
+},
+{
+"line": 182301,
+"old": "exitwhen XRu>3",
+"new": "exitwhen XRu>5",
+"why": [
+"exitwhen XRu>3"
+]
+},
+{
+"line": 182409,
+"old": "exitwhen LTs>3",
+"new": "exitwhen LTs>5",
+"why": [
+"exitwhen LTs>3"
+]
+},
+{
+"line": 183203,
+"old": "exitwhen EpA>3",
+"new": "exitwhen EpA>5",
+"why": [
+"exitwhen EpA>3"
+]
+},
+{
+"line": 183751,
+"old": "if GetPlayerId(A9d)>=4 then",
+"new": "if GetPlayerId(A9d)>=6 then",
+"why": [
+"cmp GetPlayerId(A9d)>=4"
+]
+},
+{
+"line": 184001,
+"old": "exitwhen dSm>3",
+"new": "exitwhen dSm>5",
+"why": [
+"exitwhen dSm>3"
+]
+},
+{
+"line": 184123,
+"old": "exitwhen Tcm>3",
+"new": "exitwhen Tcm>5",
+"why": [
+"exitwhen Tcm>3"
+]
+},
+{
+"line": 185999,
+"old": "if jiu<0 or jiu>3 then",
+"new": "if jiu<0 or jiu>5 then",
+"why": [
+"cmp jiu>3"
+]
+},
+{
+"line": 186003,
+"old": "exitwhen Wiu==4",
+"new": "exitwhen Wiu==6",
+"why": [
+"exitwhen Wiu==4"
+]
+},
+{
+"line": 189716,
+"old": "exitwhen ejm>15",
+"new": "exitwhen ejm>23",
+"why": [
+"exitwhen ejm>15"
+]
+},
+{
+"line": 189738,
+"old": "exitwhen ejm>15",
+"new": "exitwhen ejm>23",
+"why": [
+"exitwhen ejm>15"
+]
+},
+{
+"line": 189902,
+"old": "if knu>=0 and knu<4 then",
+"new": "if knu>=0 and knu<6 then",
+"why": [
+"cmp knu<4"
+]
+},
+{
+"line": 191406,
+"old": "if eku<0 or eku>3 then",
+"new": "if eku<0 or eku>5 then",
+"why": [
+"cmp eku>3"
+]
+},
+{
+"line": 191601,
+"old": "exitwhen l8d>3",
+"new": "exitwhen l8d>5",
+"why": [
+"exitwhen l8d>3"
+]
+},
+{
+"line": 191931,
+"old": "exitwhen vMm>3",
+"new": "exitwhen vMm>5",
+"why": [
+"exitwhen vMm>3"
+]
+},
+{
+"line": 191943,
+"old": "exitwhen vMm>3",
+"new": "exitwhen vMm>5",
+"why": [
+"exitwhen vMm>3"
+]
+},
+{
+"line": 192138,
+"old": "if vXs<0 or vXs>3 or aXs==0 then",
+"new": "if vXs<0 or vXs>5 or aXs==0 then",
+"why": [
+"cmp vXs>3"
+]
+},
+{
+"line": 194395,
+"old": "exitwhen R4m>3",
+"new": "exitwhen R4m>5",
+"why": [
+"exitwhen R4m>3"
+]
+},
+{
+"line": 196009,
+"old": "exitwhen Fiu>3",
+"new": "exitwhen Fiu>5",
+"why": [
+"exitwhen Fiu>3"
+]
+},
+{
+"line": 197085,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197095,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197105,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197115,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197125,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197135,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197145,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197155,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197165,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197175,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197185,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+},
+{
+"line": 197212,
+"old": "exitwhen sKs>3",
+"new": "exitwhen sKs>5",
+"why": [
+"exitwhen sKs>3"
+]
+}
+]

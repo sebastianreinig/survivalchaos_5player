@@ -1,405 +1,387 @@
 #!/usr/bin/env python3
-"""Generate the 160x160 Flat-Top 6-Player Hexagon geometry and WC3 terrain files.
+"""Generates the 6-player hexagon terrain from the original 4-player map.
 
-Locked specification (Survival Chaos Reborn v1.59c -> 6P Hexagon prototype):
-  - Grid:          160x160 cells (161x161 vertices, 20480x20480 world units, [-10240, +10240])
-  - Orientation:   Flat-Top Regular Hexagon (corners East, NE, NW, West, SW, SE)
-  - Radii:         R_hex = 7168 (56 tiles), R_base = 5888 (46 tiles), R_arena = 1152 (9 tiles)
-  - Topology:      6 corner bases, 3 lanes per base (Left edge, Center spoke via (0,0), Right edge)
-  - Slots:         24/24 (6 human: 0..5, left bot: 6..11, center bot: 12..17, right bot: 18..23)
-  - Helper moves:  BsR -> PLAYER_NEUTRAL_EXTRA (26), Edm/c3A/QeT -> PLAYER_NEUTRAL_PASSIVE (27),
-                   FogModifier -> human players (0..5), "FLO" -> false
-  - Targets:       Reforged (w3e v12, 8 B/vertex) and Legacy 1.29/1.30 (w3e v11, 7 B/vertex)
+Outputs (per target directory):
+  war3map.w3e   v12 (Reforged, 8 B/vertex) or v11 (Legacy 1.29/1.30, 7 B/vertex), 161x161
+  war3map.wpm   640x640 pathing (walkable inside the playable hexagon, boundary outside)
+  war3map.shd   640x640 (no baked shadows)
+  war3map.doo   trees + decorative plants (Reforged layout with skin id / classic 50-byte layout)
+Plus docs/hex_6p_layout.json (geometry) and docs/hex_6p_preview.png (overview).
 
-Uses only the Python 3 standard library. Does NOT modify map/base/.
+Terrain: flat (one cliff level, no water). Ground textures and their variations are sampled
+from the 4P original: every 6P base sector samples the CCW half of the 4P top base sector
+(mirrored for the CW half), so all 6 sectors are identical and seamless at the corners.
+Trees: rows behind the lane ring (like the 4P map border) and a ring around every sector
+interior directly inside the flyer fences (like the 4P quadrant rings), with gaps at the
+neutral bonus buildings and shrines. Plants are copied from the 4P template sector.
+Uses only the Python standard library (PIL optional for the preview).
 """
 
 import argparse
-import json
 import math
 import os
+import random
 import struct
+import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+import hex6p_geometry as geo  # noqa: E402
+
 DEFAULT_BASE_W3E = os.path.join(REPO_ROOT, "map", "extract", "war3map.w3e")
+DEFAULT_BASE_DOO = os.path.join(REPO_ROOT, "map", "extract", "war3map.doo")
 DEFAULT_OUT_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p")
-DEFAULT_DOCS_DIR = os.path.join(REPO_ROOT, "docs")
+PREVIEW_PNG = os.path.join(REPO_ROOT, "docs", "hex_6p_preview.png")
 
-TILE_SIZE = 128.0
-PATH_CELL_SIZE = 32.0
-GRID_CELLS = 160
-GRID_VERTS = GRID_CELLS + 1  # 161
-HALF_WORLD = GRID_CELLS * TILE_SIZE / 2.0  # 10240.0
-
-R_HEX = 7168.0
-R_BASE = 5888.0
-R_ARENA = 1152.0
-LANE_HALF_WIDTH = 512.0
-BASE_RADIUS = 1024.0
-SPAWN_OFFSET = 896.0
-RECT_HALF = 320.0
-
-CORNER_META = [
-    (0, "East (Right)", 0, "#e03c31", "Red"),
-    (1, "NE (Top-Right)", 60, "#2563eb", "Blue"),
-    (2, "NW (Top-Left)", 120, "#14b8a6", "Teal"),
-    (3, "West (Left)", 180, "#9333ea", "Purple"),
-    (4, "SW (Bottom-Left)", 240, "#eab308", "Yellow"),
-    (5, "SE (Bottom-Right)", 300, "#f97316", "Orange"),
-]
+N = geo.GRID_CELLS + 1
+ORIGIN = -geo.HALF_WORLD
+TREE_IDS = ("LTlt",)
+PLANT_IDS = ("ZPsh", "ZPfw")
 
 
-def snap32(val):
-    return int(round(val / 32.0) * 32)
-
-
-def dist(a, b):
-    return math.hypot(a[0] - b[0], a[1] - b[1])
-
-
-def point_to_segment_dist(px, py, ax, ay, bx, by):
-    abx, aby = bx - ax, by - ay
-    denom = abx * abx + aby * aby
-    if denom == 0.0:
-        return math.hypot(px - ax, py - ay)
-    t = max(0.0, min(1.0, ((px - ax) * abx + (py - ay) * aby) / denom))
-    cx, cy = ax + t * abx, ay + t * aby
-    return math.hypot(px - cx, py - cy)
-
-
-def inside_regular_flat_top_hex(px, py, radius):
-    """Exact point-in-regular-flat-top-hexagon test."""
-    ax, ay = abs(px), abs(py)
-    if ay > radius * math.sqrt(3.0) / 2.0:
-        return False
-    return (ax * math.sqrt(3.0) + ay) <= radius * math.sqrt(3.0)
-
-
-def make_rect(cx, cy, hw=RECT_HALF, hh=RECT_HALF):
-    return {
-        "center": [round(cx, 1), round(cy, 1)],
-        "min_x": float(snap32(cx - hw)),
-        "min_y": float(snap32(cy - hh)),
-        "max_x": float(snap32(cx + hw)),
-        "max_y": float(snap32(cy + hh)),
-    }
-
-
-def unit_vec(ax, ay, bx, by):
-    dx, dy = bx - ax, by - ay
-    length = math.hypot(dx, dy)
-    return (dx / length, dy / length) if length > 0 else (0.0, 0.0)
-
-
-def build_layout():
-    hex_corners = []
-    base_centers = []
-    for idx, label, deg, color, cname in CORNER_META:
-        rad = math.radians(deg)
-        hx, hy = snap32(R_HEX * math.cos(rad)), snap32(R_HEX * math.sin(rad))
-        bx, by = snap32(R_BASE * math.cos(rad)), snap32(R_BASE * math.sin(rad))
-        hex_corners.append([hx, hy])
-        base_centers.append([bx, by])
-
-    players = []
-    edge_segments = []
-    spoke_segments = []
-    for i in range(6):
-        left_i = (i + 1) % 6
-        opp_i = (i + 3) % 6
-        right_i = (i - 1) % 6
-        bx, by = base_centers[i]
-        lx, ly = base_centers[left_i]
-        rx, ry = base_centers[right_i]
-
-        edge_segments.append([base_centers[i], base_centers[left_i]])
-        spoke_segments.append([base_centers[i], [0, 0]])
-
-        ul = unit_vec(bx, by, lx, ly)
-        uc = unit_vec(bx, by, 0.0, 0.0)
-        ur = unit_vec(bx, by, rx, ry)
-
-        spawns = {
-            "left": make_rect(bx + ul[0] * SPAWN_OFFSET, by + ul[1] * SPAWN_OFFSET),
-            "center": make_rect(bx + uc[0] * SPAWN_OFFSET, by + uc[1] * SPAWN_OFFSET),
-            "right": make_rect(bx + ur[0] * SPAWN_OFFSET, by + ur[1] * SPAWN_OFFSET),
-        }
-
-        def lane_waypoints(tx, ty):
-            pts = []
-            for frac in (0.28, 0.50, 0.72):
-                pts.append(make_rect(bx + (tx - bx) * frac, by + (ty - by) * frac, 256.0, 256.0))
-            return pts
-
-        _, label, deg, color, cname = CORNER_META[i]
-        players.append({
-            "player_id": i,
-            "corner": label,
-            "angle_deg": deg,
-            "color_name": cname,
-            "color_hex": color,
-            "slots": {
-                "human": i,
-                "bot_left": i + 6,
-                "bot_center": i + 12,
-                "bot_right": i + 18,
-            },
-            "targets": {
-                "left": left_i,
-                "center_opposite": opp_i,
-                "right": right_i,
-            },
-            "hex_corner": hex_corners[i],
-            "base_center": [bx, by],
-            "base_rect": make_rect(bx, by, 448.0, 448.0),
-            "spawns": spawns,
-            "waypoints": {
-                "left": lane_waypoints(lx, ly),
-                "center_to_arena": lane_waypoints(0.0, 0.0),
-                "right": lane_waypoints(rx, ry),
-            },
-        })
-
-    edge_lengths = [round(dist(a, b), 2) for a, b in edge_segments]
-    spoke_lengths = [round(dist(a, b), 2) for a, b in spoke_segments]
-
-    return {
-        "schema": "survivalchaos-6p-hex-v1",
-        "map_grid": {
-            "cells": [GRID_CELLS, GRID_CELLS],
-            "vertices": [GRID_VERTS, GRID_VERTS],
-            "tile_size": TILE_SIZE,
-            "world_min": [-HALF_WORLD, -HALF_WORLD],
-            "world_max": [HALF_WORLD, HALF_WORLD],
-            "camera_bounds": [-7680.0, -7040.0, 7680.0, 7040.0],
-        },
-        "hexagon": {
-            "orientation": "flat-top",
-            "r_hex": R_HEX,
-            "r_base": R_BASE,
-            "r_arena": R_ARENA,
-            "lane_half_width": LANE_HALF_WIDTH,
-            "base_radius": BASE_RADIUS,
-            "corners": hex_corners,
-            "arena_center": [0, 0],
-            "arena_rect": make_rect(0.0, 0.0, R_ARENA * 0.65, R_ARENA * 0.65),
-        },
-        "slot_model": {
-            "name": "24-of-24-stride-6",
-            "total_slots": 24,
-            "human": [0, 1, 2, 3, 4, 5],
-            "bot_left": [6, 7, 8, 9, 10, 11],
-            "bot_center": [12, 13, 14, 15, 16, 17],
-            "bot_right": [18, 19, 20, 21, 22, 23],
-            "observer_slots_free": 0,
-            "refactored_helpers": {
-                "BsR_neutral_enemy": "PLAYER_NEUTRAL_EXTRA (26) [verify non-leash & hostile alliance]",
-                "Edm_preload": "PLAYER_NEUTRAL_PASSIVE (27)",
-                "c3A_preload": "PLAYER_NEUTRAL_PASSIVE (27)",
-                "QeT_dummy_udum": "PLAYER_NEUTRAL_PASSIVE (27)",
-                "FogModifier_16_19": "Player(0..5) or PLAYER_NEUTRAL_PASSIVE (27)",
-                "FLO_check_Player23": "false",
-            },
-        },
-        "symmetry_check": {
-            "edge_lengths": edge_lengths,
-            "spoke_lengths": spoke_lengths,
-            "max_edge_delta": round(max(edge_lengths) - min(edge_lengths), 2),
-            "max_spoke_delta": round(max(spoke_lengths) - min(spoke_lengths), 2),
-        },
-        "players": players,
-        "segments": {
-            "edges": edge_segments,
-            "spokes": spoke_segments,
-        },
-    }
-
-
-def classify_point(px, py, layout):
-    """Returns zone string: 'outside', 'arena', 'base', 'lane', or 'sector'."""
-    if not inside_regular_flat_top_hex(px, py, R_HEX):
-        return "outside"
-    if math.hypot(px, py) <= R_ARENA:
-        return "arena"
-    for p in layout["players"]:
-        bx, by = p["base_center"]
-        if math.hypot(px - bx, py - by) <= BASE_RADIUS:
-            return "base"
-    for a, b in layout["segments"]["edges"]:
-        if point_to_segment_dist(px, py, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-            return "lane"
-    for a, b in layout["segments"]["spokes"]:
-        if point_to_segment_dist(px, py, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-            return "lane"
-    return "sector"
-
-
-def read_w3e_tileset_header(base_w3e_path):
-    """Copies tileset IDs verbatim from pristine extracted war3map.w3e."""
-    with open(base_w3e_path, "rb") as f:
-        data = f.read()
-    sig, _ver, main_ts, cust_ts = struct.unpack_from("<4sIcI", data, 0)
-    if sig != b"W3E!":
-        raise ValueError(f"Invalid war3map.w3e signature: {sig!r}")
+# ------------------------------------------------------------------ 4P input
+def read_w3e(path):
+    d = open(path, "rb").read()
+    sig, ver, main_ts, cust = struct.unpack_from("<4sIcI", d, 0)
+    if sig != b"W3E!" or ver != 12:
+        raise ValueError("expected the 4P Reforged war3map.w3e (v12)")
     pos = 13
-    n_ground = struct.unpack_from("<I", data, pos)[0]
-    ground_ids = data[pos : pos + 4 + 4 * n_ground]
-    pos += 4 + 4 * n_ground
-    n_cliff = struct.unpack_from("<I", data, pos)[0]
-    cliff_ids = data[pos : pos + 4 + 4 * n_cliff]
-    return main_ts, cust_ts, ground_ids, cliff_ids
+    n = struct.unpack_from("<I", d, pos)[0]
+    pos += 4 + 4 * n
+    n = struct.unpack_from("<I", d, pos)[0]
+    pos += 4 + 4 * n
+    header = d[:pos]
+    w, h, ox, oy = struct.unpack_from("<IIff", d, pos)
+    pos += 16
+    verts = []
+    for i in range(w * h):
+        gh, wf, tf, var, cl = struct.unpack_from("<HHHBB", d, pos + 8 * i)
+        verts.append((gh, wf, tf, var, cl))
+    return {"header": header, "w": w, "h": h, "ox": ox, "oy": oy, "v": verts, "main_ts": main_ts}
 
 
-def write_w3e(out_path, base_w3e_path, layout, version=12):
-    """Writes a valid war3map.w3e (v12 = 8 B/vertex for Reforged, v11 = 7 B/vertex for Legacy)."""
-    main_ts, cust_ts, ground_ids, cliff_ids = read_w3e_tileset_header(base_w3e_path)
-    chunks = [
-        struct.pack("<4sIcI", b"W3E!", version, main_ts, cust_ts),
-        ground_ids,
-        cliff_ids,
-        struct.pack("<IIff", GRID_VERTS, GRID_VERTS, -HALF_WORLD, -HALF_WORLD),
-    ]
-    # Verified empirically against SurvivalChaosReborn_v1.59c war3map.w3e v12:
-    # ground indices: 0=Ldrt, 1=Ldro, 2=Ldrg, 3=Lrok, 4=Lgrs, 5=Lgrd
-    for vy in range(GRID_VERTS):
-        wy = -HALF_WORLD + vy * TILE_SIZE
-        for vx in range(GRID_VERTS):
-            wx = -HALF_WORLD + vx * TILE_SIZE
-            zone = classify_point(wx, wy, layout)
-            if zone == "outside":
-                gh, wf, tex, ext, var, cl = 0x2000, 0x6200, 0x04, 0x00, 0x00, 0x15
-            elif zone == "arena":
-                gh, wf, tex, ext, var, cl = 0x2000, 0x2200, 0x03, 0x00, 0x00, 0xF3
-            elif zone == "base":
-                gh, wf, tex, ext, var, cl = 0x2000, 0x2200, 0x02, 0x00, 0x00, 0xF3
-            elif zone == "lane":
-                gh, wf, tex, ext, var, cl = 0x2000, 0x2200, 0x00, 0x00, 0x00, 0xF3
-            else:  # sector divider
-                gh, wf, tex, ext, var, cl = 0x2000, 0x2200, 0x05, 0x00, 0x00, 0x14
-            if version >= 12:
-                chunks.append(struct.pack("<HHBBBB", gh, wf, tex, ext, var, cl))
-            else:
-                chunks.append(struct.pack("<HHBBB", gh, wf, tex, var, cl))
+def read_doo(path):
+    d = open(path, "rb").read()
+    sig, ver, sub, n = struct.unpack_from("<4sIII", d, 0)
+    pos = 16
+    out = []
+    for _ in range(n):
+        rec = struct.unpack_from("<4sIfffffff4sBBiiI", d, pos)
+        pos += 54
+        out.append(rec)
+    return out
 
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "wb") as f:
+
+# ------------------------------------------------------------------ helpers
+def template_vertex(t, x4, y4):
+    cx = int(round((x4 - t["ox"]) / 128.0))
+    cy = int(round((y4 - t["oy"]) / 128.0))
+    cx = max(0, min(t["w"] - 1, cx))
+    cy = max(0, min(t["h"] - 1, cy))
+    return t["v"][cy * t["w"] + cx]
+
+
+def forward_points(a4, y4):
+    """4P template point (west half of the top sector, local coords rel. to (64,64)) -> 12 6P points."""
+    yy = y4 + geo.WARP_D
+    aa = abs(a4) * yy / (y4 * math.sqrt(3.0)) if y4 > 1 else 0.0
+    pts = []
+    for g in range(6):
+        B, u, t = geo.frame(g)
+        for sgn in (-1.0, 1.0):
+            pts.append((sgn * aa * t[0] + yy * u[0], sgn * aa * t[1] + yy * u[1], g, sgn))
+    return pts
+
+
+def shrink_quad(q, d):
+    cx = sum(p[0] for p in q) / 4.0
+    cy = sum(p[1] for p in q) / 4.0
+    out = []
+    for p in q:
+        vx, vy = cx - p[0], cy - p[1]
+        L = math.hypot(vx, vy)
+        out.append((p[0] + vx / L * d, p[1] + vy / L * d))
+    return out
+
+
+def point_in_quad(px, py, q):
+    sign = None
+    for i in range(4):
+        ax, ay = q[i]
+        bx, by = q[(i + 1) % 4]
+        c = (bx - ax) * (py - ay) - (by - ay) * (px - ax)
+        s = c > 0
+        if sign is None:
+            sign = s
+        elif s != sign:
+            return False
+    return True
+
+
+# ------------------------------------------------------------------ terrain
+def build_vertices(t, layout):
+    rng = random.Random(6)
+    out = []
+    for vy in range(N):
+        y = ORIGIN + vy * 128.0
+        for vx in range(N):
+            x = ORIGIN + vx * 128.0
+            if not geo.inside_hex(x, y, geo.R_TERRAIN + 64.0):
+                out.append(("boundary", 0x2000, 0, 3, 0))
+                continue
+            x4, y4, kind = geo.to_template(x, y)
+            if kind == "center":
+                # centre plaza: rigid copy of the 4P centre
+                x4, y4 = geo.P4_CENTER[0] + x * 0.9, geo.P4_CENTER[1] + y * 0.9
+            gh, wf, tf, var, cl = template_vertex(t, x4, y4)
+            tex = tf & 0x3F
+            gh = 0x2000 + max(-96, min(96, gh - 0x2000))
+            out.append(("ground", gh, tex, var, rng.random()))
+    return out
+
+
+def write_w3e(path, t, verts, version):
+    hdr = bytearray(t["header"])
+    struct.pack_into("<I", hdr, 4, version)
+    chunks = [bytes(hdr), struct.pack("<IIff", N, N, ORIGIN, ORIGIN)]
+    water_lvl = 0x2000 - 0x100
+    for kind, gh, tex, var, _ in verts:
+        layer = 2
+        cliff = 1
+        if kind == "boundary":
+            wf = water_lvl | 0x4000
+            flags = 0x8
+        else:
+            wf = water_lvl
+            flags = 0
+        cl = (cliff << 4) | layer
+        if version >= 12:
+            chunks.append(struct.pack("<HHHBB", gh, wf, tex | (flags << 6), var, cl))
+        else:
+            chunks.append(struct.pack("<HHBBB", gh, wf, (tex & 0x0F) | (flags << 4), var, cl))
+    with open(path, "wb") as f:
         f.write(b"".join(chunks))
 
 
-def write_wpm_and_shd(out_dir, layout):
-    """Writes matching 640x640 war3map.wpm and war3map.shd."""
-    pw = GRID_CELLS * 4  # 640
-    ph = GRID_CELLS * 4  # 640
+def write_wpm_shd(out_dir, layout):
+    """Pathing: walkable lane corridors, base areas, centre plaza and pockets; sector interiors and the
+    rim are unwalkable/unbuildable (4P: cliffs + trees), flyable inside the playable hexagon."""
+    pk = geo.pockets(layout)
+    pw = ph = geo.GRID_CELLS * 4
     wpm = bytearray(pw * ph)
-    shd = bytearray(pw * ph)
     for py in range(ph):
-        wy = -HALF_WORLD + (py + 0.5) * PATH_CELL_SIZE
-        row_off = py * pw
+        y = ORIGIN + (py + 0.5) * 32.0
         for px in range(pw):
-            wx = -HALF_WORLD + (px + 0.5) * PATH_CELL_SIZE
-            zone = classify_point(wx, wy, layout)
-            if zone == "outside":
-                wpm[row_off + px] = 0x0E  # unwalkable | unflyable | unbuildable
-                shd[row_off + px] = 0xFF
-            elif zone == "sector":
-                wpm[row_off + px] = 0x0A  # unwalkable | unbuildable (air can cross)
-                shd[row_off + px] = 0x80
-            elif zone == "lane":
-                wpm[row_off + px] = 0x08  # walkable | flyable | unbuildable
-                shd[row_off + px] = 0x00
-            else:  # base or arena
-                wpm[row_off + px] = 0x00  # walkable | flyable | buildable
-                shd[row_off + px] = 0x00
-
-    os.makedirs(out_dir, exist_ok=True)
+            x = ORIGIN + (px + 0.5) * 32.0
+            if not geo.inside_hex(x, y, geo.R_PLAYABLE):
+                v = 0xCE
+            elif geo.walkable(x, y, pk):
+                v = 0x40
+            else:
+                v = 0x4A          # land, not walkable, not buildable, flyable
+            wpm[py * pw + px] = v
     with open(os.path.join(out_dir, "war3map.wpm"), "wb") as f:
         f.write(struct.pack("<4sIII", b"MP3W", 0, pw, ph))
         f.write(wpm)
     with open(os.path.join(out_dir, "war3map.shd"), "wb") as f:
-        f.write(shd)
+        f.write(bytes(pw * ph))
 
 
-def write_svg(out_path, layout):
-    scale = 360.0 / HALF_WORLD  # 0.03515625
-    cx0, cy0 = 400.0, 420.0
+# ------------------------------------------------------------------ doodads
+def place_doodads(layout, doo4):
+    """Trees mark every unwalkable area next to the lanes (rows like the 4P cliff/tree walls) and fill
+    the sector interiors; all positions are generated for sector 0 and rotated (exact 6-fold symmetry)."""
+    rng = random.Random(1966)
+    pk = geo.pockets(layout)
 
-    def pt(x, y):
-        return (round(cx0 + x * scale, 1), round(cy0 - y * scale, 1))
+    def blocked_ok(x, y, margin=70.0):
+        # tree footprint (128) must stay out of every walkable cell
+        for dx in (-margin, 0.0, margin):
+            for dy in (-margin, 0.0, margin):
+                if geo.walkable(x + dx, y + dy, pk):
+                    return False
+        return geo.inside_hex(x, y, geo.R_PLAYABLE - 64.0)
 
-    hex_pts = " ".join(f"{pt(x, y)[0]},{pt(x, y)[1]}" for x, y in layout["hexagon"]["corners"])
-    lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 840" width="980" height="840">',
-        '  <rect width="980" height="840" fill="#0f172a"/>',
-        '  <rect x="40" y="60" width="720" height="720" fill="#1e293b" stroke="#475569" stroke-width="2"/>',
-        f'  <polygon points="{hex_pts}" fill="#14532d" stroke="#cbd5e1" stroke-width="3"/>',
-    ]
-    for a, b in layout["segments"]["edges"]:
-        ax, ay = pt(*a)
-        bx, by = pt(*b)
-        lines.append(f'  <line x1="{ax}" y1="{ay}" x2="{bx}" y2="{by}" stroke="#d6b888" stroke-width="{LANE_HALF_WIDTH*2*scale:.1f}" stroke-linecap="round" opacity="0.85"/>')
-    for a, b in layout["segments"]["spokes"]:
-        ax, ay = pt(*a)
-        bx, by = pt(*b)
-        lines.append(f'  <line x1="{ax}" y1="{ay}" x2="{bx}" y2="{by}" stroke="#d6b888" stroke-width="{LANE_HALF_WIDTH*2*scale:.1f}" stroke-linecap="round" opacity="0.85"/>')
-    lines.append(f'  <circle cx="{cx0}" cy="{cy0}" r="{R_ARENA*scale:.1f}" fill="#475569" stroke="#f8fafc" stroke-width="2"/>')
-    lines.append(f'  <text x="{cx0}" y="{cy0+4}" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="bold">ARENA</text>')
+    base = []   # sector-0 tree positions (between base 0 and base 1, plus base 0 rim and the CCW half rim)
+    B0, u0, t0 = geo.frame(0)
+    B1, u1, t1 = geo.frame(1)
+    # 1) wall rows along the 4 lane lines of sector 0 + interior fill
+    step = geo.INTERIOR_TREE_STEP
+    span = 9000.0
+    k = int(span // 110)
+    cand = []
+    for d in geo.WALL_INSET:
+        for frm, dirv, sign in ((B0, (-t0[0], -t0[1]), -1), (B1, t1, -1)):
+            # edge lanes: points at distance d inside (along -u)
+            u = u0 if frm is B0 else u1
+            for i in range(0, int(geo.EDGE_HALF // 100) + 3):
+                a = i * 100.0
+                cand.append((frm[0] + a * dirv[0] - d * u[0], frm[1] + a * dirv[1] - d * u[1]))
+        for i in range(0, int(geo.R_BASE // 100) + 1):
+            r = i * 100.0
+            cand.append((r * u0[0] - d * t0[0], r * u0[1] - d * t0[1]))     # spoke 0, CCW side
+            cand.append((r * u1[0] + d * t1[0], r * u1[1] + d * t1[1]))     # spoke 1, CW side
+    # pocket rims
+    for x0, y0, rad in pk:
+        n = int(2 * math.pi * (rad + 70) / 105)
+        for j in range(n):
+            ang = 2 * math.pi * j / n
+            cand.append((x0 + (rad + 70) * math.cos(ang), y0 + (rad + 70) * math.sin(ang)))
+    # interior fill (hex grid)
+    k = int(span // step)
+    for iy in range(-k, k + 1):
+        for ix in range(-k, k + 1):
+            x = ix * step + (iy % 2) * step / 2
+            y = iy * step * 0.866
+            if geo.sector_interior(x, y, geo.WALL_INSET[1] + 200) >= 0:
+                cand.append((x + rng.uniform(-70, 70), y + rng.uniform(-70, 70)))
+    for x, y in cand:
+        if geo.sector_interior(x, y, geo.CORRIDOR_IN) == 0 and blocked_ok(x, y):
+            base.append((x, y))
+    # 2) rim rows behind base 0 (CW half) and its CCW half-edge; rotation covers the whole ring
+    for o in geo.BORDER_ROWS:
+        for i in range(0, int((geo.R_BASE + o) * math.tan(math.radians(30)) // 105) + 2):
+            a = i * 105.0 + (52.0 if o == geo.BORDER_ROWS[1] else 0.0)
+            x, y = B0[0] - a * t0[0] + o * u0[0], B0[1] - a * t0[1] + o * u0[1]
+            if blocked_ok(x, y, 60.0) and math.atan2(y, x) <= math.radians(120.0) + 1e-9:
+                base.append((x, y))
+            x, y = B1[0] + a * t1[0] + o * u1[0], B1[1] + a * t1[1] + o * u1[1]
+            if blocked_ok(x, y, 60.0) and math.atan2(y, x) > math.radians(120.0) + 1e-9:
+                base.append((x, y))
+    # de-duplicate (min spacing 90)
+    keep = []
+    grid = {}
+    for x, y in base:
+        key = (int(x // 90), int(y // 90))
+        if any(math.hypot(x - qx, y - qy) < 90 for kx in (-1, 0, 1) for ky in (-1, 0, 1)
+               for qx, qy in grid.get((key[0] + kx, key[1] + ky), [])):
+            continue
+        grid.setdefault(key, []).append((x, y))
+        keep.append((x, y))
+    trees = []
+    for g in range(6):
+        ang = math.radians(60.0 * g)
+        c, sn = math.cos(ang), math.sin(ang)
+        for x, y in keep:
+            trees.append((x * c - y * sn, x * sn + y * c))
+    # 3) decorative plants copied from the 4P template sector (no pathing)
+    plants = []
+    for rec in doo4:
+        did = rec[0].decode("latin1")
+        if did not in PLANT_IDS:
+            continue
+        x4, y4 = rec[2] - geo.P4_CENTER[0], rec[3] - geo.P4_CENTER[1]
+        if not (y4 > 300 and -y4 <= x4 <= 0):
+            continue
+        for (x, y, g, sgn) in forward_points(x4, y4):
+            if geo.inside_hex(x, y, geo.R_PLAYABLE - 64.0):
+                plants.append((did, rec[1], x, y, rec[5], rec[6]))
+    return trees, plants
 
-    for p in layout["players"]:
-        px, py = pt(*p["base_center"])
-        s = p["slots"]
-        lines.append(f'  <circle cx="{px}" cy="{py}" r="{BASE_RADIUS*scale:.1f}" fill="{p["color_hex"]}" stroke="#ffffff" stroke-width="2.5" opacity="0.95"/>')
-        lines.append(f'  <text x="{px}" y="{py-3}" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="bold">P{p["player_id"]}</text>')
-        lines.append(f'  <text x="{px}" y="{py+12}" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="9">[{s["bot_left"]},{s["bot_center"]},{s["bot_right"]}]</text>')
 
-    lines.append('  <text x="400" y="34" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="bold">Survival Chaos Reborn — 6P Flat-Top Hexagon (160x160)</text>')
-    lines.append('  <text x="782" y="90" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">Spezifikation</text>')
-    for idx, txt in enumerate([
-        "Grid: 160x160 ([-10240, +10240])",
-        "R_hex: 7168  |  R_base: 5888",
-        "R_arena: 1152 | Lane: 1024 wide",
-        "Slots: 24/24 (stride 6)",
-        "Human: 0..5",
-        "Left-Bot: 6..11",
-        "Center-Bot: 12..17",
-        "Right-Bot: 18..23",
-        "BsR -> NEUTRAL_EXTRA (26)",
-        "Edm/c3A/QeT -> PASSIVE (27)",
-    ]):
-        lines.append(f'  <text x="782" y="{120 + idx*24}" fill="#cbd5e1" font-family="monospace" font-size="11">{txt}</text>')
-    lines.append('</svg>')
+def write_doo(path, trees, plants, doo4, classic):
+    tpl_tree = next(r for r in doo4 if r[0] == b"LTlt" and r[10] == 2)
+    rng = random.Random(77)
+    recs = []
+    eid = 0
+    for x, y in trees:
+        var = rng.randint(0, 9)
+        sc = rng.uniform(0.85, 1.15)
+        recs.append((b"LTlt", var, x, y, 0.0, 4.712389, sc, sc, sc, b"LTlt", 2, 100, eid))
+        eid += 1
+    for did, var, x, y, ang, scale in plants:
+        b = did.encode("latin1")
+        recs.append((b, var, x, y, 0.0, ang, scale, scale, scale, b, 2, 255, eid))
+        eid += 1
+    out = [struct.pack("<4sIII", b"W3do", 8, 11, len(recs))]
+    for did, var, x, y, z, ang, sx, sy, sz, skin, fl, life, e in recs:
+        if classic:
+            out.append(struct.pack("<4sIfffffffBBiiI", did, var, x, y, z, ang, sx, sy, sz, fl, life, -1, 0, e))
+        else:
+            out.append(struct.pack("<4sIfffffff4sBBiiI", did, var, x, y, z, ang, sx, sy, sz, skin, fl, life, -1, 0, e))
+    out.append(struct.pack("<II", 0, 0))
+    with open(path, "wb") as f:
+        f.write(b"".join(out))
+    return len(recs)
 
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+
+# ------------------------------------------------------------------ preview
+TEXC = [(150, 110, 70), (120, 100, 80), (110, 130, 70), (130, 130, 130), (60, 140, 50), (90, 120, 50)]
+
+
+def write_preview(path, verts, trees, plants, layout):
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return False
+    s = 5
+    img = Image.new("RGB", (N * s, N * s))
+    d = ImageDraw.Draw(img)
+    pk = geo.pockets(layout)
+    for vy in range(N):
+        for vx in range(N):
+            kind, gh, tex, var, _ = verts[vy * N + vx]
+            c = (0, 0, 0) if kind == "boundary" else TEXC[tex % 6]
+            x, y = ORIGIN + vx * 128.0, ORIGIN + vy * 128.0
+            if kind != "boundary" and not geo.walkable(x, y, pk):
+                c = tuple(int(ch * 0.55) for ch in c)
+            d.rectangle([vx * s, (N - 1 - vy) * s, vx * s + s - 1, (N - 1 - vy) * s + s - 1], fill=c)
+
+    def w2p(x, y):
+        return ((x - ORIGIN) / 128.0 * s, (N - 1 - (y - ORIGIN) / 128.0) * s)
+    for x, y in trees:
+        X, Y = w2p(x, y)
+        d.ellipse([X - 1.5, Y - 1.5, X + 1.5, Y + 1.5], fill=(0, 30, 0))
+    for _, _, x, y, _, _ in plants:
+        X, Y = w2p(x, y)
+        d.point((X, Y), fill=(255, 255, 255))
+    for p in layout["positions"]:
+        for key in ("ccw_wps", "cw_wps", "spoke_wps"):
+            for c in p[key]:
+                X, Y = w2p(*c)
+                d.rectangle([X - 4, Y - 4, X + 4, Y + 4], outline=(255, 255, 0))
+        X, Y = w2p(*p["base"])
+        d.ellipse([X - 12, Y - 12, X + 12, Y + 12], fill=(220, 40, 40))
+        d.text((X + 14, Y - 6), f"P{p['g']}", fill=(255, 255, 255))
+        for side in ("ccw", "cw"):
+            X, Y = w2p(*p["gates"][side]["building"])
+            d.rectangle([X - 5, Y - 5, X + 5, Y + 5], fill=(0, 200, 255))
+    for sct in layout["sectors"]:
+        X, Y = w2p(*sct["shrine"])
+        d.ellipse([X - 8, Y - 8, X + 8, Y + 8], fill=(255, 0, 255))
+        X, Y = w2p(*sct["corner"])
+        d.rectangle([X - 6, Y - 6, X + 6, Y + 6], outline=(255, 160, 0))
+        q = [w2p(*v) for v in sct["fence_quad"]]
+        d.polygon(q, outline=(255, 255, 255))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+    return True
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate 6P Flat-Top Hexagon layout & WC3 terrain files.")
-    parser.add_argument("--base-w3e", default=DEFAULT_BASE_W3E, help="Path to extracted baseline war3map.w3e")
-    parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="Output folder for generated binary terrain")
-    parser.add_argument("--docs-dir", default=DEFAULT_DOCS_DIR, help="Output folder for JSON + SVG")
-    parser.add_argument("--w3e-version", type=int, choices=[11, 12], default=12, help="war3map.w3e version (12=Reforged, 11=Legacy)")
-    parser.add_argument("--no-terrain", action="store_true", help="Only emit JSON and SVG (skip w3e/wpm/shd)")
-    args = parser.parse_args()
-
-    layout = build_layout()
-    os.makedirs(args.docs_dir, exist_ok=True)
-    json_path = os.path.join(args.docs_dir, "hex_6p_layout.json")
-    svg_path = os.path.join(args.docs_dir, "hex_6p_preview.svg")
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(layout, f, indent=2)
-    write_svg(svg_path, layout)
-    print(f"[OK] Wrote {json_path}")
-    print(f"[OK] Wrote {svg_path}")
-    print(f"[INFO] Symmetry: edge={layout['symmetry_check']['edge_lengths']} (delta={layout['symmetry_check']['max_edge_delta']}), spoke={layout['symmetry_check']['spoke_lengths']} (delta={layout['symmetry_check']['max_spoke_delta']})")
-
-    if not args.no_terrain:
-        w3e_path = os.path.join(args.out_dir, "war3map.w3e")
-        write_w3e(w3e_path, args.base_w3e, layout, version=args.w3e_version)
-        write_wpm_and_shd(args.out_dir, layout)
-        print(f"[OK] Wrote {w3e_path} (v{args.w3e_version})")
-        print(f"[OK] Wrote war3map.wpm and war3map.shd in {args.out_dir}")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base-w3e", default=DEFAULT_BASE_W3E)
+    ap.add_argument("--base-doo", default=DEFAULT_BASE_DOO)
+    ap.add_argument("--out-dir", default=DEFAULT_OUT_DIR)
+    ap.add_argument("--w3e-version", type=int, choices=[11, 12], default=12)
+    ap.add_argument("--preview", action="store_true")
+    args = ap.parse_args()
+    layout = geo.write_layout()
+    t = read_w3e(args.base_w3e)
+    doo4 = read_doo(args.base_doo)
+    verts = build_vertices(t, layout)
+    os.makedirs(args.out_dir, exist_ok=True)
+    write_w3e(os.path.join(args.out_dir, "war3map.w3e"), t, verts, args.w3e_version)
+    write_wpm_shd(args.out_dir, layout)
+    trees, plants = place_doodads(layout, doo4)
+    n = write_doo(os.path.join(args.out_dir, "war3map.doo"), trees, plants, doo4, classic=args.w3e_version < 12)
+    print(f"[OK] {args.out_dir}: w3e v{args.w3e_version} {N}x{N}, wpm/shd 640x640, doo {n} doodads "
+          f"({len(trees)} trees, {len(plants)} plants)")
+    if args.preview and write_preview(PREVIEW_PNG, verts, trees, plants, layout):
+        print(f"[OK] preview {PREVIEW_PNG}")
 
 
 if __name__ == "__main__":

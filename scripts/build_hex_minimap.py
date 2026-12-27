@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
-"""Generate a 256x256 uncompressed TGA minimap/preview matching docs/hex_6p_layout.json.
-
-Pure Python 3 stdlib (zero Pillow/PIL dependency). Outputs:
-  - map/work/hex6p_reforged/war3mapPreview.tga
-  - map/work/hex6p_legacy/war3mapPreview.tga
-  - docs/hex_6p_minimap.tga
+"""256x256 minimap (war3mapMap.blp, BLP1 paletted) and lobby preview (war3mapPreview.tga)
+for the 6-player hexagon map, drawn from scripts/hex6p_geometry.py. Pure standard library.
 """
 
-import json
 import math
 import os
 import struct
@@ -18,174 +13,115 @@ REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
-from generate_hex_layout import (  # noqa: E402
-    BASE_RADIUS,
-    HALF_WORLD,
-    LANE_HALF_WIDTH,
-    R_ARENA,
-    R_HEX,
-    inside_regular_flat_top_hex,
-    point_to_segment_dist,
-)
+import hex6p_geometry as geo  # noqa: E402
 
 SIZE = 256
+TARGET_DIRS = [os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged"),
+               os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy")]
+DOC_TGA = os.path.join(REPO_ROOT, "docs", "hex_6p_minimap.tga")
 
 
-def hex_to_bgr(hex_str):
-    h = hex_str.lstrip("#")
-    return (int(h[4:6], 16), int(h[2:4], 16), int(h[0:2], 16))
+def seg_dist(px, py, a, b):
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
 
 
-def render_tga(layout):
-    # Uncompressed 24-bit bottom-left-origin TGA (standard WC3 preview/minimap)
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def render_rgb(layout):
+    pos = layout["positions"]
+    sec = layout["sectors"]
+    segs = []
+    for p in pos:
+        g = p["g"]
+        segs.append((p["base"], sec[g]["corner"]))
+        segs.append((p["base"], sec[(g - 1) % 6]["corner"]))
+        segs.append((p["base"], (0.0, 0.0)))
+    quads = [[tuple(v) for v in s["fence_quad"]] for s in sec]
+
+    def in_quad(x, y, q):
+        sgn = None
+        for i in range(4):
+            ax, ay = q[i]
+            bx, by = q[(i + 1) % 4]
+            c = (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0
+            if sgn is None:
+                sgn = c
+            elif c != sgn:
+                return False
+        return True
+
+    x0, y0, x1, y1 = layout["map"]["playable_rect"]    # the minimap shows the playable area
+    pk = geo.pockets(layout)
+    rows = []
+    for py in range(SIZE):
+        wy = y1 - (py + 0.5) / SIZE * (y1 - y0)   # row 0 = top
+        row = []
+        for px in range(SIZE):
+            wx = x0 + (px + 0.5) / SIZE * (x1 - x0)
+            c = (8, 8, 10)
+            if geo.inside_hex(wx, wy, geo.R_PLAYABLE):
+                c = (52, 110, 44) if geo.walkable(wx, wy, pk) else (24, 60, 24)
+                if min(seg_dist(wx, wy, a, b) for a, b in segs) < 330:
+                    c = (176, 150, 100)
+                if math.hypot(wx, wy) < 640:
+                    c = (150, 140, 130)
+                for s in sec:
+                    if math.hypot(wx - s["shrine"][0], wy - s["shrine"][1]) < 260:
+                        c = (230, 220, 120)
+                for p in pos:
+                    d = math.hypot(wx - p["base"][0], wy - p["base"][1])
+                    if d < 760:
+                        c = hex_rgb(geo.POS_COLORS[p["g"]]) if d < 600 else (240, 240, 240)
+            row.append(c)
+        rows.append(row)
+    return rows
+
+
+def tga_bytes(rows):
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, SIZE, SIZE, 24, 0)
-    pixels = bytearray(SIZE * SIZE * 3)
-
-    edges = layout["segments"]["edges"]
-    spokes = layout["segments"]["spokes"]
-    bases = [(p["base_center"][0], p["base_center"][1], hex_to_bgr(p["color_hex"])) for p in layout["players"]]
-
-    for py in range(SIZE):
-        # Bottom-left origin in TGA matches WC3 world +Y up
-        wy = -HALF_WORLD + (py + 0.5) / SIZE * (2.0 * HALF_WORLD)
-        row_off = py * SIZE * 3
-        for px in range(SIZE):
-            wx = -HALF_WORLD + (px + 0.5) / SIZE * (2.0 * HALF_WORLD)
-            bgr = (18, 18, 22)  # dark border outside hexagon
-            if inside_regular_flat_top_hex(wx, wy, R_HEX):
-                bgr = (34, 62, 34)  # dark forest sector divider
-                if math.hypot(wx, wy) <= R_ARENA:
-                    bgr = (115, 110, 105)  # center arena stone
-                else:
-                    on_lane = False
-                    for a, b in edges:
-                        if point_to_segment_dist(wx, wy, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-                            on_lane = True
-                            break
-                    if not on_lane:
-                        for a, b in spokes:
-                            if point_to_segment_dist(wx, wy, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-                                on_lane = True
-                                break
-                    if on_lane:
-                        bgr = (132, 180, 210)  # sandy lane road
-                    for bx, by, cbgr in bases:
-                        d = math.hypot(wx - bx, wy - by)
-                        if d <= BASE_RADIUS:
-                            bgr = cbgr if d <= BASE_RADIUS * 0.78 else (235, 235, 235)
-                            break
-            o = row_off + px * 3
-            pixels[o] = bgr[0]
-            pixels[o + 1] = bgr[1]
-            pixels[o + 2] = bgr[2]
-
-    return header + bytes(pixels)
+    out = bytearray()
+    for row in reversed(rows):          # TGA bottom-left origin
+        for r, g, b in row:
+            out += bytes((b, g, r))
+    return header + bytes(out)
 
 
-def render_blp1_paletted(layout):
-    """Encodes a 256x256 BLP1 uncompressed paletted in-game minimap (pure stdlib).
-
-    BLP1 uses top-down row order (row 0 = top / +Y). Supports WC3 1.29/1.30 & Reforged.
-    """
-    edges = layout["segments"]["edges"]
-    spokes = layout["segments"]["spokes"]
-    bases = [(p["base_center"][0], p["base_center"][1], hex_to_bgr(p["color_hex"])) for p in layout["players"]]
-
-    palette = []
-    color_to_idx = {}
-
-    def get_idx(bgr):
-        if bgr not in color_to_idx:
-            if len(palette) >= 256:
-                return 0
-            color_to_idx[bgr] = len(palette)
-            palette.append(bgr)
-        return color_to_idx[bgr]
-
-    indices = bytearray(SIZE * SIZE)
-    for py in range(SIZE):
-        # BLP1 top-down: row 0 = +HALF_WORLD
-        wy = HALF_WORLD - (py + 0.5) / SIZE * (2.0 * HALF_WORLD)
-        row_off = py * SIZE
-        for px in range(SIZE):
-            wx = -HALF_WORLD + (px + 0.5) / SIZE * (2.0 * HALF_WORLD)
-            bgr = (18, 18, 22)
-            if inside_regular_flat_top_hex(wx, wy, R_HEX):
-                bgr = (34, 62, 34)
-                if math.hypot(wx, wy) <= R_ARENA:
-                    bgr = (115, 110, 105)
-                else:
-                    on_lane = False
-                    for a, b in edges:
-                        if point_to_segment_dist(wx, wy, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-                            on_lane = True
-                            break
-                    if not on_lane:
-                        for a, b in spokes:
-                            if point_to_segment_dist(wx, wy, a[0], a[1], b[0], b[1]) <= LANE_HALF_WIDTH:
-                                on_lane = True
-                                break
-                    if on_lane:
-                        bgr = (132, 180, 210)
-                    for bx, by, cbgr in bases:
-                        d = math.hypot(wx - bx, wy - by)
-                        if d <= BASE_RADIUS:
-                            bgr = cbgr if d <= BASE_RADIUS * 0.78 else (235, 235, 235)
-                            break
-            indices[row_off + px] = get_idx(bgr)
-
-    while len(palette) < 256:
-        palette.append((0, 0, 0))
-
-    # BLP1 header (156 bytes): magic, content=1(paletted), flags=0(no alpha), w, h, pictureType=5(paletted, no alpha), hasMipmaps=0, mipOffsets[16], mipSizes[16]
-    header_size = 156
-    palette_size = 256 * 4
-    data_offset = header_size + palette_size
-    mip_offsets = [data_offset] + [0] * 15
-    mip_sizes = [len(indices)] + [0] * 15
-    header = struct.pack(
-        "<4sIIIIII16I16I",
-        b"BLP1",
-        1,          # content: 1 = uncompressed paletted
-        0,          # alpha bit depth: 0
-        SIZE,
-        SIZE,
-        5,          # pictureType: 5 = paletted, no alpha
-        0,          # hasMipmaps: 0
-        *mip_offsets,
-        *mip_sizes,
-    )
-    pal_bytes = b"".join(struct.pack("<BBBB", b, g, r, 0xFF) for (b, g, r) in palette)
-    return header + pal_bytes + bytes(indices)
+def blp_bytes(rows):
+    palette, index = [], {}
+    data = bytearray()
+    for row in rows:                    # BLP1 top-down
+        for c in row:
+            if c not in index:
+                index[c] = len(palette)
+                palette.append(c)
+            data.append(index[c])
+    if len(palette) > 256:
+        raise ValueError("too many minimap colours")
+    palette += [(0, 0, 0)] * (256 - len(palette))
+    header = struct.pack("<4sIIIIII16I16I", b"BLP1", 1, 0, SIZE, SIZE, 5, 0,
+                         156 + 1024, *([0] * 15), len(data), *([0] * 15))
+    pal = b"".join(struct.pack("<BBBB", b, g, r, 0xFF) for (r, g, b) in palette)
+    return header + pal + bytes(data)
 
 
 def main():
-    layout_path = os.path.join(REPO_ROOT, "docs", "hex_6p_layout.json")
-    with open(layout_path, "r", encoding="utf-8") as f:
-        layout = json.load(f)
-    tga = render_tga(layout)
-    blp = render_blp1_paletted(layout)
-
-    tga_targets = [
-        os.path.join(REPO_ROOT, "docs", "hex_6p_minimap.tga"),
-        os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged", "war3mapPreview.tga"),
-        os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy", "war3mapPreview.tga"),
-    ]
-    for path in tga_targets:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(tga)
-        print(f"[OK] Wrote {path} ({len(tga)} B, {SIZE}x{SIZE} TGA)")
-
-    blp_targets = [
-        os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged", "war3mapMap.blp"),
-        os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy", "war3mapMap.blp"),
-    ]
-    for path in blp_targets:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(blp)
-        print(f"[OK] Wrote {path} ({len(blp)} B, {SIZE}x{SIZE} BLP1 paletted)")
+    layout = geo.build_layout()
+    rows = render_rgb(layout)
+    tga, blp = tga_bytes(rows), blp_bytes(rows)
+    for d in TARGET_DIRS:
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "war3mapPreview.tga"), "wb").write(tga)
+        open(os.path.join(d, "war3mapMap.blp"), "wb").write(blp)
+    open(DOC_TGA, "wb").write(tga)
+    print(f"[OK] minimap/preview written ({len(tga)} B TGA, {len(blp)} B BLP1) to {len(TARGET_DIRS)} targets + docs")
 
 
 if __name__ == "__main__":

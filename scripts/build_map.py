@@ -636,22 +636,23 @@ def _run_py_step(label, script_rel, extra_args=()):
 
 
 def generate_hex6p_assets(extract_dir=DEFAULT_OUT_DIR):
-    """Generates Reforged & Legacy 6-player Hexagon terrain, metadata, minimap, doo, and JASS."""
+    """Generates Reforged & Legacy 6-player hexagon terrain, doodads, metadata, minimap and JASS."""
     os.makedirs(HEX6P_REFORGED_WORK, exist_ok=True)
     os.makedirs(HEX6P_LEGACY_WORK, exist_ok=True)
     base_w3e = os.path.join(extract_dir, "war3map.w3e")
+    base_doo = os.path.join(extract_dir, "war3map.doo")
     base_w3i = os.path.join(extract_dir, "war3map.w3i")
     base_jass = os.path.join(extract_dir, "war3map.j")
 
     _run_py_step(
-        "hex6p terrain (Reforged w3e v12)",
+        "hex6p terrain + doodads (Reforged w3e v12)",
         "scripts/generate_hex_layout.py",
-        ["--base-w3e", base_w3e, "--out-dir", HEX6P_REFORGED_WORK, "--w3e-version", "12"],
+        ["--base-w3e", base_w3e, "--base-doo", base_doo, "--out-dir", HEX6P_REFORGED_WORK, "--w3e-version", "12", "--preview"],
     )
     _run_py_step(
-        "hex6p terrain (Legacy w3e v11)",
+        "hex6p terrain + doodads (Legacy w3e v11)",
         "scripts/generate_hex_layout.py",
-        ["--base-w3e", base_w3e, "--out-dir", HEX6P_LEGACY_WORK, "--w3e-version", "11"],
+        ["--base-w3e", base_w3e, "--base-doo", base_doo, "--out-dir", HEX6P_LEGACY_WORK, "--w3e-version", "11"],
     )
     _run_py_step(
         "hex6p war3map.w3i (fmt 33 + fmt 25)",
@@ -659,7 +660,6 @@ def generate_hex6p_assets(extract_dir=DEFAULT_OUT_DIR):
         ["--base-w3i", base_w3i, "--reforged-dir", HEX6P_REFORGED_WORK, "--legacy-dir", HEX6P_LEGACY_WORK],
     )
     _run_py_step("hex6p minimap (TGA + BLP1)", "scripts/build_hex_minimap.py")
-    _run_py_step("hex6p empty war3map.doo", "scripts/build_hex_doo.py")
     _run_py_step(
         "hex6p war3map.j conversion",
         "scripts/convert_6p_jass.py",
@@ -691,8 +691,8 @@ def _verify_hex6p_mpq_meta(mpq_path, expected_w3i_fmt, expected_w3e_ver):
         raise RuntimeError(f"hex6p w3i expected 24 players / 6 forces, got {len(w3i['players'])} / {len(w3i['forces'])}")
     if w3e["version"] != expected_w3e_ver or w3e["grid"] != [161, 161]:
         raise RuntimeError(f"hex6p w3e expected v{expected_w3e_ver} 161x161, got v{w3e['version']} {w3e['grid']}")
-    if len(doo_bytes) != 24 or doo_bytes[:4] != b"W3do":
-        raise RuntimeError(f"hex6p war3map.doo expected clean 24 B W3do, got {len(doo_bytes)} B")
+    if doo_bytes[:4] != b"W3do" or struct.unpack_from("<I", doo_bytes, 12)[0] < 100:
+        raise RuntimeError(f"hex6p war3map.doo invalid or without trees ({len(doo_bytes)} B)")
     if not blp_bytes or blp_bytes[:4] != b"BLP1":
         raise RuntimeError("hex6p war3mapMap.blp missing or invalid BLP1 header")
     if not tga_bytes:

@@ -17,6 +17,21 @@
 
 ## [Unreleased]
 
+### 5-Player (6-Spieler-Hexagon-Rework, `2026-12-27`)
+Der erste 6P-Build war im Legacy-Testspiel nicht spielbar: kein Haupthaus, Einheiten liefen 4P-Wege, leere Karte. Ursachen und Neuaufbau: [`docs/HEX6P_DESIGN.md`](docs/HEX6P_DESIGN.md).
+- **Fixed – kein Haupthaus:** Der Basis-Bauer in `Lis()` erzeugte Haupthaus und Kasernen mit nicht gesetztem Gebäudetyp (`cis`). Neuer generischer Bauer mit dem exakten 4P-Basislayout, gedreht in 6 Positionen.
+- **Changed – Geometrie** ([`scripts/hex6p_geometry.py`](scripts/hex6p_geometry.py), neu): Basen in der Mitte der 6 Hexagon-Kanten (wie 4P in der Kantenmitte), Lane-Ring über die 6 Ecken, 6 Speichen; Position = Spieler-ID `0..5`, Bots `g+6/g+12/g+18`; Spielfläche `150×130` Zellen, Kamera wie 4P.
+- **Changed – Terrain** ([`scripts/generate_hex_layout.py`](scripts/generate_hex_layout.py)): Bodentexturen aus der 4P-Map gesampelt, Lane-Korridore per Pathing (`wpm`) begrenzt, 2.496 Bäume + 780 Pflanzen (`doo`, Reforged- und Classic-Layout), Vorschau `docs/hex_6p_preview.png`. `scripts/build_hex_doo.py` (leere `doo`) und `docs/hex_6p_preview.svg` entfernt.
+- **Changed – Skript** ([`scripts/convert_6p_jass.py`](scripts/convert_6p_jass.py) neu geschrieben, [`scripts/hex6p_jass_lib.py`](scripts/hex6p_jass_lib.py), [`scripts/hex6p_patch.py`](scripts/hex6p_patch.py), [`scripts/data/hex6p_line_edits.json`](scripts/data/hex6p_line_edits.json)): 210 zählgeprüfte Patches + 359 verifizierte Zeilenänderungen. Neuer Lane-Router mit Ziel pro Einheit und Kürzeste-Wege-Tabellen; Niederlage/Sieg/Rang, 6 Schreine × 6 Spieler-Kopien, 12 neutrale Bonusgebäude, Einkommen, KI-Trigger für 6 Positionen, Pick-Modi, Turnier (6 Panels, Snake-Order), Multiboard (7 Spalten, Max über 6), Teleport-, Rassen- und Void-Event-Koordinaten. Hilfsspieler aus den Slots 16..23 auf Neutral-Spieler verschoben.
+- **Changed:** [`scripts/build_hex_w3i.py`](scripts/build_hex_w3i.py) (Spielfläche/Kamera aus der Geometrie), [`scripts/build_hex_minimap.py`](scripts/build_hex_minimap.py) (Minimap über die Spielfläche, Pathing sichtbar), [`scripts/build_map.py`](scripts/build_map.py) (neue 6P-Asset-Pipeline).
+- **Added – Tests:** `test_hex6p_geometry_router_and_pathing` (Routing ohne Schleifen für alle Ziele, Wegpunkte/Gebäude begehbar, 6-fach-Symmetrie) und `test_hex6p_converted_jass_semantics` (Haupthaus-Regression, keine 4P-Ketten in zentralen Funktionen). Suite: **12/12 OK**, `validate_map.py` **8/8**.
+- **Offen:** Live-Testspiel in WC3 → [`handover/2026-12-27_6player_rework_playtest/TASK.md`](handover/2026-12-27_6player_rework_playtest/TASK.md). Ladder-Datenkanal (`BpA`/`DMm`/`hhs`) bleibt 4P-spezifisch.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.141.480` B | `8223926b` | `70ea596bffd6b5ebde59985606ec65d29150d895` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.185.659` B | `e84abf5f` | `332b2fcbb0075277209f5e0fa4beb5bf64aa642b` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### Fixed
 - **WC3 1.30.1 `ACCESS_VIOLATION`-Crash auf `Units\AbilityData.slk` behoben (PR-Branch `origin/sebastianreinig-patch-1`, `2026-12-27 15.33.11/`):** JASS und `war3map.w3u` liefen sauber durch; der Crash (`0xc0000005` bei `0x00ffb77b`, `CSLKFile::GetCell`) entstand durch das hartcodierte **`96`-Spalten-Limit** (`SLKRow`-Stride = `97` Dwords) in WC3 `1.30.1` gegenüber dem Reforged-**`202`-Spalten-Schema** (`B;X202;Y4489;D0`).
   - [`scripts/build_map.py`](scripts/build_map.py): `downport_ability_data_slk_95()` konvertiert `Units\AbilityData.slk` ausschließlich in den Legacy-Builds 1-zu-1 auf das exakte klassische **`95`-Spalten-Schema** (`alias..priority`, Levels `1..4`, `InBeta`; `376.754` Zellen behalten, `430.627` verworfen, CRLF/`latin1`/`B;X95;Y4489;D0` verifiziert).

@@ -6,7 +6,7 @@ loading screen, prologue, fog, weather, water, sound, and trailing force/tech/up
 metadata verbatim, and expands the player/force tables to:
   - 24 players (0..5 human, 6..11 left bot, 12..17 center bot, 18..23 right bot)
   - 6 forces (Red, Blue, Teal, Purple, Yellow, Orange), each [p, p+6, p+12, p+18]
-  - Playable size 156x156 inside 160x160 grid; camera bounds [-7680,-7040,+7680,+7040]
+  - Playable area / camera bounds from scripts/hex6p_geometry.py (150x130 cells inside the 160x160 grid)
 
 Self-verifies both outputs with analyze_map.parse_w3i().
 """
@@ -23,6 +23,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from analyze_map import parse_w3i  # noqa: E402
+import hex6p_geometry as geo  # noqa: E402
 
 DEFAULT_BASE_W3I = os.path.join(REPO_ROOT, "map", "extract", "war3map.w3i")
 DEFAULT_LAYOUT = os.path.join(REPO_ROOT, "docs", "hex_6p_layout.json")
@@ -136,11 +137,11 @@ def split_w3i_v33(data):
 
 
 def build_w3i(parts, layout, fmt=33):
-    cam = layout["map_grid"]["camera_bounds"]  # [minx, miny, maxx, maxy]
+    cam = layout["map"]["camera_bounds"]  # [minx, miny, maxx, maxy]
     minx, miny, maxx, maxy = cam
     cam8 = struct.pack("<8f", minx, miny, maxx, maxy, minx, maxy, maxx, miny)
-    cam_comp = struct.pack("<4i", 2, 2, 2, 2)
-    playable = struct.pack("<2i", 156, 156)  # inside 160x160 grid
+    cam_comp = struct.pack("<4i", *layout["map"]["camera_complement"])
+    playable = struct.pack("<2i", *layout["map"]["playable_cells"])
 
     out = bytearray()
     if fmt == 33:
@@ -162,7 +163,7 @@ def build_w3i(parts, layout, fmt=33):
         out += parts["v33_pre"]
 
     # 24 players: 0..5 human, 6..11 left bot, 12..17 center bot, 18..23 right bot
-    players_meta = layout["players"]
+    players_meta = layout["positions"]
     out += struct.pack("<I", 24)
     for role_idx, role_key in enumerate(("human", "bot_left", "bot_center", "bot_right")):
         for p in players_meta:
@@ -170,7 +171,7 @@ def build_w3i(parts, layout, fmt=33):
             ptype = 1 if role_idx == 0 else 2
             prace = 0 if role_idx == 0 else 1
             pfixed = 1
-            px, py = float(p["base_center"][0]), float(p["base_center"][1])
+            px, py = float(p["base"][0]), float(p["base"][1])
             pname = f"Player {slot}"
             out += struct.pack("<4I", slot, ptype, prace, pfixed)
             out += cstr(pname)
@@ -184,7 +185,7 @@ def build_w3i(parts, layout, fmt=33):
         s = p["slots"]
         mask = (1 << s["human"]) | (1 << s["bot_left"]) | (1 << s["bot_center"]) | (1 << s["bot_right"])
         out += struct.pack("<II", 0x07, mask)
-        out += cstr(p["color_name"])
+        out += cstr(geo.FORCE_NAMES[p["g"]])
 
     out += parts["tail"]
     return bytes(out)
@@ -199,7 +200,7 @@ def main():
     args = parser.parse_args()
 
     raw = open(args.base_w3i, "rb").read()
-    layout = json.load(open(args.layout, "r", encoding="utf-8"))
+    layout = geo.build_layout()
     parts = split_w3i_v33(raw)
     print(f"[INFO] Base w3i split OK: players={parts['orig_players']}, forces={parts['orig_forces']}, v33_pre={len(parts['v33_pre'])}B, tail={parts['orig_tail_len']}B")
 
@@ -213,10 +214,10 @@ def main():
         assert parsed["format"] == fmt, f"Format mismatch: {parsed['format']} != {fmt}"
         assert len(parsed["players"]) == 24, f"Expected 24 players, got {len(parsed['players'])}"
         assert len(parsed["forces"]) == 6, f"Expected 6 forces, got {len(parsed['forces'])}"
-        assert parsed["playable_size"] == [156, 156]
+        assert parsed["playable_size"] == list(layout["map"]["playable_cells"])
         assert parsed["forces"][0]["slots"] == [0, 6, 12, 18]
         assert parsed["forces"][5]["slots"] == [5, 11, 17, 23]
-        print(f"[OK] {out_path} ({len(w3i_bytes)} B, fmt={fmt}, players=24, forces=6, playable=156x156, verified)")
+        print(f"[OK] {out_path} ({len(w3i_bytes)} B, fmt={fmt}, players=24, forces=6, playable={parsed['playable_size']}, verified)")
 
 
 if __name__ == "__main__":

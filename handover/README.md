@@ -35,7 +35,8 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[DONE]` *(Static Build & Audit; Live WC3 Playtest Pending)* [`2026-12-26_6player_hexagon_plan/TASK.md`](2026-12-26_6player_hexagon_plan/TASK.md) · [`REPORT.md`](2026-12-26_6player_hexagon_plan/REPORT.md) — **6-Spieler-Hexagon-Umbau (Reforged & Legacy 1.29/1.30).** Beide `.w3x`-Archive gebaut, `pjass 3.0`/`1.29`, StormLib-Audit & `10/10` Unittests grün. Live-Testspiel in WC3 steht noch aus.
+- `[OPEN]` [`2026-12-27_6player_rework_playtest/TASK.md`](2026-12-27_6player_rework_playtest/TASK.md) — **Live-Testspiel des 6-Spieler-Rework** (Reforged & Legacy 1.29/1.30). Neu aufgebaute Geometrie, Routing, Basen, Schreine, Bonusgebäude, Modi; statisch geprüft, noch nicht in WC3 getestet.
 
 ## Abgeschlossene / Ersetzte Aufgaben
+- `[OBSOLETE]` [`2026-12-26_6player_hexagon_plan/TASK.md`](2026-12-26_6player_hexagon_plan/TASK.md) · [`REPORT.md`](2026-12-26_6player_hexagon_plan/REPORT.md) — Erster 6-Spieler-Hexagon-Build. Im Legacy-Test nicht spielbar (kein Haupthaus, 4P-Routing); ersetzt durch den Rework (siehe `docs/HEX6P_DESIGN.md`).
 - `[OBSOLETE]` [`2026-12-26_5player_conversion_plan/TASK.md`](2026-12-26_5player_conversion_plan/TASK.md) — Älterer 5-Spieler-Plan (ersetzt durch den symmetrischen **6-Spieler-Hexagon-Umbau**; Phase-0-Legacy-Checkliste bleibt als Referenz erhalten).

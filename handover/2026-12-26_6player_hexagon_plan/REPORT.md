@@ -1,6 +1,6 @@
 # Handover REPORT — 6-Spieler-Hexagon-Umbau (Survival Chaos Reborn v1.59c)
 
-- **Status:** `DONE (Static Build & Audit; Live WC3 Playtest Pending)`
+- **Status:** `OBSOLETE` *(Build war im Legacy-Test nicht spielbar; ersetzt durch den Rework 2026-12-27, siehe [`../../docs/HEX6P_DESIGN.md`](../../docs/HEX6P_DESIGN.md))*
 - **Datum:** `2026-12-27`
 - **Bezug:** [`TASK.md`](TASK.md)
 - **Attribution:** Inoffiziell / nur zu Testzwecken, **keine `LICENSE`**. Alle Rechte an der Original-Map liegen bei **Stvel** ([https://w3battle.net/map](https://w3battle.net/map) · [Discord](https://discord.gg/y9JuVjhJZA)) — historische Basis: *Survival Chaos OZ* von *Sur5al*.

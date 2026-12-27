@@ -18,7 +18,20 @@ from jass_index import parse_fourcc_arg  # noqa: E402
 from validate_map import run_pjass, validate_all  # noqa: E402
 import ctypes  # noqa: E402
 import re  # noqa: E402
+import struct  # noqa: E402
 from collections import Counter  # noqa: E402
+
+
+HEX6P_JASS_MARKERS = (
+    "function sc6_InitGeometry",
+    "function sc6_Next",
+    "function sc6_OnWp",
+    "function sc6_CreateGates",
+    "function sc6_CreateShrineCopies",
+    "set BsR=Player(bj_PLAYER_NEUTRAL_EXTRA)",
+    "return Player(RCu+6*GetRandomInt(1,3))",
+    "set EQ[xis]=CreateUnit(Cis,cis,sc6_bx[xis],sc6_by[xis],Gis*1.+180.)",
+)
 
 
 class TestSurvivalChaosPipeline(unittest.TestCase):
@@ -174,8 +187,9 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         self.assertEqual(len(w3i["forces"]), 6)
         self.assertEqual(w3e["version"], 12)
         self.assertEqual(w3e["grid"], [161, 161])
-        self.assertEqual(len(doo_bytes), 24)
         self.assertEqual(doo_bytes[:4], b"W3do")
+        self.assertGreater(struct.unpack_from("<I", doo_bytes, 12)[0], 1000, "6P map must contain trees")
+        self.assertEqual(w3i["playable_size"], [150, 130])
         self.assertEqual(blp_bytes[:4], b"BLP1")
         self.assertTrue(tga_bytes)
 
@@ -186,13 +200,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         self.assertEqual(len(fn_names), len(re.findall(r"^\s*endfunction\b", jass_text, re.M)))
         self.assertEqual([n for n, c in Counter(fn_names).items() if c > 1], [])
 
-        for marker in (
-            "sc_h6_p4",
-            "sc_h6_p5",
-            "sc_h6_CornerOf",
-            "sc_h6_OnArenaEnter",
-            "return Player(RCu+6*GetRandomInt(1,3))",
-        ):
+        for marker in HEX6P_JASS_MARKERS:
             self.assertIn(marker, jass_text, f"Missing 6P marker: {marker}")
 
         with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
@@ -236,7 +244,8 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         self.assertEqual(len(w3i["forces"]), 6)
         self.assertEqual(w3e["version"], 11)
         self.assertEqual(w3e["grid"], [161, 161])
-        self.assertEqual(len(doo_bytes), 24)
+        self.assertEqual(doo_bytes[:4], b"W3do")
+        self.assertGreater(struct.unpack_from("<I", doo_bytes, 12)[0], 1000, "6P map must contain trees")
         self.assertEqual(blp_bytes[:4], b"BLP1")
 
         jass_text = jass_bytes.decode("latin1")
@@ -246,10 +255,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         self.assertEqual(len(fn_names), len(re.findall(r"^\s*endfunction\b", jass_text, re.M)))
         self.assertEqual([n for n, c in Counter(fn_names).items() if c > 1], [])
 
-        for marker in (
-            "sc_h6_p4",
-            "sc_h6_p5",
-            "sc_h6_CornerOf",
+        for marker in HEX6P_JASS_MARKERS + (
             "SCRDY startup gate bypassed",
             "call sc_l129_Init()",
             "function sc_l129_UI_RefreshPlayer",
@@ -275,6 +281,67 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
+
+    def test_hex6p_geometry_router_and_pathing(self):
+        """Static checks of the 6P layout: every lane unit reaches its target base, every routed point is
+        walkable, base buildings stand on walkable ground and the six sectors are exact rotations."""
+        import math
+        sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+        import hex6p_geometry as geo
+        import hex6p_jass_lib as lib
+        layout = geo.build_layout()
+        hop, dist = lib.route_tables(layout)
+        for t in range(6):
+            goal = lib.WP_BASE + 16 * t + 14
+            for (tt, node), _ in dist.items():
+                if tt != t:
+                    continue
+                cur, steps = node, 0
+                while cur != goal:
+                    cur = hop[(t, cur)]
+                    steps += 1
+                    self.assertLess(steps, 40, f"routing loop towards base {t} from node {node}")
+        pk = geo.pockets(layout)
+        for p in layout["positions"]:
+            pts = [p["base"]] + p["ccw_wps"] + p["cw_wps"] + p["spoke_wps"] + list(p["exit_points"].values())
+            for x, y in pts:
+                self.assertTrue(geo.walkable(x, y, pk), f"waypoint ({x},{y}) not walkable")
+            for key in ("main", "cw_barracks", "ccw_barracks", "center_barracks"):
+                x, y = p["buildings"][key][:2]
+                for dx in (-192, 192):
+                    for dy in (-192, 192):
+                        self.assertTrue(geo.walkable(x + dx, y + dy, pk), f"P{p['g']} {key} footprint blocked")
+        for s in layout["sectors"]:
+            self.assertTrue(geo.walkable(*s["corner"], pk))
+        # 6-fold symmetry of the bases
+        b0 = layout["positions"][0]["base"]
+        for g, p in enumerate(layout["positions"]):
+            a = math.radians(60 * g)
+            exp = (b0[0] * math.cos(a) - b0[1] * math.sin(a), b0[0] * math.sin(a) + b0[1] * math.cos(a))
+            self.assertAlmostEqual(p["base"][0], exp[0], delta=1.0)
+            self.assertAlmostEqual(p["base"][1], exp[1], delta=1.0)
+
+    def test_hex6p_converted_jass_semantics(self):
+        """Regression checks for the 4P->6P root causes (missing main building, 4-player chains)."""
+        sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+        import convert_6p_jass as conv
+        import hex6p_geometry as geo
+        with open(os.path.join(REPO_ROOT, "map", "extract", "war3map.j"), encoding="latin1") as f:
+            src = f.read()
+        S = conv.convert_jass(src, geo.build_layout())
+        self.assertEqual(conv.structural_check(S.text), [])
+        lis = S.fn_text("Lis")
+        builder = lis[lis.index("generic base builder"):]
+        # main building type must be assigned before the main building is created (4P bug cause)
+        self.assertLess(builder.index("set cis=QmT[xis]"), builder.index("set EQ[xis]=CreateUnit("))
+        self.assertLess(builder.index("set cis=NwT[xis]"), builder.index("set vAR[xis]=CreateUnit("))
+        for fn in ("SVs", "SNs", "JNA", "ehu", "b7A", "Mws", "aRm", "jfA", "cjA", "obm", "ptu", "ykd",
+                   "FlA", "Opd", "tMm", "IOm", "rcm", "sVd", "xYA", "pfm", "L5d", "Ktd", "Jid", "w9s"):
+            body = S.fn_text(fn)
+            self.assertIsNone(re.search(r"(?<![A-Za-z0-9_$])(mU|IRT|N1T|c8T|d0T|kaT|Gj|gM)(?![A-Za-z0-9_])", body),
+                              f"{fn} still contains 4-position code")
+        self.assertIn("call ExecuteFunc(\"sc6_InitTriggers\")", S.fn_text("main"))
+        self.assertIn("call SetPlayers(24)", S.fn_text("config"))
 
     def test_no_license_file_present(self):
         self.assertFalse(os.path.exists(os.path.join(REPO_ROOT, "LICENSE")))
