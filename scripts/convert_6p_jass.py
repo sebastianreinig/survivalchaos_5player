@@ -400,9 +400,8 @@ def patch_lis(S):
         "set Cis=GetOwningPlayer(Zis)",
         "set Zis=EYT[xis]",
         "set Gis=GetUnitTypeId(Zis)",
-        "set Wis=yQA(EYT[xis])",
-        "set jis=bUT",
-        "set L3T[xis]=Lcm(Cis,Gis,Wis,jis,180.)",
+        "// [HEX-6P] L3T gets its own spot next to EYT in the forest clearing (4P: pushed aside by the engine)",
+        "set L3T[xis]=Lcm(Cis,Gis,sc6_bldX[xis*10+9],sc6_bldY[xis*10+9],180.)",
         "set Zis=L3T[xis]",
         "call ShowUnit(Zis,false)",
         "endif",
@@ -1158,6 +1157,14 @@ def part_a_extra(layout):
     a("endif")
     a("if o<0 or o>5 then")
     a("set q=null")
+    a("return")
+    a("endif")
+    a("// lane units continue along the lanes (router tables, sc6_RerouteB is defined before main)")
+    a("set sc6_rrU=u")
+    a('call ExecuteFunc("sc6_RerouteB")')
+    a("set sc6_rrU=null")
+    a("set q=null")
+    a("if true then")
     a("return")
     a("endif")
     a("set t=LoadInteger(sc6_ht,h,1)-1")

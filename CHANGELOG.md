@@ -17,6 +17,21 @@
 
 ## [Unreleased]
 
+### 5-Player (6P-Testspiel-Fixes Runde 3, `2026-12-27`)
+
+Rückmeldung Testspiel 3: Einheiten bleiben stehen und laufen erst nach längerer Zeit los, dann schlecht (nicht wie 4P). Die Bonus-Gebäude der Rasse sollen weiter im Wald stehen, und es müssen zwei sein. Details: [`handover/2026-12-27_6player_playtest_round3/REPORT.md`](handover/2026-12-27_6player_playtest_round3/REPORT.md).
+
+- **Fixed – Lanes ohne Region-Ereignisse:** Neuer Positions-Router (`sc6_WdUnit`, jede Sekunde, je Position ein eigener Thread): Hat eine Lane-Einheit ihren aktuellen Wegpunkt (Schlüssel 3 in `sc6_ht`) bis auf 360 erreicht, bekommt sie den nächsten Wegpunkt aus den Router-Tabellen, auch wenn kein Region-Trigger ausgelöst hat. Stehende Einheiten laufen vom nächsten Knoten aus weiter. Simulation ohne ein einziges Region-Ereignis: alle 18 Spawns laufen ihre Lane bis zur Zielbasis (408 Befehle, 0 abgelehnt).
+- **Fixed – „läuft schlecht“:** Der 4P-Leerlauf-Reroute (`Dvd`/`LNu`, alle 11 s) und der Watchdog aus Runde 2 schickten stehende Einheiten per Luftlinie zur Zielbasis. Jetzt laufen sie über die Lanes weiter (`sc6_RerouteB`).
+- **Changed – Bonus-Gebäude:** zwei Gebäude (`EYT` und die Doppelbonus-Kopie `L3T`) nebeneinander in einer eigenen Lichtung (r 460) tiefer im Wald, Mitte lokal `(-1472,-1472)`, ±176 entlang der Kante (Abstand zur Basismitte 1.961 / 2.210, Basisfläche r 1.250). `L3T` bekommt eine feste eigene Position statt vom Spiel verschoben zu werden. Fußabdrücke frei (0 Bäume, 0 blockierte Zellen).
+- **Changed – Diagnose:** automatische `[sc6]`-Ausgabe jetzt 40 s nach Spielstart (Tick 1 s).
+- **Tests:** Lichtung trägt beide 256er-Fußabdrücke mit Baumabstand. Suite **12/12 OK**, `validate_map.py` **8/8**.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.146.161` B | `94c4de76` | `0a6e087d296d488249e459b6e89f26d728a2d7a0` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.203.806` B | `91e660d4` | `c964124f15335fa2b6c1a3553ddd00985ef3ab22` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### 5-Player (6P-Testspiel-Fixes Runde 2, `2026-12-27`)
 
 Rückmeldung Testspiel 2 (Legacy, mit Screenshots): Layout-Warnungen im Chat, Menü mit „Option #521/#527/#533“, Bonus-Gebäude nicht auffindbar bzw. im Weg, Einheiten laufen weiterhin nicht. Details: [`handover/2026-12-27_6player_playtest_round2/REPORT.md`](handover/2026-12-27_6player_playtest_round2/REPORT.md).

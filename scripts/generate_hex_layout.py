@@ -231,7 +231,7 @@ def place_doodads(layout, doo4):
             ang = 2 * math.pi * j / n
             cand.append((x0 + (rad + 70) * math.cos(ang), y0 + (rad + 70) * math.sin(ang)))
     # bonus-picker building (EYT) of base 0: two dense tree rings so it stands inside the forest (4P)
-    mx, my = layout["positions"][0]["buildings"]["marker"][:2]
+    mx, my = layout["positions"][0]["buildings"]["marker_center"][:2]
     for rad, n in ((geo.MARKER_POCKET + 80.0, 20), (geo.MARKER_POCKET + 180.0, 26)):
         for j in range(n):
             ang = 2 * math.pi * (j + 0.5 * (n == 26)) / n

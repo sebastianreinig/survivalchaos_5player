@@ -318,11 +318,14 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         # otherwise WC3 pushes it into the base (playtest 2); its clearing stays separate from the base
         self.assertGreaterEqual(geo.MARKER_POCKET, 128 * math.sqrt(2) + 96)
         for p in layout["positions"]:
-            mx, my = p["buildings"]["marker"][:2]
-            self.assertGreater(math.hypot(mx - p["base"][0], my - p["base"][1]) - geo.MARKER_POCKET, geo.BASE_CLEAR)
-            for dx in (-128, 0, 128):
-                for dy in (-128, 0, 128):
-                    self.assertTrue(geo.walkable(mx + dx, my + dy, pk), f"P{p['g']} EYT footprint blocked")
+            cx, cy = p["buildings"]["marker_center"][:2]
+            self.assertGreater(math.hypot(cx - p["base"][0], cy - p["base"][1]) - geo.MARKER_POCKET, geo.BASE_CLEAR)
+            for key in ("marker", "marker2"):   # EYT and its double-bonus copy L3T side by side
+                mx, my = p["buildings"][key][:2]
+                for dx in (-128, 0, 128):
+                    for dy in (-128, 0, 128):
+                        self.assertTrue(geo.walkable(mx + dx, my + dy, pk), f"P{p['g']} {key} footprint blocked")
+                        self.assertLess(math.hypot(mx + dx - cx, my + dy - cy), geo.MARKER_POCKET - 90)
         # base buildings: 64 grid, exactly point-symmetric around the main building (playtest: barracks
         # looked off-centre on the slanted bases)
         for p in layout["positions"]:

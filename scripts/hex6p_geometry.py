@@ -77,9 +77,10 @@ BASE_CLEAR = 1250.0           # open base area (4P: big base rect)
 CENTER_CLEAR = 1200.0         # open centre plaza
 GATE_POCKET = 470.0           # walkable pocket around each neutral bonus building
 SHRINE_POCKET = 480.0         # walkable pocket around each shrine
-MARKER_POCKET = 300.0         # clearing for the bonus-picker building EYT (8x8 = 256 footprint) and its double-bonus copy L3T;
-                              # with r 160 the trees blocked the footprint corners and WC3 moved the building into the base
-MARKER_LOCAL = (-1216.0, -1216.0)  # EYT in the local base frame (4P: -1152, -1088), own clearing inside the forest
+MARKER_POCKET = 460.0         # clearing for the two bonus-picker buildings EYT + L3T (8x8 = 256 each, side by side)
+                              # (r 160 was too small: WC3 pushed EYT into the base)
+MARKER_LOCAL = (-1472.0, -1472.0)  # centre of the bonus-picker clearing in the local base frame (4P EYT: -1152, -1088)
+MARKER_HALF = 176.0           # EYT / L3T stand +-176 along the edge from the clearing centre
 INTERIOR_TREE_STEP = 330.0
 
 # Inner fence ring (flyers that try to cut through the sector interior)
@@ -213,7 +214,9 @@ def build_layout():
                 [*map(r1, building_pos(g, 384, 384)), r1(45.0 + a - 90.0)],
                 [*map(r1, building_pos(g, 384, -384)), r1(315.0 + a - 90.0)],
             ],
-            "marker": [*map(r1, local(g, MARKER_LOCAL[0], MARKER_LOCAL[1])), 270.0],  # EYT (exact rotation: matches the rotated tree rings)
+            "marker": [*map(r1, local(g, MARKER_LOCAL[0] + MARKER_HALF, MARKER_LOCAL[1])), 270.0],  # EYT (exact rotation like the trees)
+            "marker2": [*map(r1, local(g, MARKER_LOCAL[0] - MARKER_HALF, MARKER_LOCAL[1])), 270.0],  # L3T (double bonus)
+            "marker_center": [*map(r1, local(g, MARKER_LOCAL[0], MARKER_LOCAL[1]))],
         }
         # Dragon Keep summon points (4P i7/AZT top table): (a,b) in the local frame
         p["dragon_points"] = [list(map(r1, local(g, a_, b_))) for a_, b_ in (
@@ -361,7 +364,7 @@ def pockets(layout):
     out = []
     for p in layout["positions"]:
         out.append((p["base"][0], p["base"][1], BASE_CLEAR))
-        out.append((p["buildings"]["marker"][0], p["buildings"]["marker"][1], MARKER_POCKET))
+        out.append((p["buildings"]["marker_center"][0], p["buildings"]["marker_center"][1], MARKER_POCKET))
         for side in ("ccw", "cw"):
             b = p["gates"][side]["building"]
             out.append((b[0], b[1], GATE_POCKET))
