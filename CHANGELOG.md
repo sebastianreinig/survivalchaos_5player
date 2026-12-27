@@ -18,6 +18,9 @@
 ## [Unreleased]
 
 ### Fixed
+- **WC3 1.30.1 `ACCESS_VIOLATION`-Crash auf `Units\AbilityData.slk` behoben (PR-Branch `origin/sebastianreinig-patch-1`, `2026-12-27 15.33.11/`):** JASS und `war3map.w3u` liefen sauber durch; der Crash (`0xc0000005` bei `0x00ffb77b`, `CSLKFile::GetCell`) entstand durch das hartcodierte **`96`-Spalten-Limit** (`SLKRow`-Stride = `97` Dwords) in WC3 `1.30.1` gegenüber dem Reforged-**`202`-Spalten-Schema** (`B;X202;Y4489;D0`).
+  - [`scripts/build_map.py`](scripts/build_map.py): `downport_ability_data_slk_95()` konvertiert `Units\AbilityData.slk` ausschließlich in den Legacy-Builds 1-zu-1 auf das exakte klassische **`95`-Spalten-Schema** (`alias..priority`, Levels `1..4`, `InBeta`; `376.754` Zellen behalten, `430.627` verworfen, CRLF/`latin1`/`B;X95;Y4489;D0` verifiziert).
+  - [`scripts/audit_mpq.py`](scripts/audit_mpq.py) & [`tests/test_map_pipeline.py`](tests/test_map_pipeline.py): permanenter `<= 96`-Spalten-Gate (`ability_slk_cols == 95`) für `legacy-129`-Builds.
 - **WC3 1.30.1 `ACCESS_VIOLATION`-Crash beim Spielstart behoben (aus `todo/argh.zip` `Crash.txt` + `War3.dmp`):** JASS kompilierte fehlerfrei; der Crash (`0xc0000005` bei `0x00db640c`) entstand beim Parsen von **`war3map.w3u`** ab `orig #44` (`oshy`, Bwonsamdi: **`1.226`-Byte-`utub`** überschreitet den `1.024`-Byte-String-Buffer von WC3 `1.29/1.30`).
   - [`scripts/build_map.py`](scripts/build_map.py): `sanitize_legacy_obj_strings()` kürzt in allen 7 v2-Objektdateien alle Strings `> 990` B sauber ohne zerrissene `|cXXXXXXXX`/`|r`/`|n`-Tags (`war3map.w3u`: **13 Strings** von max. `1.226` B → `985` B).
   - [`scripts/audit_mpq.py`](scripts/audit_mpq.py) & [`tests/test_map_pipeline.py`](tests/test_map_pipeline.py): permanenter `<= 1.000`-B-Check über alle 7 Objektdateien für `legacy-129`-Builds.
@@ -25,12 +28,12 @@
   - [`scripts/legacy_129_patcher.py`](scripts/legacy_129_patcher.py): entfernt die `1.30.0`-Global-Deklarationen (`ANIM_TYPE_*`, `SUBANIM_TYPE_*`, `CAMERA_FIELD_NEARZ`) sowie die 3 Stub-Funktionen, leitet `BlzGetUnitZ` (4×) → `sc_l129_GetUnitZ` (via wiederverwendeter `sc_l129_zloc`) und `BlzPlaySpecialEffect` (2×) → `sc_l129_PlaySpecialEffect` mit Integer-IDs um, reduziert `unconst_handles` von `46` auf `44` und prüft per Guard-Assertion auf `0` verbleibende Vorkommen.
   - [`tools/jass/1.30/`](tools/jass/1.30/) (`common.j` & `blizzard.j`), [`scripts/validate_map.py`](scripts/validate_map.py) (`--target legacy-130`), [`scripts/build_map.py`](scripts/build_map.py) (doppelter Hard-Gate **`pjass 1.29` + `pjass 1.30`** für 4P & 6P Legacy) und [`tests/test_map_pipeline.py`](tests/test_map_pipeline.py) erweitert.
 
-### Verifizierte Legacy-Builds nach 1.30.4- & `w3u`-Buffer-Fix (`map/publish/`)
+### Verifizierte Legacy-Builds nach 1.30.4-, `w3u`- & `AbilityData.slk`-Fix (`map/publish/`)
 
-| Target | Datei | Größe | CRC32 | SHA-1 | `pjass` / Objekt-Limit |
+| Target | Datei | Größe | CRC32 | SHA-1 | `pjass` / Limits |
 |---|---|---:|---|---|---|
-| `legacy-129` (4P) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `98.735.268` B | `e8125d36` | `0a828cb7d79d1bd10578542ebacab196e87fa65a` | `1.29` + `1.30` PASS · `w3u` max `985` B |
-| `hex6p-legacy-129` (6P) | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.929.840` B | `cef249c8` | `c33991a012b5bd19e025704c77fde1dafa137f90` | `1.29` + `1.30` PASS · `w3u` max `985` B |
+| `legacy-129` (4P) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `99.398.783` B | `40e29d89` | `d9b7992a835235de0d80fe0b96bd3d1a648f4875` | `1.29` + `1.30` PASS · `w3u` `985` B · SLK `95` Sp. |
+| `hex6p-legacy-129` (6P) | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `100.593.355` B | `bd9d1832` | `45a096922ee23483a324e34598e6369a3a38fff0` | `1.29` + `1.30` PASS · `w3u` `985` B · SLK `95` Sp. |
 
 ### Added
 - `handover/`-Kollaborationssystem inkl. [`handover/README.md`](handover/README.md), [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md) (ersetzt durch 6P-Hexagon) und [`handover/2026-12-26_6player_hexagon_plan/TASK.md`](handover/2026-12-26_6player_hexagon_plan/TASK.md) + [`REPORT.md`](handover/2026-12-26_6player_hexagon_plan/REPORT.md).

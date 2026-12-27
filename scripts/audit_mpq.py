@@ -245,10 +245,18 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
                 errors.append(f"{rel} contains non-CRLF line endings")
 
         ad = read_mpq_file(storm, h_mpq, "Units\\AbilityData.slk")
+        ad_cols = None
         if ad is not None:
             b_err = check_slk_bounds("Units\\AbilityData.slk", ad)
             if b_err:
                 errors.append(b_err)
+            for line in ad.decode("latin1", errors="ignore").splitlines():
+                if line.startswith("B;"):
+                    mx = re.search(r";X(\d+)", line)
+                    if mx:
+                        ad_cols = int(mx.group(1))
+                    break
+        details["ability_slk_cols"] = ad_cols
 
         w3i = read_mpq_file(storm, h_mpq, "war3map.w3i")
         w3i_fmt = struct.unpack_from("<I", w3i, 0)[0] if w3i and len(w3i) >= 4 else None
@@ -274,6 +282,11 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
             for ext, ver in obj_vers.items():
                 if ver > 2:
                     errors.append(f"Legacy 1.29/1.30 requires war3map.{ext} version <= 2, got {ver}")
+            if ad_cols is None or ad_cols > 96:
+                errors.append(
+                    f"Legacy 1.29/1.30 requires Units\\AbilityData.slk <= 96 columns "
+                    f"(hardcoded 97-dword SLKRow stride), got {ad_cols}"
+                )
             obj_max_str = 0
             obj_str_violations = []
             for ext in OBJECT_EXTS:
@@ -325,7 +338,7 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
             print("  [OK] HM3W header intact")
             print(f"  [OK] war3map.j present ({details.get('war3map_j_bytes', 0):,} bytes)")
             print("  [OK] CRLF clean on WTS/Skin/Misc/AbilityData.slk/CampaignAbilityFunc.txt")
-            print("  [OK] Units\\AbilityData.slk SYLK B;X/Y bounds valid")
+            print(f"  [OK] Units\\AbilityData.slk SYLK B;X/Y bounds valid (cols={details.get('ability_slk_cols')})")
             print(f"  [OK] w3i fmt={details['w3i_format']}, w3e ver={details['w3e_version']}, objects={details['object_versions']}")
             if target in ("legacy-129", "legacy"):
                 print(

@@ -33,7 +33,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from analyze_map import parse_w3e, parse_w3i  # noqa: E402
-from audit_mpq import LEVEL_OBJECT_EXTS, OBJECT_EXTS, audit_archive, read_mpq_file  # noqa: E402
+from audit_mpq import LEVEL_OBJECT_EXTS, OBJECT_EXTS, audit_archive, check_slk_bounds, read_mpq_file  # noqa: E402
 from extract_map import DEFAULT_BASE_MAP, DEFAULT_OUT_DIR, MANIFEST_NAME, STORMLIB_PATH  # noqa: E402
 from legacy_129_patcher import apply_legacy_129_runtime  # noqa: E402
 from validate_map import run_pjass, validate_all  # noqa: E402
@@ -264,6 +264,123 @@ def patch_scrdy_gate(jass_text):
     return new_text, True, f"patched {fn_name} (prep={rs_var}, ready={hct_var})"
 
 
+CLASSIC_ABILITY_SLK_COLS_95 = (
+    "alias", "code", "comments", "version", "useInEditor",
+    "hero", "item", "sort", "race", "checkDep",
+    "levels", "reqLevel", "levelSkip", "priority",
+) + tuple(
+    col
+    for lvl in (1, 2, 3, 4)
+    for col in (
+        f"targs{lvl}", f"Cast{lvl}", f"Dur{lvl}", f"HeroDur{lvl}",
+        f"Cool{lvl}", f"Cost{lvl}", f"Area{lvl}", f"Rng{lvl}",
+        f"DataA{lvl}", f"DataB{lvl}", f"DataC{lvl}", f"DataD{lvl}",
+        f"DataE{lvl}", f"DataF{lvl}", f"DataG{lvl}", f"DataH{lvl}", f"DataI{lvl}",
+        f"UnitID{lvl}", f"BuffID{lvl}", f"EfctID{lvl}",
+    )
+) + ("InBeta",)
+
+
+def downport_ability_data_slk_95(raw_bytes):
+    """Downports Reforged 202-col Units\\AbilityData.slk to Classic 1.29/1.30 95-col schema.
+
+    WC3 1.30.1 has a hardcoded 97-dword SLKRow stride (count + 96 cell ptrs); keeping the
+    202-column Reforged table overflows SLKRow and crashes CSLKFile::GetCell with NULL read.
+    Preserves latin1 encoding, Windows CRLF line endings, and exact B;X95;Y<rows>;D0 bounds.
+    """
+    assert len(CLASSIC_ABILITY_SLK_COLS_95) == 95
+    lines = raw_bytes.decode("latin1").splitlines()
+
+    # Pass 1: read exact row-1 (Y1) column headers
+    cur_y = 0
+    row1 = {}
+    for line in lines:
+        if not line.startswith("C;"):
+            continue
+        my = re.search(r";Y(\d+)", line)
+        if my:
+            cur_y = int(my.group(1))
+        if cur_y > 1:
+            break
+        if cur_y == 1:
+            mx = re.search(r";X(\d+)", line)
+            mk = re.search(r';K"([^"]*)"', line)
+            if mx and mk:
+                row1[int(mx.group(1))] = mk.group(1)
+
+    name_to_old_x = {name: x for x, name in row1.items()}
+    missing = [name for name in CLASSIC_ABILITY_SLK_COLS_95 if name not in name_to_old_x]
+    if missing:
+        raise ValueError(f"Units\\AbilityData.slk missing Classic columns: {missing}")
+    old_to_new_x = {name_to_old_x[name]: idx for idx, name in enumerate(CLASSIC_ABILITY_SLK_COLS_95, 1)}
+
+    # Pass 2: rewrite B-header and filter/remap C-records while preserving CRLF & row Y markers
+    out_lines = []
+    cur_y = 0
+    emitted_y = 0
+    max_y = 0
+    kept_cells = 0
+    dropped_cells = 0
+    b_written = False
+
+    for line in lines:
+        if line.startswith("B;"):
+            # Placeholder filled after max_y is known (or rewritten immediately if B;Y is accurate)
+            my = re.search(r";Y(\d+)", line)
+            by = int(my.group(1)) if my else 0
+            out_lines.append(f"B;X95;Y{by};D0")
+            b_written = True
+            continue
+        if line.startswith("C;"):
+            my = re.search(r";Y(\d+)", line)
+            if my:
+                cur_y = int(my.group(1))
+            if cur_y > max_y:
+                max_y = cur_y
+            mx = re.search(r";X(\d+)", line)
+            if not mx:
+                raise ValueError(f"Unexpected SLK cell without ;X: {line[:80]!r}")
+            old_x = int(mx.group(1))
+            new_x = old_to_new_x.get(old_x)
+            if new_x is None:
+                dropped_cells += 1
+                continue
+            rest = line[mx.end() :]
+            # Strip existing ;Y<n> from rest and emit explicitly on first kept cell of each row
+            rest = re.sub(r";Y\d+", "", rest, count=1)
+            if cur_y != emitted_y:
+                out_lines.append(f"C;X{new_x};Y{cur_y}{rest}")
+                emitted_y = cur_y
+            else:
+                out_lines.append(f"C;X{new_x}{rest}")
+            kept_cells += 1
+            continue
+        out_lines.append(line)
+
+    if not b_written:
+        raise ValueError("Units\\AbilityData.slk missing B; bounds header")
+    for idx, line in enumerate(out_lines):
+        if line.startswith("B;"):
+            out_lines[idx] = f"B;X95;Y{max_y};D0"
+            break
+
+    out_bytes = ("\r\n".join(out_lines) + "\r\n").encode("latin1")
+    b_err = check_slk_bounds("Units\\AbilityData.slk", out_bytes)
+    if b_err:
+        raise ValueError(f"Downported AbilityData.slk failed bounds check: {b_err}")
+    if b"\n" in out_bytes.replace(b"\r\n", b""):
+        raise ValueError("Downported AbilityData.slk contains non-CRLF line endings")
+
+    stats = {
+        "orig_cols": len(row1),
+        "new_cols": 95,
+        "rows": max_y,
+        "kept_cells": kept_cells,
+        "dropped_cells": dropped_cells,
+    }
+    return out_bytes, stats
+
+
 def _truncate_wc3_string(s_bytes, max_len=990):
     """Safely truncates a WC3 latin1 tooltip string without splitting |cXXXXXXXX / |r / |n tags."""
     if len(s_bytes) <= max_len:
@@ -458,11 +575,22 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
     with tempfile.TemporaryDirectory() as tmp_obj_dir:
         try:
             jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+            slk_bytes = read_mpq_file(storm, h_mpq, "Units\\AbilityData.slk")
             obj_pairs, sanitized_obj_stats = _collect_sanitized_obj_pairs(storm, h_mpq, tmp_obj_dir, max_len=990)
         finally:
             storm.SFileCloseArchive(h_mpq)
         if not jass_bytes:
             raise RuntimeError("Downported archive has no war3map.j")
+
+        extra_pairs = list(obj_pairs)
+        ability_slk_stats = None
+        if slk_bytes:
+            slk_95, ability_slk_stats = downport_ability_data_slk_95(slk_bytes)
+            tmp_slk = os.path.join(tmp_obj_dir, "AbilityData.slk")
+            with open(tmp_slk, "wb") as sf:
+                sf.write(slk_95)
+            extra_pairs.append((tmp_slk, "Units\\AbilityData.slk"))
+            print(f"[INFO] Downported Units\\AbilityData.slk: {json.dumps(ability_slk_stats)}")
 
         jass_text = jass_bytes.decode("latin1")
         jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy)
@@ -473,9 +601,9 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
         with open(tmp_jass, "wb") as tf:
             tf.write(jass_text.encode("latin1"))
 
-        pairs = [(tmp_jass, "war3map.j"), *obj_pairs]
+        pairs = [(tmp_jass, "war3map.j"), *extra_pairs]
         inject_files(out_path, pairs)
-        print(f"[OK] Injected Legacy 1.29/1.30 runtime-patched war3map.j + {len(obj_pairs)} sanitized object file(s)")
+        print(f"[OK] Injected Legacy 1.29/1.30 runtime-patched war3map.j + {len(extra_pairs)} data file(s)")
 
         pj_ok, pj_out = run_pjass(tmp_jass, target="legacy-129")
         if not pj_ok:
@@ -493,6 +621,7 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
     details["scrdy_status"] = scrdy_status
     details["runtime_stats"] = rt_stats
     details["sanitized_obj_strings"] = sanitized_obj_stats
+    details["ability_slk_downport"] = ability_slk_stats
     details["downport_result"] = port_report.get("resultado")
     details["downport_warning_count"] = len(port_report.get("warnings", []))
     return details
@@ -694,11 +823,22 @@ def build_hex6p_legacy_129(
     with tempfile.TemporaryDirectory() as tmp_obj_dir:
         try:
             jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+            slk_bytes = read_mpq_file(storm, h_mpq, "Units\\AbilityData.slk")
             obj_pairs, sanitized_obj_stats = _collect_sanitized_obj_pairs(storm, h_mpq, tmp_obj_dir, max_len=990)
         finally:
             storm.SFileCloseArchive(h_mpq)
         if not jass_bytes:
             raise RuntimeError("Downported 6P archive has no war3map.j")
+
+        extra_pairs = list(obj_pairs)
+        ability_slk_stats = None
+        if slk_bytes:
+            slk_95, ability_slk_stats = downport_ability_data_slk_95(slk_bytes)
+            tmp_slk = os.path.join(tmp_obj_dir, "AbilityData.slk")
+            with open(tmp_slk, "wb") as sf:
+                sf.write(slk_95)
+            extra_pairs.append((tmp_slk, "Units\\AbilityData.slk"))
+            print(f"[INFO] Downported Units\\AbilityData.slk: {json.dumps(ability_slk_stats)}")
 
         jass_text = jass_bytes.decode("latin1")
         jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy, player_count=6)
@@ -709,7 +849,7 @@ def build_hex6p_legacy_129(
         with open(tmp_jass, "wb") as tf:
             tf.write(jass_text.encode("latin1"))
 
-        pairs = [(tmp_jass, "war3map.j"), *obj_pairs]
+        pairs = [(tmp_jass, "war3map.j"), *extra_pairs]
         for fn in HEX6P_STATIC_FILES:
             p = os.path.join(HEX6P_LEGACY_WORK, fn)
             if not os.path.isfile(p):
@@ -717,7 +857,7 @@ def build_hex6p_legacy_129(
             pairs.append((p, fn))
         inject_files(out_path, pairs)
         print(
-            f"[OK] Injected Legacy 1.29/1.30 6P runtime war3map.j + {len(obj_pairs)} sanitized object file(s) "
+            f"[OK] Injected Legacy 1.29/1.30 6P runtime war3map.j + {len(extra_pairs)} data file(s) "
             f"+ {len(HEX6P_STATIC_FILES)} hex6p legacy asset(s)"
         )
 
@@ -739,6 +879,7 @@ def build_hex6p_legacy_129(
     details["scrdy_status"] = scrdy_status
     details["runtime_stats"] = rt_stats
     details["sanitized_obj_strings"] = sanitized_obj_stats
+    details["ability_slk_downport"] = ability_slk_stats
     details["downport_result"] = port_report.get("resultado")
     details["downport_warning_count"] = len(port_report.get("warnings", []))
     return details
