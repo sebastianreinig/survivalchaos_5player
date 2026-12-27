@@ -1,6 +1,6 @@
 # Handover TASK: 6-Spieler-Hexagon-Rework, Live-Testspiel
 
-- **Status:** `OPEN`
+- **Status:** `DONE` (Runde 1 gespielt, Befunde in [`REPORT.md`](REPORT.md), Folgepaket [`../2026-12-27_6player_playtest_round2/`](../2026-12-27_6player_playtest_round2/TASK.md))
 - **Erstellt:** `2026-12-27`
 - **Bezug:** [`docs/HEX6P_DESIGN.md`](../../docs/HEX6P_DESIGN.md), älteres Paket [`../2026-12-26_6player_hexagon_plan/`](../2026-12-26_6player_hexagon_plan/TASK.md) (Rework ersetzt dessen Build)
 - **Inoffiziell / nur zu Testzwecken, keine `LICENSE`.** Original-Map: **Stvel** · [w3battle.net/map](https://w3battle.net/map) · [Discord](https://discord.gg/y9JuVjhJZA)

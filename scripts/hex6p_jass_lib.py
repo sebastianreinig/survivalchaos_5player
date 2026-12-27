@@ -75,6 +75,19 @@ integer array sc6_bag
 integer array sc6_pool
 integer array sc6_dist
 boolean sc6_ready=false
+real array sc6_bldX
+real array sc6_bldY
+boolean sc6_mainDone=false
+boolean sc6_trigDone=false
+boolean sc6_lateDone=false
+integer sc6_trigN=0
+integer sc6_errN=0
+string sc6_lastErr=""
+string sc6_firstPkgErr=""
+integer sc6_dN=0
+integer sc6_dIdle=0
+integer sc6_dPaused=0
+unit sc6_dU=null
 """
 
 
@@ -300,6 +313,12 @@ def part_a(layout):
         a(f'set sc6_posName[{g}]="{p["name"]} Player"')
         a(f'set sc6_dirName[{g}]="{p["name"]}"')
         a(f"set sc6_bigRect[{g}]={rect_expr(p['base_big'])}")
+        # base buildings (64 grid, point-symmetric): 0 main, 1 vAR (cw), 2 XxR (ccw), 3 o4T, 4-7 towers, 8 EYT
+        bl = p["buildings"]
+        pts = [bl["main"], bl["cw_barracks"], bl["ccw_barracks"], bl["center_barracks"], *bl["towers"], bl["marker"]]
+        for i, bp in enumerate(pts):
+            a(f"set sc6_bldX[{g * 10 + i}]={jr(bp[0])}")
+            a(f"set sc6_bldY[{g * 10 + i}]={jr(bp[1])}")
         ids = {}
         ids[0] = p["exits"]["center"]
         ids[1] = p["exits"]["ccw"]
@@ -653,6 +672,7 @@ def part_b(layout):
     a("local region r=sc6_WpRegion(id)")
     a(f"local integer k=ModuloInteger(id-{WP_BASE},16)")
     a("call TriggerRegisterEnterRegion(t,r,null)")
+    a("set sc6_trigN=sc6_trigN+1")
     a("call SaveInteger(sc6_ht,GetHandleId(t),0,id)")
     a(f"if id<{CORNER_BASE} and k<=2 then")
     a("call TriggerAddCondition(t,Condition(function sc6_ExitCond))")
@@ -662,6 +682,62 @@ def part_b(layout):
     a("call TriggerAddAction(t,function sc6_OnWp)")
     a("set t=null")
     a("set r=null")
+    a("endfunction")
+    # ------------------------------------------------------------------ -sc6 diagnostics
+    a("// chat -sc6: router / init state and the lane units of the typing player (playtest diagnostics)")
+    a("function sc6_DiagCount takes nothing returns boolean")
+    a("local unit u=GetFilterUnit()")
+    a("if GetWidgetLife(u)>.405 and not IsUnitType(u,UNIT_TYPE_STRUCTURE) then")
+    a("set sc6_dN=sc6_dN+1")
+    a("if GetUnitCurrentOrder(u)==0 then")
+    a("set sc6_dIdle=sc6_dIdle+1")
+    a("if sc6_dU==null then")
+    a("set sc6_dU=u")
+    a("endif")
+    a("endif")
+    a("if IsUnitPaused(u) then")
+    a("set sc6_dPaused=sc6_dPaused+1")
+    a("endif")
+    a("endif")
+    a("set u=null")
+    a("return false")
+    a("endfunction")
+    a("function sc6_Diag takes nothing returns nothing")
+    a("local player p=GetTriggerPlayer()")
+    a("local integer g=GetPlayerId(p)")
+    a("local integer k=1")
+    a("local group gr=CreateGroup()")
+    a("local string s")
+    a("local integer h")
+    a("set sc6_dN=0")
+    a("set sc6_dIdle=0")
+    a("set sc6_dPaused=0")
+    a("set sc6_dU=null")
+    a("loop")
+    a("exitwhen k>3")
+    a("call GroupEnumUnitsOfPlayer(gr,Player(g+6*k),Condition(function sc6_DiagCount))")
+    a("set k=k+1")
+    a("endloop")
+    a("call DestroyGroup(gr)")
+    a('set s="|cffffcc00[sc6]|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
+    a('set s=s+" trig="+I2S(sc6_trigN)+"/"+I2S(IntegerTertiaryOp(sc6_trigDone,1,0))')
+    a('set s=s+" late="+I2S(IntegerTertiaryOp(sc6_lateDone,1,0))+" err="+I2S(sc6_errN)')
+    a(f'set s=s+" wp9=("+I2S(R2I(HT[sc6_Wp(g,9)]))+","+I2S(R2I(vkR[sc6_Wp(g,9)]))+")"')
+    a("call DisplayTimedTextToPlayer(p,0.,0.,30.,s)")
+    a('call DisplayTimedTextToPlayer(p,0.,0.,30.,"|cffffcc00[sc6]|r lane units="+I2S(sc6_dN)+" idle="+I2S(sc6_dIdle)+" paused="+I2S(sc6_dPaused))')
+    a("if sc6_dU!=null then")
+    a("set h=GetHandleId(sc6_dU)")
+    a('call DisplayTimedTextToPlayer(p,0.,0.,30.,"|cffffcc00[sc6]|r idle unit at ("+I2S(R2I(GetUnitX(sc6_dU)))+","+I2S(R2I(GetUnitY(sc6_dU)))+") owner="+I2S(GetPlayerId(GetOwningPlayer(sc6_dU)))+" lane="+I2S(LoadInteger(sc6_ht,h,2))+" target="+I2S(LoadInteger(sc6_ht,h,1)-1)+" speed="+I2S(R2I(GetUnitMoveSpeed(sc6_dU))))')
+    a("endif")
+    a('if sc6_firstPkgErr!="" then')
+    a('call DisplayTimedTextToPlayer(p,0.,0.,30.,"|cffffcc00[sc6]|r first init error: "+sc6_firstPkgErr)')
+    a("endif")
+    a('if sc6_lastErr!="" then')
+    a('call DisplayTimedTextToPlayer(p,0.,0.,30.,"|cffffcc00[sc6]|r last error: "+sc6_lastErr)')
+    a("endif")
+    a("set sc6_dU=null")
+    a("set gr=null")
+    a("set p=null")
     a("endfunction")
     a("function sc6_InitTriggers takes nothing returns nothing")
     a("local integer g=0")
@@ -695,6 +771,15 @@ def part_b(layout):
     a("set sc6_gateRegion[k]=sc6_GateLineRegion(k)")
     a("set k=k+1")
     a("endloop")
+    a("set t=CreateTrigger()")
+    a("set k=0")
+    a("loop")
+    a("exitwhen k>5")
+    a('call TriggerRegisterPlayerChatEvent(t,Player(k),"-sc6",true)')
+    a("set k=k+1")
+    a("endloop")
+    a("call TriggerAddAction(t,function sc6_Diag)")
+    a("set sc6_trigDone=true")
     a("set t=null")
     a("endfunction")
     return "\n".join(L) + "\n"

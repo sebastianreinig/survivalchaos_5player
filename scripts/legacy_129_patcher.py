@@ -103,6 +103,7 @@ dialog array sc_l129_dlg
 trigger array sc_l129_dlg_trig
 timer array sc_l129_ui_tmr
 integer array sc_l129_p_root
+integer array sc_l129_p_rootMax
 integer array sc_l129_p_page
 integer array sc_l129_p_nitems
 boolean sc_l129_inited = false
@@ -232,6 +233,39 @@ function sc_l129_CleanTexLabel takes string tex returns string
     return name
 endfunction
 
+// first line of a (tooltip) text without colour codes, max 40 characters
+function sc_l129_FirstLine takes string raw returns string
+    local integer i = 0
+    local integer n = StringLength(raw)
+    loop
+        exitwhen i + 1 >= n
+        if SubString(raw, i, i + 2) == "|n" or SubString(raw, i, i + 2) == "|N" then
+            set raw = SubString(raw, 0, i)
+            exitwhen true
+        endif
+        set i = i + 1
+    endloop
+    set raw = sc_l129_StripColors(raw)
+    if StringLength(raw) > 40 then
+        set raw = SubString(raw, 0, 40)
+    endif
+    return raw
+endfunction
+
+// a frame name is an internal identifier (no blank): not useful as a dialog title or label
+function sc_l129_IsPlainName takes string s returns boolean
+    local integer i = 0
+    local integer n = StringLength(s)
+    loop
+        exitwhen i >= n
+        if SubString(s, i, i + 1) == " " then
+            return false
+        endif
+        set i = i + 1
+    endloop
+    return true
+endfunction
+
 function sc_l129_GetFrameLabel takes integer fid returns string
     local string s = ""
     local integer tipId
@@ -246,11 +280,8 @@ function sc_l129_GetFrameLabel takes integer fid returns string
     endif
     set tipId = sc_l129_f_tip[fid]
     if tipId > 0 then
-        set s = sc_l129_StripColors(sc_l129_f_text[tipId])
+        set s = sc_l129_FirstLine(sc_l129_f_text[tipId])
         if s != "" then
-            if StringLength(s) > 36 then
-                set s = SubString(s, 0, 36)
-            endif
             return s
         endif
     endif
@@ -286,6 +317,48 @@ function sc_l129_GetFrameLabel takes integer fid returns string
         return sc_l129_f_name[fid]
     endif
     return "Option #" + I2S(fid)
+endfunction
+
+// label for the dialog: one/two character buttons ("-", "+", "X", "<", ">") are named after the
+// closest preceding real button of the same menu and its value text, e.g. "Double Bonus ON (2): +"
+function sc_l129_GetButtonLabel takes integer fid returns string
+    local string s = sc_l129_GetFrameLabel(fid)
+    local string ctx = ""
+    local string val = ""
+    local string t
+    local integer j = fid - 1
+    if StringLength(s) > 2 then
+        return s
+    endif
+    if s == "X" or s == "x" then
+        return "Close"
+    endif
+    loop
+        exitwhen j < 1 or j < fid - 8 or ctx != ""
+        if sc_l129_f_alive[j] then
+            set t = sc_l129_StripColors(sc_l129_f_text[j])
+            if sc_l129_f_trig[j] != null then
+                if StringLength(t) > 2 then
+                    set ctx = t
+                endif
+            elseif val == "" and t != "" and t != " " and StringLength(t) <= 12 then
+                set val = t
+            endif
+        endif
+        set j = j - 1
+    endloop
+    if ctx == "" then
+        return s
+    endif
+    if val != "" then
+        set ctx = ctx + " (" + val + ")"
+    endif
+    if s == "-" or s == "<" then
+        return ctx + ": - (less)"
+    elseif s == "+" or s == ">" then
+        return ctx + ": + (more)"
+    endif
+    return ctx + ": " + s
 endfunction
 
 function sc_l129_IsDescendantOf takes integer fid, integer rootId returns boolean
@@ -334,7 +407,8 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
     local integer fid
     local string lbl
     local button btn
-    local string title = "Legacy UI"
+    local string title = "Survival Chaos"
+    local integer lowBound = 0
     if pid < 0 or pid > __SC_MAX_PID__ then
         return
     endif
@@ -347,8 +421,28 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
     set rootId = sc_l129_p_root[pid]
     call FlushChildHashtable(sc_l129_ui_ht, 100000 + pid)
     call FlushChildHashtable(sc_l129_ui_ht, 200000 + pid)
+    // The shown menu was hidden again and the next one (e.g. the race pick grid) is visible without
+    // efd(): list only buttons created after the hidden menu, so its stale buttons are left out.
+    if rootId > 0 and not sc_l129_IsEffectivelyVisible(rootId, 0) then
+        set lowBound = sc_l129_p_rootMax[pid]
+        set rootId = 0
+        set i = lowBound + 1
+        loop
+            exitwhen i > sc_l129_f_count
+            if sc_l129_f_alive[i] and sc_l129_f_trig[i] != null and sc_l129_f_en[i] then
+                if sc_l129_IsEffectivelyVisible(i, 0) then
+                    set total = total + 1
+                    call SaveInteger(sc_l129_ui_ht, 100000 + pid, total, i)
+                endif
+            endif
+            set i = i + 1
+        endloop
+    endif
     // Pass 1: collect enabled, visible clickable frames under rootId
     set i = 1
+    if total > 0 then
+        set i = sc_l129_f_count + 1
+    endif
     loop
         exitwhen i > sc_l129_f_count
         if sc_l129_f_alive[i] and sc_l129_f_trig[i] != null and sc_l129_f_en[i] then
@@ -359,8 +453,23 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
         endif
         set i = i + 1
     endloop
-    // Fallback: if rootId matched nothing, scan all visible clickable frames
+    // Fallback 1: Wurst table layouts keep buttons parented to the origin frame. The buttons of the
+    // shown menu are created after its root frame, so older (stale) menus are left out.
     if total == 0 and rootId > 0 then
+        set i = rootId + 1
+        loop
+            exitwhen i > sc_l129_f_count
+            if sc_l129_f_alive[i] and sc_l129_f_trig[i] != null and sc_l129_f_en[i] then
+                if sc_l129_IsEffectivelyVisible(i, 0) then
+                    set total = total + 1
+                    call SaveInteger(sc_l129_ui_ht, 100000 + pid, total, i)
+                endif
+            endif
+            set i = i + 1
+        endloop
+    endif
+    // Fallback 2: scan all visible clickable frames
+    if total == 0 and (rootId > 0 or lowBound > 0) then
         set i = 1
         loop
             exitwhen i > sc_l129_f_count
@@ -393,18 +502,32 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
         set endIdx = total
     endif
     if rootId > 0 then
-        set lbl = sc_l129_GetFrameLabel(rootId)
-        if lbl != "" then
+        set lbl = sc_l129_StripColors(sc_l129_f_text[rootId])
+        if lbl != "" and not sc_l129_IsPlainName(lbl) then
             set title = lbl
         endif
     endif
+    set i = 1
+    loop
+        exitwhen i > total
+        set lbl = sc_l129_GetFrameLabel(LoadInteger(sc_l129_ui_ht, 100000 + pid, i))
+        if lbl == "All Pick" or lbl == "Three Race Pick" then
+            set title = "Host: choose the game mode"
+        elseif lbl == "Ready" and title == "Survival Chaos" then
+            set title = "Host: game options, then Ready"
+        endif
+        set i = i + 1
+    endloop
+    if total > perPage then
+        set title = title + " - page " + I2S(page + 1) + "/" + I2S((total - 1) / perPage + 1)
+    endif
     call DialogClear(sc_l129_dlg[pid])
-    call DialogSetMessage(sc_l129_dlg[pid], title + " (" + I2S(startIdx) + "-" + I2S(endIdx) + "/" + I2S(total) + ") | Chat: -ui / -1..-" + I2S(total))
+    call DialogSetMessage(sc_l129_dlg[pid], title + " | click or type -1..-" + I2S(total))
     set slot = startIdx
     loop
         exitwhen slot > endIdx
         set fid = LoadInteger(sc_l129_ui_ht, 100000 + pid, slot)
-        set lbl = "[" + I2S(slot) + "] " + sc_l129_GetFrameLabel(fid)
+        set lbl = "[" + I2S(slot) + "] " + sc_l129_GetButtonLabel(fid)
         if StringLength(lbl) > 48 then
             set lbl = SubString(lbl, 0, 48)
         endif
@@ -420,7 +543,7 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
         set btn = DialogAddButton(sc_l129_dlg[pid], "Next Page >>", 0)
         call SaveInteger(sc_l129_ui_ht, 200000 + pid, GetHandleId(btn), -2)
     endif
-    set btn = DialogAddButton(sc_l129_dlg[pid], "Close (-ui to reopen)", 0)
+    set btn = DialogAddButton(sc_l129_dlg[pid], "Hide menu (-ui shows it again)", 0)
     call SaveInteger(sc_l129_ui_ht, 200000 + pid, GetHandleId(btn), -3)
     call DialogDisplay(Player(pid), sc_l129_dlg[pid], true)
     set btn = null
@@ -454,6 +577,7 @@ function sc_l129_UI_OnShow takes agent f, player targetP, boolean show returns n
             exitwhen i > __SC_MAX_PID__
             if show then
                 set sc_l129_p_root[i] = fid
+                set sc_l129_p_rootMax[i] = sc_l129_f_count
                 set sc_l129_p_page[i] = 0
                 call sc_l129_UI_Schedule(i)
             elseif sc_l129_p_root[i] == fid then
@@ -469,6 +593,7 @@ function sc_l129_UI_OnShow takes agent f, player targetP, boolean show returns n
         if i >= 0 and i <= __SC_MAX_PID__ then
             if show then
                 set sc_l129_p_root[i] = fid
+                set sc_l129_p_rootMax[i] = sc_l129_f_count
                 set sc_l129_p_page[i] = 0
                 call sc_l129_UI_Schedule(i)
             elseif sc_l129_p_root[i] == fid then
@@ -534,7 +659,7 @@ function sc_l129_UI_OnChat takes nothing returns nothing
         if idx >= 1 and idx <= sc_l129_p_nitems[pid] then
             set fid = LoadInteger(sc_l129_ui_ht, 100000 + pid, idx)
             if fid > 0 then
-                call DisplayTimedTextToPlayer(p, 0., 0., 4., "|cff00ff00[Legacy UI]|r Selected #" + I2S(idx) + ": " + sc_l129_GetFrameLabel(fid))
+                call DisplayTimedTextToPlayer(p, 0., 0., 4., "|cff00ff00[Legacy UI]|r Selected #" + I2S(idx) + ": " + sc_l129_GetButtonLabel(fid))
                 call sc_l129_UI_FireClick(pid, fid)
             endif
         endif

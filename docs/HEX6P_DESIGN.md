@@ -19,7 +19,8 @@ Das Hexagon ist 1:1 aus dem 4P-Quadrat abgeleitet:
 - 4P: Basen in der **Mitte der 4 Kartenkanten**, äußerer Lane-Ring über die 4 Ecken, 4 Speichen zur Mitte.
 - 6P: Basen in der **Mitte der 6 Hexagon-Kanten** (Abstand `7424` zur Mitte, Winkel `90+60·g`), Lane-Ring entlang der Kanten mit Knick an den 6 Ecken (`r = 8572`), 6 Speichen zur Mitte.
 - Position `g` = Spieler-ID `0..5` (kein Platz-Shuffle mehr), Lane-Bots `g+6`, `g+12`, `g+18`, 6 Forces `{g, g+6, g+12, g+18}`.
-- Jede Basis hat exakt das lokale 4P-Layout: Haupthaus im Zentrum, Kasernen ±576 entlang der Kante und 576 Richtung Mitte, 4 Türme ±384/±384.
+- Jede Basis hat exakt das lokale 4P-Layout: Haupthaus im Zentrum, Kasernen ±576 entlang der Kante und 576 Richtung Mitte, 4 Türme ±384/±384. Alle Gebäude liegen auf dem 64er-Raster (wie in 4P) und sind punktsymmetrisch zum Haupthaus (`building_pos`); auf den schrägen Basen weicht das um höchstens 32 vom exakt gedrehten Layout ab.
+- Bonus-Auswahlgebäude `EYT`: lokal `(-1152,-1152)` im Wald, kleine Lichtung (r 160) mit zwei Baumringen.
 - Lane-Korridore wie in 4P begrenzt: Wegpunkte im Pathing begehbar, Sektor-Innenflächen und Rand unbegehbar (`war3map.wpm`), dazu Baumreihen (`war3map.doo`). Offene Flächen: Basen (r 1250), Mitte (r 1200), Taschen an neutralen Gebäuden und Schreinen.
 - Spielfläche `150×130` Zellen (`±9600 × ±8320`), Kamera wie 4P mit den Engine-Rändern 512/256.
 - Pro Sektor `s` (zwischen Basis `s` und `s+1`): Lane-Ecke, ein Schrein mit Eroberungskreis (r 900 um die Lane-Ecke), zwei neutrale Bonusgebäude `XX[2s+1]`, `XX[2s+2]` mit Überquerungslinien, Flieger-Zäune im Inneren.
@@ -30,6 +31,8 @@ Das Hexagon ist 1:1 aus dem 4P-Quadrat abgeleitet:
 - `scripts/data/hex6p_line_edits.json`: 359 verifizierte mechanische Änderungen (Schleifen `0..3 → 0..5`, Slot-Grenzen `16 → 24`, Bot-Stride `+4/+8/+12 → +6/+12/+18`), jede mit Originaltext-Prüfung.
 - Strukturelle Umbauten (Auswahl): `config`, `b3A`, `Lis` (Basis-Bauer), `LYs` (Sitzplätze, Allianzen, Schrein-Kopien 6×6, neutrale Gebäude), `SVs` (Niederlage: generischer Block, Lane-Schließung, Durchmarsch durch gefallene Basis, Schrein-Reduktion), Schreine (`ptu`, `ykd`, `tMm`, `IOm`, `Zhs`, `ojd`, `sXs`, `rcm`, `Cxd`, HUD 3×2), Bonusgebäude (12 Linien, generische Eroberung, `fPm`), Einkommen (`IUA`, `cjA`), KI (`Jid`, 6 Trigger-Paare), Pick-Modi & Turnier (`w9s`, `ZMs`, `b7A`, `pUd`), Sieg/Rang (`obm`, `Pgu`), Teleport (`sVd`), Rassenfähigkeiten (`xYA`, `pfm`, `Ktd`/`L5d`, `btu`, `RIs`/`tjm`).
 - **Router:** Wegpunkt-IDs `200+16·g+k`, Ecken `296+s`, Mitte `302`. Jede Lane-Einheit bekommt beim ersten Wegpunkt ein Ziel (CCW-Lane → nächster lebender Gegner gegen den Uhrzeigersinn, CW-Lane → im Uhrzeigersinn, Mitte → gegenüber, Fallback der Reihe nach). Der nächste Wegpunkt kommt aus vorberechneten Kürzeste-Wege-Tabellen; für alle 64 Kombinationen besiegter Spieler simuliert und im Unittest geprüft.
+- **Init-Reihenfolge in `main`:** `sc6_InitGeometry`, `sc6_InitRoutes` und `sc6_InitTriggers` laufen vor den ~850 Wurst-Paket-Inits. Grund: scheitert eine Paket-Init, ruft `WKm` `I2S(1/0)` auf und beendet den `main`-Thread (im Testspiel 1 blieben dadurch die Einheiten stehen). `sc6_InitAi` braucht Trigger aus den Paketen und läuft über einen 0-s-Timer (`sc6_LateInit`). Am Ende von `main` steht `sc6_mainDone=true`.
+- **Diagnose:** Chat `-sc6` zeigt Init-Status, Router-Trigger, erste/letzte Fehlermeldung und stehende Lane-Einheiten des Spielers.
 - Ladder-Datenkanal (`BpA`, `DMm`, `hhs`) bleibt 4P-spezifisch und ist nur mit w3battle.net-Ladder-Host relevant.
 
 ## 4. Pipeline

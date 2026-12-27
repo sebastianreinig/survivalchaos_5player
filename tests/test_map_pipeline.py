@@ -30,7 +30,8 @@ HEX6P_JASS_MARKERS = (
     "function sc6_CreateShrineCopies",
     "set BsR=Player(bj_PLAYER_NEUTRAL_EXTRA)",
     "return Player(RCu+6*GetRandomInt(1,3))",
-    "set EQ[xis]=CreateUnit(Cis,cis,sc6_bx[xis],sc6_by[xis],Gis*1.+180.)",
+    "set EQ[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10],sc6_bldY[xis*10],Gis*1.+180.)",
+    "function sc6_Diag",
 )
 
 
@@ -313,6 +314,25 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
                         self.assertTrue(geo.walkable(x + dx, y + dy, pk), f"P{p['g']} {key} footprint blocked")
         for s in layout["sectors"]:
             self.assertTrue(geo.walkable(*s["corner"], pk))
+        # base buildings: 64 grid, exactly point-symmetric around the main building (playtest: barracks
+        # looked off-centre on the slanted bases)
+        for p in layout["positions"]:
+            b = p["buildings"]
+            m = b["main"]
+            pts = [b["cw_barracks"], b["ccw_barracks"], b["center_barracks"]] + b["towers"]
+            for q in [m] + pts:
+                self.assertEqual(q[0] % 64, 0, f"P{p['g']} building x not on the 64 grid: {q}")
+                self.assertEqual(q[1] % 64, 0, f"P{p['g']} building y not on the 64 grid: {q}")
+            self.assertEqual(b["cw_barracks"][0] - m[0], m[0] - b["ccw_barracks"][0])
+            self.assertEqual(b["cw_barracks"][1] - m[1], m[1] - b["ccw_barracks"][1])
+            self.assertEqual(b["towers"][0][0] - m[0], m[0] - b["towers"][2][0])
+            self.assertEqual(b["towers"][1][1] - m[1], m[1] - b["towers"][3][1])
+            # barracks spawn points (+160 along the facing) lie inside their exit rects
+            for key, ex in (("cw_barracks", "cw"), ("ccw_barracks", "ccw"), ("center_barracks", "center")):
+                x, y, f = b[key]
+                sx, sy = x + 160 * math.cos(math.radians(f)), y + 160 * math.sin(math.radians(f))
+                r = p["exits"][ex]
+                self.assertTrue(r[0] <= sx <= r[2] and r[1] <= sy <= r[3], f"P{p['g']} {key} spawn outside exit")
         # 6-fold symmetry of the bases
         b0 = layout["positions"][0]["base"]
         for g, p in enumerate(layout["positions"]):
@@ -340,7 +360,13 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             body = S.fn_text(fn)
             self.assertIsNone(re.search(r"(?<![A-Za-z0-9_$])(mU|IRT|N1T|c8T|d0T|kaT|Gj|gM)(?![A-Za-z0-9_])", body),
                               f"{fn} still contains 4-position code")
-        self.assertIn("call ExecuteFunc(\"sc6_InitTriggers\")", S.fn_text("main"))
+        main = S.fn_text("main")
+        # router triggers must be registered before the package inits (a failing Wurst package init
+        # kills the main thread via WKm -> 1/0); AI/gate hooks run from a 0 s timer
+        self.assertLess(main.index('call ExecuteFunc("sc6_InitTriggers")'), main.index("TriggerEvaluate("))
+        self.assertIn("call TimerStart(CreateTimer(),0.,false,function sc6_LateInit)", main)
+        self.assertNotIn('call ExecuteFunc("sc6_InitAi")', main)
+        self.assertTrue(main.rstrip().endswith("set sc6_mainDone=true\nendfunction"))
         self.assertIn("call SetPlayers(24)", S.fn_text("config"))
 
     def test_no_license_file_present(self):

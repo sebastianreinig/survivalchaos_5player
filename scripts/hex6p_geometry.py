@@ -77,7 +77,8 @@ BASE_CLEAR = 1250.0           # open base area (4P: big base rect)
 CENTER_CLEAR = 1200.0         # open centre plaza
 GATE_POCKET = 470.0           # walkable pocket around each neutral bonus building
 SHRINE_POCKET = 480.0         # walkable pocket around each shrine
-MARKER_POCKET = 320.0         # pocket for the hidden bonus-picker building (EYT)
+MARKER_POCKET = 160.0         # small pocket: the bonus-picker building (EYT) stands inside the forest (4P: nearest tree 272)
+MARKER_LOCAL = (-1152.0, -1152.0)  # EYT in the local base frame (4P: -1152, -1088), one step deeper into the trees
 INTERIOR_TREE_STEP = 330.0
 
 # Inner fence ring (flyers that try to cut through the sector interior)
@@ -131,6 +132,23 @@ def snap32(v):
     return float(int(round(v / 32.0)) * 32)
 
 
+def snap64_sym(v):
+    """Nearest multiple of 64; exact halves round towards zero so that mirrored bases stay mirrored."""
+    q = v / 64.0
+    n = math.floor(abs(q) + 0.5 - 1e-9)
+    return float(math.copysign(n * 64, q)) if n else 0.0
+
+
+def building_pos(g, a, b):
+    """Base building at local offset (a, b): the main building is snapped to the 64 grid and every
+    other building keeps a 64-grid offset from it, so each base is exactly point-symmetric around its
+    main building (WC3 snaps structures to the build grid anyway; 4P used 64-grid positions only)."""
+    B, u, t = frame(g)
+    mx, my = snap64_sym(B[0]), snap64_sym(B[1])
+    ox, oy = a * t[0] + b * u[0], a * t[1] + b * u[1]
+    return (mx + snap64_sym(ox), my + snap64_sym(oy))
+
+
 def inside_hex(px, py, apothem):
     """Point inside the regular hexagon with flat top/bottom edges (edge midpoints at 90+60g)."""
     for g in range(NPOS):
@@ -182,18 +200,19 @@ def build_layout():
             "opp": (g + 3) % NPOS,
         }
         # 4P Lis() layout (relative to the base centre in the local frame)
+        # (64-grid, point-symmetric around the main building, see building_pos)
         p["buildings"] = {
-            "main": [*map(r1, local(g, 0, 0)), r1(a + 180.0)],
-            "cw_barracks": [*map(r1, local(g, 576, 0)), r1(a - 90.0)],     # vAR
-            "ccw_barracks": [*map(r1, local(g, -576, 0)), r1(a + 90.0)],   # XxR
-            "center_barracks": [*map(r1, local(g, 0, -576)), r1(a + 180.0)],  # o4T
+            "main": [*map(r1, building_pos(g, 0, 0)), r1(a + 180.0)],
+            "cw_barracks": [*map(r1, building_pos(g, 576, 0)), r1(a - 90.0)],     # vAR
+            "ccw_barracks": [*map(r1, building_pos(g, -576, 0)), r1(a + 90.0)],   # XxR
+            "center_barracks": [*map(r1, building_pos(g, 0, -576)), r1(a + 180.0)],  # o4T
             "towers": [
-                [*map(r1, local(g, -384, -384)), r1(225.0 + a - 90.0)],
-                [*map(r1, local(g, -384, 384)), r1(135.0 + a - 90.0)],
-                [*map(r1, local(g, 384, 384)), r1(45.0 + a - 90.0)],
-                [*map(r1, local(g, 384, -384)), r1(315.0 + a - 90.0)],
+                [*map(r1, building_pos(g, -384, -384)), r1(225.0 + a - 90.0)],
+                [*map(r1, building_pos(g, -384, 384)), r1(135.0 + a - 90.0)],
+                [*map(r1, building_pos(g, 384, 384)), r1(45.0 + a - 90.0)],
+                [*map(r1, building_pos(g, 384, -384)), r1(315.0 + a - 90.0)],
             ],
-            "marker": [*map(r1, local(g, -1152, -1120)), 270.0],          # EYT
+            "marker": [*map(r1, local(g, MARKER_LOCAL[0], MARKER_LOCAL[1])), 270.0],  # EYT (exact rotation: matches the rotated tree rings)
         }
         # Dragon Keep summon points (4P i7/AZT top table): (a,b) in the local frame
         p["dragon_points"] = [list(map(r1, local(g, a_, b_))) for a_, b_ in (

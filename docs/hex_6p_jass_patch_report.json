@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 208863,
+ "lines": 209063,
  "patches": [
   {
    "patch": "line_edits",
@@ -47,7 +47,12 @@
    "count": 1
   },
   {
-   "patch": "main_sc6_init_triggers",
+   "patch": "main_sc6_done_flag",
+   "count": 1
+  },
+  {
+   "patch": "WKm_sc6_error_log",
+   "fn": "WKm",
    "count": 1
   },
   {
@@ -1036,11 +1041,6 @@
   },
   {
    "patch": "inject_part_b_extra",
-   "fn": "main",
-   "count": 1
-  },
-  {
-   "patch": "main_sc6_init_ai",
    "fn": "main",
    "count": 1
   }

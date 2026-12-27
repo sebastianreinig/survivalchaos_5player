@@ -17,6 +17,23 @@
 
 ## [Unreleased]
 
+### 5-Player (6P-Testspiel-Fixes Runde 1, `2026-12-27`)
+
+Rückmeldung aus dem ersten Legacy-Testspiel des Rework (kein Crash): Einheiten bleiben vor der Kaserne stehen, Kasernen wirken nicht mittig, Bonus-Auswahlgebäude steht zu frei, Legacy-Menü unverständlich. Details: [`handover/2026-12-27_6player_rework_playtest/REPORT.md`](handover/2026-12-27_6player_rework_playtest/REPORT.md).
+
+- **Fixed – Einheiten laufen nicht los:** Die Lane-Router-Trigger (`sc6_InitTriggers`) wurden erst am Ende von `main` registriert. Scheitert eine der ~850 Wurst-Paket-Initialisierungen, ruft `WKm` `I2S(1/0)` auf und beendet den `main`-Thread; danach gibt es keine Wegpunkt-Trigger. Simulation des kompilierten Legacy-Skripts (Doctor-Interpreter mit Rect/Region/Unit-Natives): alter Build **18/18 Spawns ohne Befehl**, wenn `main` abbricht; neuer Build **18/18 Spawns laufen ihre Lane bis zur Zielbasis**, auch wenn `main` abbricht. `sc6_InitTriggers` läuft jetzt direkt nach `sc6_InitRoutes` (vor den Paketen); KI-/Gate-Hooks (`sc6_InitAi`) laufen über einen 0-s-Timer (`sc6_LateInit`).
+- **Added – Diagnose `-sc6`** (Chat, Spieler 1–6): zeigt, ob `main` fertig wurde, die Anzahl der Router-Trigger, die erste Paket-Init-Fehlermeldung, die letzte Fehlermeldung (`WKm` merkt sie sich) und für die eigenen Lane-Bots: Einheiten, davon ohne Befehl, pausiert, sowie Position/Lane/Ziel/Tempo einer stehenden Einheit.
+- **Changed – Basisgebäude:** Haupthaus, Kasernen und Türme liegen auf dem 64er-Raster (wie alle 4P-Positionen) und sind exakt punktsymmetrisch zum Haupthaus (`hex6p_geometry.building_pos`, JASS `sc6_bldX/Y`). Vorher konnten Rasterrundungen auf den schrägen Basen bis zu 32 Einheiten Versatz erzeugen.
+- **Changed – Bonus-Auswahlgebäude (`EYT`):** eine Stufe tiefer im Wald (lokal `(-1152,-1152)`, 4P `(-1152,-1088)`), Lichtung von 320 auf 160 verkleinert, zwei Baumringe (r 250/390): 18 Bäume im Umkreis 400 (vorher 3–4, 4P 8).
+- **Legacy 1.29–1.30 – Menü-Bridge** ([`scripts/legacy_129_patcher.py`](scripts/legacy_129_patcher.py), gilt auch für die 4P-Legacy-Map): Wurst-Tabellen hängen Buttons an den Origin-Frame, dadurch listete der Dialog alte, versteckte Menüs mit. Jetzt nur Buttons, die nach dem angezeigten Menü erstellt wurden; ist das Menü versteckt (z. B. Rassenwahl ohne `efd`), nur neuere Buttons. `-`/`+`/`X` tragen den Namen ihrer Zeile und den Wert (`Double Bonus ON (2): + (more)`, `Close`), Tooltips nur bis zur ersten Zeile, Titel `Host: choose the game mode` / `Host: game options, then Ready`, Seitenangabe.
+- **Tests:** 64er-Raster, Punktsymmetrie, Spawnpunkte in den Exit-Rects, Init-Reihenfolge in `main`. Suite **12/12 OK**, `validate_map.py` **8/8**.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.145.022` B | `1fe0716f` | `0dbeb33bb746674cc7cb56dd2f99158d6bb51fe9` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.197.763` B | `67a7f67c` | `4b1317e68e9b7b01a9bf18377fe1b9f52447c34c` | `pjass 1.29` + `1.30` + Audit PASS |
+| `legacy-129` (4P, nur Menü-Bridge) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `99.730.131` B | `c6ad0f8a` | `ba68bbe6a34f8dcbf2f15d5faad44556d59ca106` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### 5-Player (6-Spieler-Hexagon-Rework, `2026-12-27`)
 Der erste 6P-Build war im Legacy-Testspiel nicht spielbar: kein Haupthaus, Einheiten liefen 4P-Wege, leere Karte. Ursachen und Neuaufbau: [`docs/HEX6P_DESIGN.md`](docs/HEX6P_DESIGN.md).
 - **Fixed – kein Haupthaus:** Der Basis-Bauer in `Lis()` erzeugte Haupthaus und Kasernen mit nicht gesetztem Gebäudetyp (`cis`). Neuer generischer Bauer mit dem exakten 4P-Basislayout, gedreht in 6 Positionen.

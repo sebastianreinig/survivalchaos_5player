@@ -77,14 +77,25 @@ def patch_main(S, layout):
                f"({minx})+GetCameraMargin(CAMERA_MARGIN_LEFT),{maxy}-GetCameraMargin(CAMERA_MARGIN_TOP),"
                f"{maxx}-GetCameraMargin(CAMERA_MARGIN_RIGHT),({miny})+GetCameraMargin(CAMERA_MARGIN_BOTTOM))")
     S.resub("main_camera_bounds", r"(?m)^call SetCameraBounds\(\(-5888\.\)[^\n]*$", new_cam, count=1, fn="main")
+    # sc6 init runs BEFORE the ~850 package inits: a Wurst package that fails to initialise calls
+    # WKm -> I2S(1/0) and kills the main thread, so nothing at the end of main is guaranteed to run.
+    # The router triggers only need sc6 data; the AI/gate hooks need package triggers and therefore
+    # run from a 0 s timer (fires once map init is over, even if main died).
     S.sub("main_sc6_init_geometry", "\ncall xNm()\n",
-          '\ncall ExecuteFunc("sc6_InitGeometry")\ncall ExecuteFunc("sc6_InitRoutes")\ncall xNm()\n', fn="main")
+          '\ncall ExecuteFunc("sc6_InitGeometry")\ncall ExecuteFunc("sc6_InitRoutes")\n'
+          'call ExecuteFunc("sc6_InitTriggers")\ncall TimerStart(CreateTimer(),0.,false,function sc6_LateInit)\n'
+          'call xNm()\n', fn="main")
     s, e = S.fn_span("main")
     body = S.text[s:e]
     assert body.endswith("\nendfunction")
-    body = body[: -len("\nendfunction")] + '\ncall ExecuteFunc("sc6_InitTriggers")\nendfunction'
+    body = body[: -len("\nendfunction")] + '\nset sc6_mainDone=true\nendfunction'
     S.text = S.text[:s] + body + S.text[e:]
-    S.log.append({"patch": "main_sc6_init_triggers", "count": 1})
+    S.log.append({"patch": "main_sc6_done_flag", "count": 1})
+    # remember init errors for the -sc6 diagnostics (WKm is Wurst's error(), it crashes the thread)
+    S.sub("WKm_sc6_error_log", "local real ZKm\nif RiR then\n",
+          "local real ZKm\nset sc6_errN=sc6_errN+1\nset sc6_lastErr=MKm\n"
+          "if sc6_firstPkgErr==\"\" and SubString(MKm,0,26)==\"Could not initialize packa\" then\n"
+          "set sc6_firstPkgErr=MKm\nendif\nif RiR then\n", fn="WKm")
     # helper players that collided with 6P bot slots
     S.sub("Edm_neutral_passive", "set Edm=Player(20)\n", "set Edm=Player(PLAYER_NEUTRAL_PASSIVE)\n")
     S.sub("c3A_neutral_passive", "set c3A=Player(19)\n", "set c3A=Player(PLAYER_NEUTRAL_PASSIVE)\n")
@@ -365,7 +376,7 @@ def patch_lis(S):
         "set Gis=gl[xis]",
         "set Cis=Player(xis)",
         "set cis=QmT[xis]",
-        "set EQ[xis]=CreateUnit(Cis,cis,sc6_bx[xis],sc6_by[xis],Gis*1.+180.)",
+        "set EQ[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10],sc6_bldY[xis*10],Gis*1.+180.)",
         "set Zis=EQ[xis]",
         "set Gis=rRR[xis]",
         "call UnitAddAbility(Zis,Gis)",
@@ -374,14 +385,14 @@ def patch_lis(S):
         "call UnitMakeAbilityPermanent(Zis,true,Gis)",
         "set Gis=gl[xis]",
         "set cis=NwT[xis]",
-        "set vAR[xis]=CreateUnit(Cis,cis,sc6_bx[xis]+576.*sc6_tx[xis],sc6_by[xis]+576.*sc6_ty[xis],Gis*1.-90.)",
-        "set XxR[xis]=CreateUnit(Cis,cis,sc6_bx[xis]-576.*sc6_tx[xis],sc6_by[xis]-576.*sc6_ty[xis],Gis*1.+90.)",
-        "set o4T[xis]=CreateUnit(Cis,cis,sc6_bx[xis]-576.*sc6_ux[xis],sc6_by[xis]-576.*sc6_uy[xis],Gis*1.+180.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bx[xis]-384.*sc6_tx[xis]-384.*sc6_ux[xis],sc6_by[xis]-384.*sc6_ty[xis]-384.*sc6_uy[xis],Gis*1.+135.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bx[xis]-384.*sc6_tx[xis]+384.*sc6_ux[xis],sc6_by[xis]-384.*sc6_ty[xis]+384.*sc6_uy[xis],Gis*1.+45.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bx[xis]+384.*sc6_tx[xis]+384.*sc6_ux[xis],sc6_by[xis]+384.*sc6_ty[xis]+384.*sc6_uy[xis],Gis*1.-45.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bx[xis]+384.*sc6_tx[xis]-384.*sc6_ux[xis],sc6_by[xis]+384.*sc6_ty[xis]-384.*sc6_uy[xis],Gis*1.-135.)",
-        "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bx[xis]-1152.*sc6_tx[xis]-1120.*sc6_ux[xis],sc6_by[xis]-1152.*sc6_ty[xis]-1120.*sc6_uy[xis],270.)",
+        "set vAR[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+1],sc6_bldY[xis*10+1],Gis*1.-90.)",
+        "set XxR[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+2],sc6_bldY[xis*10+2],Gis*1.+90.)",
+        "set o4T[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+3],sc6_bldY[xis*10+3],Gis*1.+180.)",
+        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+4],sc6_bldY[xis*10+4],Gis*1.+135.)",
+        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+5],sc6_bldY[xis*10+5],Gis*1.+45.)",
+        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
+        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
+        "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bldX[xis*10+8],sc6_bldY[xis*10+8],270.)",
         "if AFT then",
         "set Zis=EYT[xis]",
         "set Cis=GetOwningPlayer(Zis)",
@@ -1550,6 +1561,10 @@ def part_b_extra():
         "endfunction",
         "function sc6_InitAi takes nothing returns nothing",
         "local integer g=2",
+        "if sc6_lateDone then",
+        "return",
+        "endif",
+        "set sc6_lateDone=true",
         "// 4P triggers: IRT->0 (PtT/xQT), N1T->1 (RO/KjT), mU->3 (pRR/vYR), c8T->4 (C5T/g4)",
         "set sc6_aiMain[0]=PtT",
         "set sc6_aiBarracks[0]=xQT",
@@ -1574,6 +1589,10 @@ def part_b_extra():
         "set g=g+3",
         "endloop",
         "call sc6_InitGates()",
+        "endfunction",
+        "function sc6_LateInit takes nothing returns nothing",
+        "call DestroyTimer(GetExpiredTimer())",
+        "call ExecuteFunc(\"sc6_InitAi\")",
         "endfunction",
     ]
     return "\n".join(L) + "\n"
@@ -1607,7 +1626,6 @@ def convert_jass(text, layout, stop_after=None):
     patch_team_strides(S)
     patch_review_fixes(S)
     S.insert_before_fn("main", part_b_extra(), "inject_part_b_extra")
-    S.sub("main_sc6_init_ai", 'call ExecuteFunc("sc6_InitTriggers")\nendfunction', 'call ExecuteFunc("sc6_InitTriggers")\ncall ExecuteFunc("sc6_InitAi")\nendfunction', fn="main")
     return S
 
 

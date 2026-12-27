@@ -230,6 +230,12 @@ def place_doodads(layout, doo4):
         for j in range(n):
             ang = 2 * math.pi * j / n
             cand.append((x0 + (rad + 70) * math.cos(ang), y0 + (rad + 70) * math.sin(ang)))
+    # bonus-picker building (EYT) of base 0: two dense tree rings so it stands inside the forest (4P)
+    mx, my = layout["positions"][0]["buildings"]["marker"][:2]
+    for rad, n in ((250.0, 10), (390.0, 16)):
+        for j in range(n):
+            ang = 2 * math.pi * (j + 0.5 * (n == 16)) / n
+            cand.append((mx + rad * math.cos(ang), my + rad * math.sin(ang)))
     # interior fill (hex grid)
     k = int(span // step)
     for iy in range(-k, k + 1):
