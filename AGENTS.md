@@ -92,10 +92,13 @@ python3 scripts/map_doctor_audit.py card
 # 6. Validate extracted workspace (8 gates incl. pjass 3.0)
 python3 scripts/validate_map.py
 
-# 7. Build Reforged dev & Legacy 1.29/1.30 test archives
+# 7. Build Reforged dev, Legacy 1.29/1.30 & 6-Player Hexagon test archives
 python3 scripts/build_map.py --target reforged
 python3 scripts/build_map.py --target legacy-129
 python3 scripts/build_map.py --target both
+python3 scripts/build_map.py --target hex6p-reforged
+python3 scripts/build_map.py --target hex6p-legacy-129
+python3 scripts/build_map.py --target hex6p-both
 
 # 8. Post-build StormLib MPQ integrity audit
 python3 scripts/audit_mpq.py --target reforged
@@ -116,13 +119,14 @@ python3 -m unittest discover -s tests -v
 
 ---
 
-## 8. Notes for Upcoming 5-Player Conversion (Planned — Not Started Yet)
-- Full collaborative blueprint, open design decisions (`D1–D4`), Phase-0 Legacy checklist, risk log, and `REPORT.md` template live in [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md).
-- Current player architecture uses a **stride-of-4 layout** across 16 slots:
-  - Yellow: `[0, 4, 8, 12]`
-  - Red: `[1, 5, 9, 13]`
-  - Blue: `[2, 6, 10, 14]`
-  - Green: `[3, 7, 11, 15]`
-  - Extra/neutral slots: `16..23` (note `Player(16..19)` vision/ally helpers must be moved before using Stride of 5!).
-- WC3 1.29+, 1.30+, and Reforged support **24 player slots** (`0..23`), so 5 human players + 15 lane bots (`20` slots total) fits natively (with stride-of-5 or dedicated slot mapping), leaving neutral slots `20..23` free.
-- Terrain is a `96×96` square (`97×97` vertices, playable `92×92`), so the physical 5-base geometry is a dedicated design step before modifying `war3map.j` or `war3map.w3e`.
+## 8. 6-Player Hexagon Conversion (Built & Statically Verified)
+- The earlier 5-player plan ([`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md)) was **superseded** by a symmetric **6-Player Flat-Top Hexagon** layout (`160×160`, `161×161` vertices, `R_hex=7168`, `R_base=5888`, `R_arena=1152`) that preserves exact 3-lane symmetry per corner (`(p+1)%6`, center spoke to `(p+3)%6`, `(p+5)%6`).
+- Full specification, build hashes, and live-WC3 playtest checklist live in [`handover/2026-12-26_6player_hexagon_plan/TASK.md`](handover/2026-12-26_6player_hexagon_plan/TASK.md) and [`handover/2026-12-26_6player_hexagon_plan/REPORT.md`](handover/2026-12-26_6player_hexagon_plan/REPORT.md).
+- **Slot Layout (Stride of 6 — `24/24` native WC3 slots):**
+  - Human slots: `0..5` (6 corners, 6 forces `[p, p+6, p+12, p+18]`)
+  - Lane bots: Left `6..11`, Center `12..17`, Right `18..23` (0 free observer slots)
+  - Helper players refactored: `BsR` → `Player(bj_PLAYER_NEUTRAL_EXTRA)` (`26`), `Edm`/`c3A`/`QeT` → `Player(PLAYER_NEUTRAL_PASSIVE)` (`27`), `Fog` → `Player(0..5)`, `"FLO"` → `false`.
+- **Outputs:**
+  - `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` (`w3i` fmt=33, `w3e` v12 `161×161`, `pjass 3.0` PASS, audit PASS)
+  - `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` (`w3i` fmt=25, `w3e` v11 `161×161`, `sc_l129_*` `player_count=6`, `pjass 1.29` PASS, audit PASS)
+- Live in-game WC3 playtesting (both Reforged and Legacy 1.29.2 / 1.30.4) is still pending.

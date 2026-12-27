@@ -31,6 +31,7 @@ REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+from analyze_map import parse_w3e, parse_w3i  # noqa: E402
 from audit_mpq import audit_archive, read_mpq_file  # noqa: E402
 from extract_map import DEFAULT_BASE_MAP, DEFAULT_OUT_DIR, MANIFEST_NAME, STORMLIB_PATH  # noqa: E402
 from legacy_129_patcher import apply_legacy_129_runtime  # noqa: E402
@@ -40,6 +41,19 @@ PUBLISH_DIR = os.path.join(REPO_ROOT, "map", "publish")
 WORK_DIR = os.path.join(REPO_ROOT, "map", "work")
 REFORGED_OUT = os.path.join(PUBLISH_DIR, "SurvivalChaosReborn_v1.59c_DEV_REFORGED.w3x")
 LEGACY_OUT = os.path.join(PUBLISH_DIR, "SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x")
+HEX6P_REFORGED_WORK = os.path.join(WORK_DIR, "hex6p_reforged")
+HEX6P_LEGACY_WORK = os.path.join(WORK_DIR, "hex6p_legacy")
+HEX6P_REFORGED_OUT = os.path.join(PUBLISH_DIR, "SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x")
+HEX6P_LEGACY_OUT = os.path.join(PUBLISH_DIR, "SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x")
+HEX6P_STATIC_FILES = (
+    "war3map.w3i",
+    "war3map.w3e",
+    "war3map.wpm",
+    "war3map.shd",
+    "war3map.doo",
+    "war3mapPreview.tga",
+    "war3mapMap.blp",
+)
 
 MPQ_FILE_REPLACEEXISTING = 0x80000000
 MPQ_FILE_COMPRESS = 0x00000200
@@ -364,9 +378,252 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
     return details
 
 
+def _run_py_step(label, script_rel, extra_args=()):
+    cmd = [sys.executable, os.path.join(REPO_ROOT, script_rel), *extra_args]
+    print(f"[INFO] {label}: {' '.join(extra_args) or script_rel}")
+    proc = subprocess.run(cmd, cwd=REPO_ROOT)
+    if proc.returncode != 0:
+        raise RuntimeError(f"Step failed ({label}, exit {proc.returncode})")
+
+
+def generate_hex6p_assets(extract_dir=DEFAULT_OUT_DIR):
+    """Generates Reforged & Legacy 6-player Hexagon terrain, metadata, minimap, doo, and JASS."""
+    os.makedirs(HEX6P_REFORGED_WORK, exist_ok=True)
+    os.makedirs(HEX6P_LEGACY_WORK, exist_ok=True)
+    base_w3e = os.path.join(extract_dir, "war3map.w3e")
+    base_w3i = os.path.join(extract_dir, "war3map.w3i")
+    base_jass = os.path.join(extract_dir, "war3map.j")
+
+    _run_py_step(
+        "hex6p terrain (Reforged w3e v12)",
+        "scripts/generate_hex_layout.py",
+        ["--base-w3e", base_w3e, "--out-dir", HEX6P_REFORGED_WORK, "--w3e-version", "12"],
+    )
+    _run_py_step(
+        "hex6p terrain (Legacy w3e v11)",
+        "scripts/generate_hex_layout.py",
+        ["--base-w3e", base_w3e, "--out-dir", HEX6P_LEGACY_WORK, "--w3e-version", "11"],
+    )
+    _run_py_step(
+        "hex6p war3map.w3i (fmt 33 + fmt 25)",
+        "scripts/build_hex_w3i.py",
+        ["--base-w3i", base_w3i, "--reforged-dir", HEX6P_REFORGED_WORK, "--legacy-dir", HEX6P_LEGACY_WORK],
+    )
+    _run_py_step("hex6p minimap (TGA + BLP1)", "scripts/build_hex_minimap.py")
+    _run_py_step("hex6p empty war3map.doo", "scripts/build_hex_doo.py")
+    _run_py_step(
+        "hex6p war3map.j conversion",
+        "scripts/convert_6p_jass.py",
+        ["--in-jass", base_jass, "--out-jass", os.path.join(HEX6P_REFORGED_WORK, "war3map.j")],
+    )
+
+
+def _verify_hex6p_mpq_meta(mpq_path, expected_w3i_fmt, expected_w3e_ver):
+    storm = _load_stormlib()
+    h_mpq = ctypes.c_void_p()
+    if not storm.SFileOpenArchive(mpq_path.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)):
+        raise RuntimeError(f"Failed to open {mpq_path} for hex6p metadata check")
+    try:
+        w3i_bytes = read_mpq_file(storm, h_mpq, "war3map.w3i")
+        w3e_bytes = read_mpq_file(storm, h_mpq, "war3map.w3e")
+        doo_bytes = read_mpq_file(storm, h_mpq, "war3map.doo")
+        blp_bytes = read_mpq_file(storm, h_mpq, "war3mapMap.blp")
+        tga_bytes = read_mpq_file(storm, h_mpq, "war3mapPreview.tga")
+    finally:
+        storm.SFileCloseArchive(h_mpq)
+
+    if not w3i_bytes or not w3e_bytes or not doo_bytes:
+        raise RuntimeError("hex6p archive missing w3i/w3e/doo")
+    w3i = parse_w3i(w3i_bytes)
+    w3e = parse_w3e(w3e_bytes)
+    if w3i["format"] != expected_w3i_fmt:
+        raise RuntimeError(f"hex6p w3i format mismatch: expected {expected_w3i_fmt}, got {w3i['format']}")
+    if len(w3i["players"]) != 24 or len(w3i["forces"]) != 6:
+        raise RuntimeError(f"hex6p w3i expected 24 players / 6 forces, got {len(w3i['players'])} / {len(w3i['forces'])}")
+    if w3e["version"] != expected_w3e_ver or w3e["grid"] != [161, 161]:
+        raise RuntimeError(f"hex6p w3e expected v{expected_w3e_ver} 161x161, got v{w3e['version']} {w3e['grid']}")
+    if len(doo_bytes) != 24 or doo_bytes[:4] != b"W3do":
+        raise RuntimeError(f"hex6p war3map.doo expected clean 24 B W3do, got {len(doo_bytes)} B")
+    if not blp_bytes or blp_bytes[:4] != b"BLP1":
+        raise RuntimeError("hex6p war3mapMap.blp missing or invalid BLP1 header")
+    if not tga_bytes:
+        raise RuntimeError("hex6p war3mapPreview.tga missing")
+    return {
+        "players": len(w3i["players"]),
+        "forces": len(w3i["forces"]),
+        "grid": w3e["grid"],
+        "doo_bytes": len(doo_bytes),
+        "blp_bytes": len(blp_bytes),
+        "tga_bytes": len(tga_bytes),
+    }
+
+
+def build_hex6p_reforged(
+    base_map=DEFAULT_BASE_MAP,
+    extract_dir=DEFAULT_OUT_DIR,
+    out_path=HEX6P_REFORGED_OUT,
+    fix_30_buttonpos=False,
+    skip_audit=False,
+    generate_assets=True,
+):
+    print("\n=== BUILD TARGET: hex6p-reforged ===")
+    if generate_assets:
+        generate_hex6p_assets(extract_dir=extract_dir)
+
+    hex_jass = os.path.join(HEX6P_REFORGED_WORK, "war3map.j")
+    pj_ok, pj_out = run_pjass(hex_jass, target="reforged")
+    if not pj_ok:
+        raise RuntimeError(f"pjass 3.0 validation FAILED for hex6p-reforged:\n{pj_out[:2000]}")
+    print(f"[OK] pjass 3.0 validation passed: {pj_out.splitlines()[-1]}")
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    shutil.copy2(base_map, out_path)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        pairs = [(hex_jass, "war3map.j")]
+        for fn in HEX6P_STATIC_FILES:
+            p = os.path.join(HEX6P_REFORGED_WORK, fn)
+            if not os.path.isfile(p):
+                raise RuntimeError(f"Missing generated hex6p asset: {p}")
+            pairs.append((p, fn))
+        if fix_30_buttonpos:
+            caf_path = os.path.join(extract_dir, "Units", "CampaignAbilityFunc.txt")
+            with open(caf_path, "rb") as f:
+                fixed, count = _fix_buttonpos_bytes(f.read())
+            if count > 0:
+                fixed_path = os.path.join(tmp_dir, "CampaignAbilityFunc.txt")
+                with open(fixed_path, "wb") as out:
+                    out.write(fixed)
+                pairs.append((fixed_path, "Units\\CampaignAbilityFunc.txt"))
+                print(f"[INFO] Normalized {count} half-written Buttonpos entries in temp copy")
+
+        print(f"[INFO] Injecting {len(pairs)} hex6p file(s) into {out_path}...")
+        inject_files(out_path, pairs)
+
+    if not skip_audit:
+        ok_audit, details = audit_archive(out_path, target="reforged", verbose=True)
+        if not ok_audit:
+            raise RuntimeError("Post-build MPQ audit failed for hex6p-reforged target")
+        details["hex6p_meta"] = _verify_hex6p_mpq_meta(out_path, expected_w3i_fmt=33, expected_w3e_ver=12)
+        print(f"[OK] hex6p-reforged meta verified: {json.dumps(details['hex6p_meta'])}")
+        return details
+
+    with open(out_path, "rb") as f:
+        raw = f.read()
+    return {
+        "checksum": f"{zlib.crc32(raw) & 0xffffffff:08x}",
+        "sha1": hashlib.sha1(raw).hexdigest(),
+        "size": len(raw),
+    }
+
+
+def build_hex6p_legacy_129(
+    base_map=DEFAULT_BASE_MAP,
+    extract_dir=DEFAULT_OUT_DIR,
+    out_path=HEX6P_LEGACY_OUT,
+    bypass_scrdy=True,
+    fix_30_buttonpos=False,
+):
+    print("\n=== BUILD TARGET: hex6p-legacy-129 (WC3 1.29.2 / 1.30.4) ===")
+    os.makedirs(WORK_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
+    generate_hex6p_assets(extract_dir=extract_dir)
+    staging_path = os.path.join(WORK_DIR, "staging_hex6p_reforged.w3x")
+    build_hex6p_reforged(
+        base_map=base_map,
+        extract_dir=extract_dir,
+        out_path=staging_path,
+        fix_30_buttonpos=fix_30_buttonpos,
+        skip_audit=True,
+        generate_assets=False,
+    )
+
+    doc_dir, py_bin = resolve_doctor()
+    print(f"[INFO] Running devos-map-doctor 1.29.2 downport for 6P Hexagon via {doc_dir}...")
+
+    port_script = (
+        "import json, sys\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "from doctor.port import version_port\n"
+        "res = version_port.map_port(sys.argv[2], '1.29.2', sys.argv[3], log=lambda m: print('[doctor]', m, flush=True))\n"
+        "with open(sys.argv[4], 'w', encoding='utf-8') as f:\n"
+        "    json.dump(res, f, indent=2, default=str)\n"
+        "if res.get('refusal'):\n"
+        "    print('[REFUSAL]', res['refusal'], file=sys.stderr)\n"
+        "    sys.exit(2)\n"
+    )
+    report_path = os.path.join(WORK_DIR, "hex6p_legacy_129_downport_report.json")
+    proc = subprocess.run(
+        [py_bin, "-c", port_script, doc_dir, staging_path, out_path, report_path],
+        cwd=doc_dir,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"devos-map-doctor 6P downport failed (exit {proc.returncode})")
+
+    with open(report_path, "r", encoding="utf-8") as f:
+        port_report = json.load(f)
+    print(f"[OK] Downport result: {port_report.get('resultado')} | warnings={len(port_report.get('warnings', []))}")
+    for w in port_report.get("warnings", [])[:15]:
+        print(f"  [doctor WARN] {w}")
+
+    storm = _load_stormlib()
+    h_mpq = ctypes.c_void_p()
+    if not storm.SFileOpenArchive(out_path.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)):
+        raise RuntimeError(f"Failed reading downported 6P archive: {out_path}")
+    try:
+        jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+    finally:
+        storm.SFileCloseArchive(h_mpq)
+    if not jass_bytes:
+        raise RuntimeError("Downported 6P archive has no war3map.j")
+
+    jass_text = jass_bytes.decode("latin1")
+    jass_text, rt_stats = apply_legacy_129_runtime(jass_text, bypass_scrdy=bypass_scrdy, player_count=6)
+    scrdy_status = rt_stats["scrdy_status"]
+    print(f"[INFO] Legacy 1.29/1.30 6P runtime engine applied: {json.dumps(rt_stats)}")
+
+    with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
+        tmp_jass = tf.name
+        tf.write(jass_text.encode("latin1"))
+
+    try:
+        pairs = [(tmp_jass, "war3map.j")]
+        for fn in HEX6P_STATIC_FILES:
+            p = os.path.join(HEX6P_LEGACY_WORK, fn)
+            if not os.path.isfile(p):
+                raise RuntimeError(f"Missing generated hex6p legacy asset: {p}")
+            pairs.append((p, fn))
+        inject_files(out_path, pairs)
+        print(f"[OK] Injected Legacy 1.29/1.30 6P runtime war3map.j + {len(HEX6P_STATIC_FILES)} hex6p legacy asset(s)")
+
+        pj_ok, pj_out = run_pjass(tmp_jass, target="legacy-129")
+        if not pj_ok:
+            raise RuntimeError(f"pjass 1.29 validation FAILED for hex6p-legacy-129:\n{pj_out[:2000]}")
+        print(f"[OK] pjass 1.29 validation passed: {pj_out.splitlines()[-1]}")
+    finally:
+        if os.path.exists(tmp_jass):
+            os.remove(tmp_jass)
+
+    ok_audit, details = audit_archive(out_path, target="legacy-129", verbose=True)
+    if not ok_audit:
+        raise RuntimeError("Post-build MPQ audit failed for hex6p-legacy-129 target")
+    details["hex6p_meta"] = _verify_hex6p_mpq_meta(out_path, expected_w3i_fmt=25, expected_w3e_ver=11)
+    print(f"[OK] hex6p-legacy-129 meta verified: {json.dumps(details['hex6p_meta'])}")
+    details["scrdy_status"] = scrdy_status
+    details["runtime_stats"] = rt_stats
+    details["downport_result"] = port_report.get("resultado")
+    details["downport_warning_count"] = len(port_report.get("warnings", []))
+    return details
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build Survival Chaos Reborn v1.59c archives")
-    parser.add_argument("--target", choices=("reforged", "legacy-129", "legacy", "both"), default="both")
+    parser.add_argument(
+        "--target",
+        choices=("reforged", "legacy-129", "legacy", "both", "hex6p-reforged", "hex6p-legacy-129", "hex6p-both"),
+        default="both",
+    )
     parser.add_argument("--base", default=DEFAULT_BASE_MAP)
     parser.add_argument("--extract", default=DEFAULT_OUT_DIR)
     parser.add_argument("--fix-30-buttonpos", action="store_true", help="Normalize half-written Buttonpos entries in temp copy")
@@ -396,6 +653,41 @@ def main():
             "checksum": det["checksum"],
             "sha1": det["sha1"],
             "size": det["size"],
+            "scrdy_status": det["scrdy_status"],
+            "runtime_stats": det.get("runtime_stats"),
+            "downport_warning_count": det["downport_warning_count"],
+        }
+
+    if args.target in ("hex6p-reforged", "hex6p-both"):
+        det = build_hex6p_reforged(
+            base_map=args.base,
+            extract_dir=args.extract,
+            out_path=HEX6P_REFORGED_OUT,
+            fix_30_buttonpos=args.fix_30_buttonpos,
+            generate_assets=True,
+        )
+        summary["hex6p-reforged"] = {
+            "path": HEX6P_REFORGED_OUT,
+            "checksum": det["checksum"],
+            "sha1": det["sha1"],
+            "size": det["size"],
+            "hex6p_meta": det["hex6p_meta"],
+        }
+
+    if args.target in ("hex6p-legacy-129", "hex6p-both"):
+        det = build_hex6p_legacy_129(
+            base_map=args.base,
+            extract_dir=args.extract,
+            out_path=HEX6P_LEGACY_OUT,
+            bypass_scrdy=not args.no_bypass_scrdy,
+            fix_30_buttonpos=args.fix_30_buttonpos,
+        )
+        summary["hex6p-legacy-129"] = {
+            "path": HEX6P_LEGACY_OUT,
+            "checksum": det["checksum"],
+            "sha1": det["sha1"],
+            "size": det["size"],
+            "hex6p_meta": det["hex6p_meta"],
             "scrdy_status": det["scrdy_status"],
             "runtime_stats": det.get("runtime_stats"),
             "downport_warning_count": det["downport_warning_count"],

@@ -1,0 +1,287 @@
+{
+  "schema": "hex6p-jass-patch-report-v2",
+  "source": "/Users/sebastian/Documents/survivalchaos_5player/map/extract/war3map.j",
+  "output": "/Users/sebastian/Documents/survivalchaos_5player/map/work/hex6p_reforged/war3map.j",
+  "patches_applied": 68,
+  "patches": [
+    {
+      "patch": "inject_h6_globals",
+      "count": 1
+    },
+    {
+      "patch": "remove_fn:Srs",
+      "count": 1
+    },
+    {
+      "patch": "inject_h6_functions_after_natives",
+      "count": 1
+    },
+    {
+      "patch": "call_sc_h6_Init_in_main",
+      "count": 1
+    },
+    {
+      "patch": "main_rank_counters_6",
+      "count": 1
+    },
+    {
+      "patch": "main_init_p4_p5",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:config",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:b3A",
+      "count": 1
+    },
+    {
+      "patch": "gaT_rect_hex_arena",
+      "count": 1
+    },
+    {
+      "patch": "LYs_hook_hex6p_router",
+      "count": 1
+    },
+    {
+      "patch": "disable_old_4p_wp_triggers_in_G3m",
+      "count": 57
+    },
+    {
+      "patch": "BsR_to_bj_PLAYER_NEUTRAL_EXTRA",
+      "count": 1
+    },
+    {
+      "patch": "Edm_to_NEUTRAL_PASSIVE",
+      "count": 1
+    },
+    {
+      "patch": "c3A_to_NEUTRAL_PASSIVE",
+      "count": 1
+    },
+    {
+      "patch": "QeT_dummy_to_NEUTRAL_PASSIVE",
+      "count": 1
+    },
+    {
+      "patch": "BsR_hostile_loop_24",
+      "count": 1
+    },
+    {
+      "patch": "FLO_check_init_false",
+      "count": 1
+    },
+    {
+      "patch": "FLO_check_BpA_false",
+      "count": 1
+    },
+    {
+      "patch": "SetCameraBounds_hex6p",
+      "count": 1
+    },
+    {
+      "patch": "ally_vision_stride6",
+      "count": 1
+    },
+    {
+      "patch": "cam_dist_and_fog_0_to_5",
+      "count": 1
+    },
+    {
+      "patch": "scorescreen_and_foodcap_6p",
+      "count": 1
+    },
+    {
+      "patch": "SCPlayer_shuffle_pool_6p",
+      "count": 1
+    },
+    {
+      "patch": "SCPlayer_pos_switch_0_to_5",
+      "count": 1
+    },
+    {
+      "patch": "SCPlayer_stride6_slots",
+      "count": 1
+    },
+    {
+      "patch": "SCPlayer_corner_names_angles_6p",
+      "count": 1
+    },
+    {
+      "patch": "BpA_team_alliance_slot_loops_24",
+      "count": 1
+    },
+    {
+      "patch": "BpA_SCRDY_loop_6",
+      "count": 1
+    },
+    {
+      "patch": "BpA_leave_loop_6",
+      "count": 1
+    },
+    {
+      "patch": "BpA_upA_comp_loop_18",
+      "count": 1
+    },
+    {
+      "patch": "loop_Gam_dTT",
+      "count": 1
+    },
+    {
+      "patch": "loop_JlA_ranked",
+      "count": 1
+    },
+    {
+      "patch": "loop_llA_upT",
+      "count": 1
+    },
+    {
+      "patch": "loop_JlA_leave",
+      "count": 1
+    },
+    {
+      "patch": "loop_rUs_NS",
+      "count": 1
+    },
+    {
+      "patch": "loop_i2m_pQ",
+      "count": 1
+    },
+    {
+      "patch": "loop_Ytu_oNR",
+      "count": 1
+    },
+    {
+      "patch": "loop_hSu_oNR",
+      "count": 1
+    },
+    {
+      "patch": "loop_uhs_ndT",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:JNA",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:ehu",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:SNs",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:b7A",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:Mws",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:aRm",
+      "count": 1
+    },
+    {
+      "patch": "replace_fn:jfA",
+      "count": 1
+    },
+    {
+      "patch": "yws_bounds_0_to_5",
+      "count": 1
+    },
+    {
+      "patch": "rank_c2s_lt6",
+      "count": 1
+    },
+    {
+      "patch": "Lis_xis_le_5",
+      "count": 1
+    },
+    {
+      "patch": "Lis_unified_6p_base_builder",
+      "count": 1
+    },
+    {
+      "patch": "w9s_jAs_6p",
+      "count": 2
+    },
+    {
+      "patch": "w9s_sB_Ulu_6p",
+      "count": 1
+    },
+    {
+      "patch": "w9s_3RP_deal_6p",
+      "count": 1
+    },
+    {
+      "patch": "pUd_race_click_6p",
+      "count": 1
+    },
+    {
+      "patch": "eus_j2T_le_5",
+      "count": 1
+    },
+    {
+      "patch": "eus_base_rect_6p",
+      "count": 1
+    },
+    {
+      "patch": "eus_CuR_corner_6p",
+      "count": 1
+    },
+    {
+      "patch": "ZMs_LKT_Multiboard_cols_5_to_7",
+      "count": 4
+    },
+    {
+      "patch": "ZMs_player_loops_gt3_to_gt5",
+      "count": 44
+    },
+    {
+      "patch": "ZMs_AllPick_autopick_6p",
+      "count": 1
+    },
+    {
+      "patch": "ZMs_ThreeRacePick_autopick_6p",
+      "count": 1
+    },
+    {
+      "patch": "SVs_rank_bounds_lt6",
+      "count": 8
+    },
+    {
+      "patch": "SVs_tail_AVs_base",
+      "count": 1
+    },
+    {
+      "patch": "SVs_tail_Bes_base",
+      "count": 5
+    },
+    {
+      "patch": "SVs_redirect_via_6p_Srs",
+      "count": 1
+    },
+    {
+      "patch": "SVs_defeat_p4_p5",
+      "count": 1
+    },
+    {
+      "patch": "global_stride4_to_stride6_Player_exprs",
+      "count": 99
+    },
+    {
+      "patch": "stride6_RCu_random_bot",
+      "count": 1
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "lines": 209646,
+    "functions": 2620,
+    "duplicates": 0
+  }
+}

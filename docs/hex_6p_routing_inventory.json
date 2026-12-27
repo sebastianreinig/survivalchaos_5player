@@ -1,0 +1,3516 @@
+{
+  "schema": "hex6p-routing-inventory-v1",
+  "source": "map/extract/war3map.j",
+  "hgt_count": 61,
+  "hgt_table": {
+    "1": {
+      "var": "wL",
+      "def_line": 202670,
+      "coords": [
+        -960.0,
+        -5408.0,
+        -256.0,
+        -4512.0
+      ],
+      "center": [
+        -608.0,
+        -4960.0
+      ]
+    },
+    "2": {
+      "var": "muT",
+      "def_line": 202671,
+      "coords": [
+        -352.0,
+        -4608.0,
+        480.0,
+        -3904.0
+      ],
+      "center": [
+        64.0,
+        -4256.0
+      ]
+    },
+    "3": {
+      "var": "Av",
+      "def_line": 202672,
+      "coords": [
+        384.0,
+        -5408.0,
+        1088.0,
+        -4512.0
+      ],
+      "center": [
+        736.0,
+        -4960.0
+      ]
+    },
+    "4": {
+      "var": "wUR",
+      "def_line": 202681,
+      "coords": [
+        384.0,
+        4640.0,
+        1088.0,
+        5536.0
+      ],
+      "center": [
+        736.0,
+        5088.0
+      ]
+    },
+    "5": {
+      "var": "UX",
+      "def_line": 202680,
+      "coords": [
+        -352.0,
+        4032.0,
+        480.0,
+        4736.0
+      ],
+      "center": [
+        64.0,
+        4384.0
+      ]
+    },
+    "6": {
+      "var": "qcT",
+      "def_line": 202679,
+      "coords": [
+        -960.0,
+        4640.0,
+        -256.0,
+        5536.0
+      ],
+      "center": [
+        -608.0,
+        5088.0
+      ]
+    },
+    "7": {
+      "var": "HdR",
+      "def_line": 202675,
+      "coords": [
+        -5408.0,
+        384.0,
+        -4512.0,
+        1088.0
+      ],
+      "center": [
+        -4960.0,
+        736.0
+      ]
+    },
+    "8": {
+      "var": "xmT",
+      "def_line": 202674,
+      "coords": [
+        -4608.0,
+        -352.0,
+        -3904.0,
+        480.0
+      ],
+      "center": [
+        -4256.0,
+        64.0
+      ]
+    },
+    "9": {
+      "var": "WMT",
+      "def_line": 202673,
+      "coords": [
+        -5408.0,
+        -960.0,
+        -4512.0,
+        -256.0
+      ],
+      "center": [
+        -4960.0,
+        -608.0
+      ]
+    },
+    "10": {
+      "var": "JVR",
+      "def_line": 202676,
+      "coords": [
+        4640.0,
+        -960.0,
+        5536.0,
+        -256.0
+      ],
+      "center": [
+        5088.0,
+        -608.0
+      ]
+    },
+    "11": {
+      "var": "NOT",
+      "def_line": 202677,
+      "coords": [
+        4032.0,
+        -352.0,
+        4736.0,
+        480.0
+      ],
+      "center": [
+        4384.0,
+        64.0
+      ]
+    },
+    "12": {
+      "var": "fyT",
+      "def_line": 202678,
+      "coords": [
+        4640.0,
+        384.0,
+        5536.0,
+        1088.0
+      ],
+      "center": [
+        5088.0,
+        736.0
+      ]
+    },
+    "13": {
+      "var": "hqT",
+      "def_line": 202682,
+      "coords": [
+        -1696.0,
+        -5472.0,
+        -1024.0,
+        -4416.0
+      ],
+      "center": [
+        -1360.0,
+        -4944.0
+      ]
+    },
+    "14": {
+      "var": "AfT",
+      "def_line": 202689,
+      "coords": [
+        -448.0,
+        -3840.0,
+        576.0,
+        -3168.0
+      ],
+      "center": [
+        64.0,
+        -3504.0
+      ]
+    },
+    "15": {
+      "var": "pZ",
+      "def_line": 202692,
+      "coords": [
+        1152.0,
+        -5472.0,
+        1824.0,
+        -4416.0
+      ],
+      "center": [
+        1488.0,
+        -4944.0
+      ]
+    },
+    "16": {
+      "var": "o4",
+      "def_line": 202705,
+      "coords": [
+        -1696.0,
+        4544.0,
+        -1024.0,
+        5568.0
+      ],
+      "center": [
+        -1360.0,
+        5056.0
+      ]
+    },
+    "17": {
+      "var": "LgT",
+      "def_line": 202712,
+      "coords": [
+        -448.0,
+        3296.0,
+        576.0,
+        3968.0
+      ],
+      "center": [
+        64.0,
+        3632.0
+      ]
+    },
+    "18": {
+      "var": "mWT",
+      "def_line": 202715,
+      "coords": [
+        1152.0,
+        4544.0,
+        1824.0,
+        5568.0
+      ],
+      "center": [
+        1488.0,
+        5056.0
+      ]
+    },
+    "19": {
+      "var": "ZT",
+      "def_line": 202711,
+      "coords": [
+        -5440.0,
+        1152.0,
+        -4416.0,
+        1824.0
+      ],
+      "center": [
+        -4928.0,
+        1488.0
+      ]
+    },
+    "20": {
+      "var": "y2",
+      "def_line": 202699,
+      "coords": [
+        -3840.0,
+        -448.0,
+        -3168.0,
+        576.0
+      ],
+      "center": [
+        -3504.0,
+        64.0
+      ]
+    },
+    "21": {
+      "var": "rW",
+      "def_line": 202688,
+      "coords": [
+        -5440.0,
+        -1696.0,
+        -4416.0,
+        -1024.0
+      ],
+      "center": [
+        -4928.0,
+        -1360.0
+      ]
+    },
+    "22": {
+      "var": "uC",
+      "def_line": 202698,
+      "coords": [
+        4544.0,
+        -1696.0,
+        5568.0,
+        -1024.0
+      ],
+      "center": [
+        5056.0,
+        -1360.0
+      ]
+    },
+    "23": {
+      "var": "uET",
+      "def_line": 202702,
+      "coords": [
+        3296.0,
+        -448.0,
+        3968.0,
+        576.0
+      ],
+      "center": [
+        3632.0,
+        64.0
+      ]
+    },
+    "24": {
+      "var": "wf",
+      "def_line": 202721,
+      "coords": [
+        4544.0,
+        1152.0,
+        5568.0,
+        1824.0
+      ],
+      "center": [
+        5056.0,
+        1488.0
+      ]
+    },
+    "25": {
+      "var": "qP",
+      "def_line": 202683,
+      "coords": [
+        -2848.0,
+        -5472.0,
+        -2176.0,
+        -4416.0
+      ],
+      "center": [
+        -2512.0,
+        -4944.0
+      ]
+    },
+    "26": {
+      "var": "a6T",
+      "def_line": 202690,
+      "coords": [
+        -448.0,
+        -2688.0,
+        576.0,
+        -2016.0
+      ],
+      "center": [
+        64.0,
+        -2352.0
+      ]
+    },
+    "27": {
+      "var": "eaT",
+      "def_line": 202693,
+      "coords": [
+        2304.0,
+        -5472.0,
+        2976.0,
+        -4416.0
+      ],
+      "center": [
+        2640.0,
+        -4944.0
+      ]
+    },
+    "28": {
+      "var": "p4T",
+      "def_line": 202706,
+      "coords": [
+        -2848.0,
+        4544.0,
+        -2176.0,
+        5568.0
+      ],
+      "center": [
+        -2512.0,
+        5056.0
+      ]
+    },
+    "29": {
+      "var": "gN",
+      "def_line": 202713,
+      "coords": [
+        -448.0,
+        2144.0,
+        576.0,
+        2816.0
+      ],
+      "center": [
+        64.0,
+        2480.0
+      ]
+    },
+    "30": {
+      "var": "QpT",
+      "def_line": 202716,
+      "coords": [
+        2304.0,
+        4544.0,
+        2976.0,
+        5568.0
+      ],
+      "center": [
+        2640.0,
+        5056.0
+      ]
+    },
+    "31": {
+      "var": "etR",
+      "def_line": 202710,
+      "coords": [
+        -5440.0,
+        2304.0,
+        -4416.0,
+        2976.0
+      ],
+      "center": [
+        -4928.0,
+        2640.0
+      ]
+    },
+    "32": {
+      "var": "ss",
+      "def_line": 202700,
+      "coords": [
+        -2688.0,
+        -448.0,
+        -2016.0,
+        576.0
+      ],
+      "center": [
+        -2352.0,
+        64.0
+      ]
+    },
+    "33": {
+      "var": "dAT",
+      "def_line": 202687,
+      "coords": [
+        -5440.0,
+        -2848.0,
+        -4416.0,
+        -2176.0
+      ],
+      "center": [
+        -4928.0,
+        -2512.0
+      ]
+    },
+    "34": {
+      "var": "Ps",
+      "def_line": 202697,
+      "coords": [
+        4544.0,
+        -2848.0,
+        5568.0,
+        -2176.0
+      ],
+      "center": [
+        5056.0,
+        -2512.0
+      ]
+    },
+    "35": {
+      "var": "lY",
+      "def_line": 202703,
+      "coords": [
+        2144.0,
+        -448.0,
+        2816.0,
+        576.0
+      ],
+      "center": [
+        2480.0,
+        64.0
+      ]
+    },
+    "36": {
+      "var": "MNR",
+      "def_line": 202720,
+      "coords": [
+        4544.0,
+        2304.0,
+        5568.0,
+        2976.0
+      ],
+      "center": [
+        5056.0,
+        2640.0
+      ]
+    },
+    "37": {
+      "var": "vPR",
+      "def_line": 202684,
+      "coords": [
+        -4000.0,
+        -5472.0,
+        -3328.0,
+        -4416.0
+      ],
+      "center": [
+        -3664.0,
+        -4944.0
+      ]
+    },
+    "38": {
+      "var": "eq",
+      "def_line": 202691,
+      "coords": [
+        -448.0,
+        -1536.0,
+        576.0,
+        -864.0
+      ],
+      "center": [
+        64.0,
+        -1200.0
+      ]
+    },
+    "39": {
+      "var": "TwR",
+      "def_line": 202694,
+      "coords": [
+        3456.0,
+        -5472.0,
+        4128.0,
+        -4416.0
+      ],
+      "center": [
+        3792.0,
+        -4944.0
+      ]
+    },
+    "40": {
+      "var": "iET",
+      "def_line": 202707,
+      "coords": [
+        -4000.0,
+        4544.0,
+        -3328.0,
+        5568.0
+      ],
+      "center": [
+        -3664.0,
+        5056.0
+      ]
+    },
+    "41": {
+      "var": "df",
+      "def_line": 202714,
+      "coords": [
+        -448.0,
+        992.0,
+        576.0,
+        1664.0
+      ],
+      "center": [
+        64.0,
+        1328.0
+      ]
+    },
+    "42": {
+      "var": "VR",
+      "def_line": 202717,
+      "coords": [
+        3456.0,
+        4544.0,
+        4128.0,
+        5568.0
+      ],
+      "center": [
+        3792.0,
+        5056.0
+      ]
+    },
+    "43": {
+      "var": "TC",
+      "def_line": 202709,
+      "coords": [
+        -5440.0,
+        3456.0,
+        -4416.0,
+        4128.0
+      ],
+      "center": [
+        -4928.0,
+        3792.0
+      ]
+    },
+    "44": {
+      "var": "dj",
+      "def_line": 202701,
+      "coords": [
+        -1536.0,
+        -448.0,
+        -864.0,
+        576.0
+      ],
+      "center": [
+        -1200.0,
+        64.0
+      ]
+    },
+    "45": {
+      "var": "B8",
+      "def_line": 202686,
+      "coords": [
+        -5440.0,
+        -4000.0,
+        -4416.0,
+        -3328.0
+      ],
+      "center": [
+        -4928.0,
+        -3664.0
+      ]
+    },
+    "46": {
+      "var": "GT",
+      "def_line": 202696,
+      "coords": [
+        4544.0,
+        -4000.0,
+        5568.0,
+        -3328.0
+      ],
+      "center": [
+        5056.0,
+        -3664.0
+      ]
+    },
+    "47": {
+      "var": "vS",
+      "def_line": 202704,
+      "coords": [
+        992.0,
+        -448.0,
+        1664.0,
+        576.0
+      ],
+      "center": [
+        1328.0,
+        64.0
+      ]
+    },
+    "48": {
+      "var": "aMT",
+      "def_line": 202719,
+      "coords": [
+        4544.0,
+        3456.0,
+        5568.0,
+        4128.0
+      ],
+      "center": [
+        5056.0,
+        3792.0
+      ]
+    },
+    "49": {
+      "var": "B8T",
+      "def_line": 202708,
+      "coords": [
+        -5440.0,
+        4416.0,
+        -4288.0,
+        5568.0
+      ],
+      "center": [
+        -4864.0,
+        4992.0
+      ]
+    },
+    "50": {
+      "var": "jI",
+      "def_line": 202718,
+      "coords": [
+        4416.0,
+        4416.0,
+        5600.0,
+        5568.0
+      ],
+      "center": [
+        5008.0,
+        4992.0
+      ]
+    },
+    "51": {
+      "var": "fL",
+      "def_line": 202685,
+      "coords": [
+        -5472.0,
+        -5504.0,
+        -4320.0,
+        -4320.0
+      ],
+      "center": [
+        -4896.0,
+        -4912.0
+      ]
+    },
+    "52": {
+      "var": "cW",
+      "def_line": 202695,
+      "coords": [
+        4416.0,
+        -5408.0,
+        5536.0,
+        -4288.0
+      ],
+      "center": [
+        4976.0,
+        -4848.0
+      ]
+    },
+    "53": {
+      "var": "esR",
+      "def_line": 202727,
+      "coords": [
+        -192.0,
+        -5184.0,
+        320.0,
+        -4672.0
+      ],
+      "center": [
+        64.0,
+        -4928.0
+      ]
+    },
+    "54": {
+      "var": "Gt",
+      "def_line": 202730,
+      "coords": [
+        -192.0,
+        4800.0,
+        320.0,
+        5312.0
+      ],
+      "center": [
+        64.0,
+        5056.0
+      ]
+    },
+    "55": {
+      "var": "NVR",
+      "def_line": 202728,
+      "coords": [
+        -5184.0,
+        -192.0,
+        -4672.0,
+        320.0
+      ],
+      "center": [
+        -4928.0,
+        64.0
+      ]
+    },
+    "56": {
+      "var": "v1T",
+      "def_line": 202729,
+      "coords": [
+        4800.0,
+        -192.0,
+        5312.0,
+        320.0
+      ],
+      "center": [
+        5056.0,
+        64.0
+      ]
+    },
+    "57": {
+      "var": "d0T",
+      "def_line": 202649,
+      "coords": [
+        -1312.0,
+        -5920.0,
+        1504.0,
+        -3392.0
+      ],
+      "center": [
+        96.0,
+        -4656.0
+      ]
+    },
+    "58": {
+      "var": "kaT",
+      "def_line": 202653,
+      "coords": [
+        -1312.0,
+        3744.0,
+        1504.0,
+        5824.0
+      ],
+      "center": [
+        96.0,
+        4784.0
+      ]
+    },
+    "59": {
+      "var": "Gj",
+      "def_line": 202657,
+      "coords": [
+        -5888.0,
+        -1504.0,
+        -3520.0,
+        1568.0
+      ],
+      "center": [
+        -4704.0,
+        32.0
+      ]
+    },
+    "60": {
+      "var": "gM",
+      "def_line": 202661,
+      "coords": [
+        3488.0,
+        -1280.0,
+        6016.0,
+        1600.0
+      ],
+      "center": [
+        4752.0,
+        160.0
+      ]
+    },
+    "61": {
+      "var": "gaT",
+      "def_line": 202726,
+      "coords": [
+        -512.0,
+        -512.0,
+        640.0,
+        640.0
+      ],
+      "center": [
+        64.0,
+        64.0
+      ]
+    }
+  },
+  "functions_total": 91,
+  "role_summary": {
+    "player_corner_logic": 1,
+    "waypoint_enter_trigger": 73,
+    "waypoint_attack_move": 14,
+    "arena_or_trigger_router": 1,
+    "rect_center_table_init": 1,
+    "rect_declarations": 1
+  },
+  "functions": [
+    {
+      "function": "LYs",
+      "role": "rect_center_table_init",
+      "start_line": 75725,
+      "end_line": 76616,
+      "hit_count": 231,
+      "indices_used": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "has_gaT": true,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 75768,
+          "text": "set HgT[1]=wL"
+        },
+        {
+          "line": 75769,
+          "text": "set HgT[2]=muT"
+        },
+        {
+          "line": 75770,
+          "text": "set HgT[3]=Av"
+        },
+        {
+          "line": 75771,
+          "text": "set HgT[4]=wUR"
+        }
+      ]
+    },
+    {
+      "function": "Srs",
+      "role": "waypoint_attack_move",
+      "start_line": 79977,
+      "end_line": 80365,
+      "hit_count": 113,
+      "indices_used": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "has_gaT": true,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 79981,
+          "text": "if brs==gaT then"
+        },
+        {
+          "line": 79989,
+          "text": "set lrs=HT[56]"
+        },
+        {
+          "line": 79990,
+          "text": "set ors=vkR[56]"
+        },
+        {
+          "line": 79994,
+          "text": "set lrs=HT[55]"
+        }
+      ]
+    },
+    {
+      "function": "SVs",
+      "role": "waypoint_attack_move",
+      "start_line": 90896,
+      "end_line": 97037,
+      "hit_count": 32,
+      "indices_used": [
+        13,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22,
+        24
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 96351,
+          "text": "set RVs=HT[13]"
+        },
+        {
+          "line": 96352,
+          "text": "set TVs=vkR[13]"
+        },
+        {
+          "line": 96359,
+          "text": "set RVs=HT[15]"
+        },
+        {
+          "line": 96360,
+          "text": "set TVs=vkR[15]"
+        }
+      ]
+    },
+    {
+      "function": "kNm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 153509,
+      "end_line": 153634,
+      "hit_count": 25,
+      "indices_used": [
+        38,
+        41,
+        44,
+        47
+      ],
+      "has_gaT": true,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 153519,
+          "text": "set DNm=HT[41]"
+        },
+        {
+          "line": 153520,
+          "text": "set YNm=vkR[41]"
+        },
+        {
+          "line": 153527,
+          "text": "set DNm=HT[44]"
+        },
+        {
+          "line": 153528,
+          "text": "set YNm=vkR[44]"
+        }
+      ]
+    },
+    {
+      "function": "AFu",
+      "role": "waypoint_enter_trigger",
+      "start_line": 30060,
+      "end_line": 30169,
+      "hit_count": 22,
+      "indices_used": [
+        29,
+        38,
+        44,
+        47,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 30069,
+          "text": "set Hau=HT[61]"
+        },
+        {
+          "line": 30070,
+          "text": "set dFu=vkR[61]"
+        },
+        {
+          "line": 30078,
+          "text": "set Hau=HT[29]"
+        },
+        {
+          "line": 30079,
+          "text": "set dFu=vkR[29]"
+        }
+      ]
+    },
+    {
+      "function": "AOd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 30275,
+      "end_line": 30384,
+      "hit_count": 22,
+      "indices_used": [
+        32,
+        38,
+        41,
+        47,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 30285,
+          "text": "set HWd=HT[32]"
+        },
+        {
+          "line": 30286,
+          "text": "set dOd=vkR[32]"
+        },
+        {
+          "line": 30293,
+          "text": "set HWd=HT[61]"
+        },
+        {
+          "line": 30294,
+          "text": "set dOd=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "Ucm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 101022,
+      "end_line": 101131,
+      "hit_count": 22,
+      "indices_used": [
+        35,
+        38,
+        41,
+        44,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 101032,
+          "text": "set ecm=HT[35]"
+        },
+        {
+          "line": 101033,
+          "text": "set kcm=vkR[35]"
+        },
+        {
+          "line": 101040,
+          "text": "set ecm=HT[61]"
+        },
+        {
+          "line": 101041,
+          "text": "set kcm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "dHd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 143314,
+      "end_line": 143423,
+      "hit_count": 22,
+      "indices_used": [
+        26,
+        41,
+        44,
+        47,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 143324,
+          "text": "set ppd=HT[26]"
+        },
+        {
+          "line": 143325,
+          "text": "set RHd=vkR[26]"
+        },
+        {
+          "line": 143332,
+          "text": "set ppd=HT[61]"
+        },
+        {
+          "line": 143333,
+          "text": "set RHd=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "Dvd",
+      "role": "waypoint_attack_move",
+      "start_line": 35381,
+      "end_line": 35456,
+      "hit_count": 20,
+      "indices_used": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 35389,
+          "text": "call IssuePointOrder(bvd,\"attack\",HT[43],vkR[43])"
+        },
+        {
+          "line": 35391,
+          "text": "call IssuePointOrder(bvd,\"attack\",HT[40],vkR[40])"
+        },
+        {
+          "line": 35397,
+          "text": "call IssuePointOrder(bvd,\"attack\",HT[42],vkR[42])"
+        },
+        {
+          "line": 35399,
+          "text": "call IssuePointOrder(bvd,\"attack\",HT[48],vkR[48])"
+        }
+      ]
+    },
+    {
+      "function": "LNu",
+      "role": "waypoint_attack_move",
+      "start_line": 86731,
+      "end_line": 86789,
+      "hit_count": 20,
+      "indices_used": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 86734,
+          "text": "call IssuePointOrder(ENu,\"attack\",HT[43],vkR[43])"
+        },
+        {
+          "line": 86736,
+          "text": "call IssuePointOrder(ENu,\"attack\",HT[40],vkR[40])"
+        },
+        {
+          "line": 86740,
+          "text": "call IssuePointOrder(ENu,\"attack\",HT[42],vkR[42])"
+        },
+        {
+          "line": 86742,
+          "text": "call IssuePointOrder(ENu,\"attack\",HT[48],vkR[48])"
+        }
+      ]
+    },
+    {
+      "function": "JLd",
+      "role": "waypoint_attack_move",
+      "start_line": 69905,
+      "end_line": 71118,
+      "hit_count": 16,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 70075,
+          "text": "set dLd=HT[LEd]"
+        },
+        {
+          "line": 70076,
+          "text": "set bLd=vkR[LEd]"
+        },
+        {
+          "line": 70208,
+          "text": "set dLd=HT[LEd]"
+        },
+        {
+          "line": 70209,
+          "text": "set bLd=vkR[LEd]"
+        }
+      ]
+    },
+    {
+      "function": "K5m",
+      "role": "waypoint_enter_trigger",
+      "start_line": 72814,
+      "end_line": 72897,
+      "hit_count": 16,
+      "indices_used": [
+        27,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 72823,
+          "text": "set V5m=HT[27]"
+        },
+        {
+          "line": 72824,
+          "text": "set U5m=vkR[27]"
+        },
+        {
+          "line": 72832,
+          "text": "set V5m=HT[53]"
+        },
+        {
+          "line": 72833,
+          "text": "set U5m=vkR[53]"
+        }
+      ]
+    },
+    {
+      "function": "Qns",
+      "role": "waypoint_enter_trigger",
+      "start_line": 87338,
+      "end_line": 87421,
+      "hit_count": 16,
+      "indices_used": [
+        31,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 87348,
+          "text": "set ins=HT[31]"
+        },
+        {
+          "line": 87349,
+          "text": "set hns=vkR[31]"
+        },
+        {
+          "line": 87356,
+          "text": "set ins=HT[55]"
+        },
+        {
+          "line": 87357,
+          "text": "set hns=vkR[55]"
+        }
+      ]
+    },
+    {
+      "function": "bjA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 142001,
+      "end_line": 142085,
+      "hit_count": 16,
+      "indices_used": [
+        36,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 142011,
+          "text": "set mjA=HT[36]"
+        },
+        {
+          "line": 142012,
+          "text": "set yjA=vkR[36]"
+        },
+        {
+          "line": 142019,
+          "text": "set mjA=HT[56]"
+        },
+        {
+          "line": 142020,
+          "text": "set yjA=vkR[56]"
+        }
+      ]
+    },
+    {
+      "function": "bns",
+      "role": "waypoint_enter_trigger",
+      "start_line": 142131,
+      "end_line": 142214,
+      "hit_count": 16,
+      "indices_used": [
+        33,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 142140,
+          "text": "set mns=HT[55]"
+        },
+        {
+          "line": 142141,
+          "text": "set yns=vkR[55]"
+        },
+        {
+          "line": 142149,
+          "text": "set mns=HT[33]"
+        },
+        {
+          "line": 142150,
+          "text": "set yns=vkR[33]"
+        }
+      ]
+    },
+    {
+      "function": "eOA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 144644,
+      "end_line": 144727,
+      "hit_count": 16,
+      "indices_used": [
+        34,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 144653,
+          "text": "set lOA=HT[56]"
+        },
+        {
+          "line": 144654,
+          "text": "set DOA=vkR[56]"
+        },
+        {
+          "line": 144662,
+          "text": "set lOA=HT[34]"
+        },
+        {
+          "line": 144663,
+          "text": "set DOA=vkR[34]"
+        }
+      ]
+    },
+    {
+      "function": "mTm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 156493,
+      "end_line": 156576,
+      "hit_count": 16,
+      "indices_used": [
+        28,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 156503,
+          "text": "set RTm=HT[54]"
+        },
+        {
+          "line": 156504,
+          "text": "set sTm=vkR[54]"
+        },
+        {
+          "line": 156511,
+          "text": "set RTm=HT[28]"
+        },
+        {
+          "line": 156512,
+          "text": "set sTm=vkR[28]"
+        }
+      ]
+    },
+    {
+      "function": "n9m",
+      "role": "waypoint_enter_trigger",
+      "start_line": 157127,
+      "end_line": 157210,
+      "hit_count": 16,
+      "indices_used": [
+        25,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 157136,
+          "text": "set U9m=HT[25]"
+        },
+        {
+          "line": 157137,
+          "text": "set t9m=vkR[25]"
+        },
+        {
+          "line": 157145,
+          "text": "set U9m=HT[53]"
+        },
+        {
+          "line": 157146,
+          "text": "set t9m=vkR[53]"
+        }
+      ]
+    },
+    {
+      "function": "p7s",
+      "role": "waypoint_enter_trigger",
+      "start_line": 161442,
+      "end_line": 161525,
+      "hit_count": 16,
+      "indices_used": [
+        30,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 161452,
+          "text": "set X7s=HT[54]"
+        },
+        {
+          "line": 161453,
+          "text": "set q7s=vkR[54]"
+        },
+        {
+          "line": 161460,
+          "text": "set X7s=HT[30]"
+        },
+        {
+          "line": 161461,
+          "text": "set q7s=vkR[30]"
+        }
+      ]
+    },
+    {
+      "function": "CNm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 32404,
+      "end_line": 32480,
+      "hit_count": 14,
+      "indices_used": [
+        16,
+        40,
+        54
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 32414,
+          "text": "set PNm=HT[16]"
+        },
+        {
+          "line": 32415,
+          "text": "set FNm=vkR[16]"
+        },
+        {
+          "line": 32422,
+          "text": "set PNm=HT[40]"
+        },
+        {
+          "line": 32423,
+          "text": "set FNm=vkR[40]"
+        }
+      ]
+    },
+    {
+      "function": "Evs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 36233,
+      "end_line": 36309,
+      "hit_count": 14,
+      "indices_used": [
+        25,
+        51,
+        53
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 36242,
+          "text": "set Wvs=HT[51]"
+        },
+        {
+          "line": 36243,
+          "text": "set Xvs=vkR[51]"
+        },
+        {
+          "line": 36251,
+          "text": "set Wvs=HT[25]"
+        },
+        {
+          "line": 36252,
+          "text": "set Xvs=vkR[25]"
+        }
+      ]
+    },
+    {
+      "function": "GaA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 42957,
+      "end_line": 43033,
+      "hit_count": 14,
+      "indices_used": [
+        13,
+        37,
+        53
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 42966,
+          "text": "set FaA=HT[37]"
+        },
+        {
+          "line": 42967,
+          "text": "set xaA=vkR[37]"
+        },
+        {
+          "line": 42975,
+          "text": "set FaA=HT[13]"
+        },
+        {
+          "line": 42976,
+          "text": "set xaA=vkR[13]"
+        }
+      ]
+    },
+    {
+      "function": "KGA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 73063,
+      "end_line": 73139,
+      "hit_count": 14,
+      "indices_used": [
+        30,
+        50,
+        54
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 73073,
+          "text": "set VGA=HT[30]"
+        },
+        {
+          "line": 73074,
+          "text": "set UGA=vkR[30]"
+        },
+        {
+          "line": 73081,
+          "text": "set VGA=HT[50]"
+        },
+        {
+          "line": 73082,
+          "text": "set UGA=vkR[50]"
+        }
+      ]
+    },
+    {
+      "function": "OPs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 82877,
+      "end_line": 82953,
+      "hit_count": 14,
+      "indices_used": [
+        27,
+        52,
+        53
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 82886,
+          "text": "set fPs=HT[52]"
+        },
+        {
+          "line": 82887,
+          "text": "set WPs=vkR[52]"
+        },
+        {
+          "line": 82895,
+          "text": "set fPs=HT[27]"
+        },
+        {
+          "line": 82896,
+          "text": "set WPs=vkR[27]"
+        }
+      ]
+    },
+    {
+      "function": "STA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 89520,
+      "end_line": 89596,
+      "hit_count": 14,
+      "indices_used": [
+        21,
+        45,
+        55
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 89529,
+          "text": "set bTA=HT[21]"
+        },
+        {
+          "line": 89530,
+          "text": "set oTA=vkR[21]"
+        },
+        {
+          "line": 89538,
+          "text": "set bTA=HT[45]"
+        },
+        {
+          "line": 89539,
+          "text": "set oTA=vkR[45]"
+        }
+      ]
+    },
+    {
+      "function": "TtA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 100198,
+      "end_line": 100274,
+      "hit_count": 14,
+      "indices_used": [
+        31,
+        49,
+        55
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 100208,
+          "text": "set LiA=HT[49]"
+        },
+        {
+          "line": 100209,
+          "text": "set HiA=vkR[49]"
+        },
+        {
+          "line": 100216,
+          "text": "set LiA=HT[31]"
+        },
+        {
+          "line": 100217,
+          "text": "set HiA=vkR[31]"
+        }
+      ]
+    },
+    {
+      "function": "VQm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 103133,
+      "end_line": 103209,
+      "hit_count": 14,
+      "indices_used": [
+        18,
+        42,
+        54
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 103143,
+          "text": "set oQm=HT[18]"
+        },
+        {
+          "line": 103144,
+          "text": "set eQm=vkR[18]"
+        },
+        {
+          "line": 103151,
+          "text": "set oQm=HT[42]"
+        },
+        {
+          "line": 103152,
+          "text": "set eQm=vkR[42]"
+        }
+      ]
+    },
+    {
+      "function": "Ywd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 110083,
+      "end_line": 110159,
+      "hit_count": 14,
+      "indices_used": [
+        34,
+        52,
+        56
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 110092,
+          "text": "set Swd=HT[34]"
+        },
+        {
+          "line": 110093,
+          "text": "set Vwd=vkR[34]"
+        },
+        {
+          "line": 110101,
+          "text": "set Swd=HT[52]"
+        },
+        {
+          "line": 110102,
+          "text": "set Vwd=vkR[52]"
+        }
+      ]
+    },
+    {
+      "function": "dcA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 143659,
+      "end_line": 143735,
+      "hit_count": 14,
+      "indices_used": [
+        28,
+        49,
+        54
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 143669,
+          "text": "set pMA=HT[28]"
+        },
+        {
+          "line": 143670,
+          "text": "set RcA=vkR[28]"
+        },
+        {
+          "line": 143677,
+          "text": "set pMA=HT[49]"
+        },
+        {
+          "line": 143678,
+          "text": "set RcA=vkR[49]"
+        }
+      ]
+    },
+    {
+      "function": "fiA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 146605,
+      "end_line": 146681,
+      "hit_count": 14,
+      "indices_used": [
+        33,
+        51,
+        55
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 146614,
+          "text": "set GiA=HT[33]"
+        },
+        {
+          "line": 146615,
+          "text": "set IiA=vkR[33]"
+        },
+        {
+          "line": 146623,
+          "text": "set GiA=HT[51]"
+        },
+        {
+          "line": 146624,
+          "text": "set IiA=vkR[51]"
+        }
+      ]
+    },
+    {
+      "function": "iGd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 151047,
+      "end_line": 151123,
+      "hit_count": 14,
+      "indices_used": [
+        36,
+        50,
+        56
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 151057,
+          "text": "set YGd=HT[50]"
+        },
+        {
+          "line": 151058,
+          "text": "set KGd=vkR[50]"
+        },
+        {
+          "line": 151065,
+          "text": "set YGd=HT[36]"
+        },
+        {
+          "line": 151066,
+          "text": "set KGd=vkR[36]"
+        }
+      ]
+    },
+    {
+      "function": "iYm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 151423,
+      "end_line": 151499,
+      "hit_count": 14,
+      "indices_used": [
+        24,
+        48,
+        56
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 151433,
+          "text": "set YYm=HT[48]"
+        },
+        {
+          "line": 151434,
+          "text": "set KYm=vkR[48]"
+        },
+        {
+          "line": 151441,
+          "text": "set YYm=HT[24]"
+        },
+        {
+          "line": 151442,
+          "text": "set KYm=vkR[24]"
+        }
+      ]
+    },
+    {
+      "function": "kPA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 153635,
+      "end_line": 153711,
+      "hit_count": 14,
+      "indices_used": [
+        15,
+        39,
+        53
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 153644,
+          "text": "set DPA=HT[39]"
+        },
+        {
+          "line": 153645,
+          "text": "set YPA=vkR[39]"
+        },
+        {
+          "line": 153653,
+          "text": "set DPA=HT[15]"
+        },
+        {
+          "line": 153654,
+          "text": "set YPA=vkR[15]"
+        }
+      ]
+    },
+    {
+      "function": "nTA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 157646,
+      "end_line": 157722,
+      "hit_count": 14,
+      "indices_used": [
+        19,
+        43,
+        55
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 157656,
+          "text": "set UTA=HT[43]"
+        },
+        {
+          "line": 157657,
+          "text": "set tTA=vkR[43]"
+        },
+        {
+          "line": 157664,
+          "text": "set UTA=HT[19]"
+        },
+        {
+          "line": 157665,
+          "text": "set tTA=vkR[19]"
+        }
+      ]
+    },
+    {
+      "function": "nVm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 157873,
+      "end_line": 157949,
+      "hit_count": 14,
+      "indices_used": [
+        22,
+        46,
+        56
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 157882,
+          "text": "set UVm=HT[22]"
+        },
+        {
+          "line": 157883,
+          "text": "set tVm=vkR[22]"
+        },
+        {
+          "line": 157891,
+          "text": "set UVm=HT[46]"
+        },
+        {
+          "line": 157892,
+          "text": "set tVm=vkR[46]"
+        }
+      ]
+    },
+    {
+      "function": "N5s",
+      "role": "waypoint_enter_trigger",
+      "start_line": 80366,
+      "end_line": 80439,
+      "hit_count": 12,
+      "indices_used": [
+        40,
+        43
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 80376,
+          "text": "set t5s=HT[40]"
+        },
+        {
+          "line": 80377,
+          "text": "set Q5s=vkR[40]"
+        },
+        {
+          "line": 80384,
+          "text": "set t5s=HT[43]"
+        },
+        {
+          "line": 80385,
+          "text": "set Q5s=vkR[43]"
+        }
+      ]
+    },
+    {
+      "function": "Pau",
+      "role": "waypoint_enter_trigger",
+      "start_line": 86353,
+      "end_line": 86426,
+      "hit_count": 12,
+      "indices_used": [
+        37,
+        45
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 86362,
+          "text": "set hau=HT[45]"
+        },
+        {
+          "line": 86363,
+          "text": "set gau=vkR[45]"
+        },
+        {
+          "line": 86371,
+          "text": "set hau=HT[37]"
+        },
+        {
+          "line": 86372,
+          "text": "set gau=vkR[37]"
+        }
+      ]
+    },
+    {
+      "function": "Rrm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 88810,
+      "end_line": 88875,
+      "hit_count": 12,
+      "indices_used": [
+        19,
+        21,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 88820,
+          "text": "set qum=HT[19]"
+        },
+        {
+          "line": 88821,
+          "text": "set Trm=vkR[19]"
+        },
+        {
+          "line": 88828,
+          "text": "set qum=HT[21]"
+        },
+        {
+          "line": 88829,
+          "text": "set Trm=vkR[21]"
+        }
+      ]
+    },
+    {
+      "function": "TJs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 99495,
+      "end_line": 99568,
+      "hit_count": 12,
+      "indices_used": [
+        42,
+        48
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 99505,
+          "text": "set Lbs=HT[42]"
+        },
+        {
+          "line": 99506,
+          "text": "set Hbs=vkR[42]"
+        },
+        {
+          "line": 99513,
+          "text": "set Lbs=HT[48]"
+        },
+        {
+          "line": 99514,
+          "text": "set Hbs=vkR[48]"
+        }
+      ]
+    },
+    {
+      "function": "Tes",
+      "role": "waypoint_enter_trigger",
+      "start_line": 99993,
+      "end_line": 100058,
+      "hit_count": 12,
+      "indices_used": [
+        16,
+        18,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 100003,
+          "text": "set LDs=HT[18]"
+        },
+        {
+          "line": 100004,
+          "text": "set HDs=vkR[18]"
+        },
+        {
+          "line": 100011,
+          "text": "set LDs=HT[16]"
+        },
+        {
+          "line": 100012,
+          "text": "set HDs=vkR[16]"
+        }
+      ]
+    },
+    {
+      "function": "aOd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 139861,
+      "end_line": 139926,
+      "hit_count": 12,
+      "indices_used": [
+        13,
+        15,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 139871,
+          "text": "set NOd=HT[13]"
+        },
+        {
+          "line": 139872,
+          "text": "set vOd=vkR[13]"
+        },
+        {
+          "line": 139879,
+          "text": "set NOd=HT[15]"
+        },
+        {
+          "line": 139880,
+          "text": "set vOd=vkR[15]"
+        }
+      ]
+    },
+    {
+      "function": "hId",
+      "role": "waypoint_enter_trigger",
+      "start_line": 150105,
+      "end_line": 150178,
+      "hit_count": 12,
+      "indices_used": [
+        39,
+        46
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 150114,
+          "text": "set KId=HT[46]"
+        },
+        {
+          "line": 150115,
+          "text": "set nId=vkR[46]"
+        },
+        {
+          "line": 150123,
+          "text": "set KId=HT[39]"
+        },
+        {
+          "line": 150124,
+          "text": "set nId=vkR[39]"
+        }
+      ]
+    },
+    {
+      "function": "oHd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 158908,
+      "end_line": 158973,
+      "hit_count": 12,
+      "indices_used": [
+        22,
+        24,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 158918,
+          "text": "set yHd=HT[22]"
+        },
+        {
+          "line": 158919,
+          "text": "set lHd=vkR[22]"
+        },
+        {
+          "line": 158926,
+          "text": "set yHd=HT[24]"
+        },
+        {
+          "line": 158927,
+          "text": "set lHd=vkR[24]"
+        }
+      ]
+    },
+    {
+      "function": "AGd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 30215,
+      "end_line": 30262,
+      "hit_count": 8,
+      "indices_used": [
+        14,
+        38,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 30224,
+          "text": "set Hxd=HT[38]"
+        },
+        {
+          "line": 30225,
+          "text": "set dGd=vkR[38]"
+        },
+        {
+          "line": 30239,
+          "text": "set Hxd=HT[61]"
+        },
+        {
+          "line": 30240,
+          "text": "set dGd=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "CDs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 32061,
+      "end_line": 32101,
+      "hit_count": 8,
+      "indices_used": [
+        35,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 32069,
+          "text": "set vDs=HT[35]"
+        },
+        {
+          "line": 32070,
+          "text": "set FDs=vkR[35]"
+        },
+        {
+          "line": 32077,
+          "text": "set vDs=HT[56]"
+        },
+        {
+          "line": 32078,
+          "text": "set FDs=vkR[56]"
+        }
+      ]
+    },
+    {
+      "function": "DYm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 34550,
+      "end_line": 34590,
+      "hit_count": 8,
+      "indices_used": [
+        26,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 34558,
+          "text": "set lYm=HT[26]"
+        },
+        {
+          "line": 34559,
+          "text": "set SYm=vkR[26]"
+        },
+        {
+          "line": 34566,
+          "text": "set lYm=HT[53]"
+        },
+        {
+          "line": 34567,
+          "text": "set SYm=vkR[53]"
+        }
+      ]
+    },
+    {
+      "function": "MPs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 77853,
+      "end_line": 77900,
+      "hit_count": 8,
+      "indices_used": [
+        20,
+        44,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 77862,
+          "text": "set CPs=HT[44]"
+        },
+        {
+          "line": 77863,
+          "text": "set GPs=vkR[44]"
+        },
+        {
+          "line": 77877,
+          "text": "set CPs=HT[61]"
+        },
+        {
+          "line": 77878,
+          "text": "set GPs=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "OSu",
+      "role": "waypoint_enter_trigger",
+      "start_line": 83029,
+      "end_line": 83076,
+      "hit_count": 8,
+      "indices_used": [
+        23,
+        47,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 83038,
+          "text": "set fSu=HT[47]"
+        },
+        {
+          "line": 83039,
+          "text": "set WSu=vkR[47]"
+        },
+        {
+          "line": 83053,
+          "text": "set fSu=HT[61]"
+        },
+        {
+          "line": 83054,
+          "text": "set WSu=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "hQA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 150273,
+      "end_line": 150313,
+      "hit_count": 8,
+      "indices_used": [
+        29,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 150281,
+          "text": "set iQA=HT[29]"
+        },
+        {
+          "line": 150282,
+          "text": "set nQA=vkR[29]"
+        },
+        {
+          "line": 150289,
+          "text": "set iQA=HT[54]"
+        },
+        {
+          "line": 150290,
+          "text": "set nQA=vkR[54]"
+        }
+      ]
+    },
+    {
+      "function": "jrm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 152537,
+      "end_line": 152584,
+      "hit_count": 8,
+      "indices_used": [
+        17,
+        41,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 152546,
+          "text": "set Brm=HT[41]"
+        },
+        {
+          "line": 152547,
+          "text": "set Orm=vkR[41]"
+        },
+        {
+          "line": 152561,
+          "text": "set Brm=HT[61]"
+        },
+        {
+          "line": 152562,
+          "text": "set Orm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "uPA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 190275,
+      "end_line": 190315,
+      "hit_count": 8,
+      "indices_used": [
+        32,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 190283,
+          "text": "set APA=HT[32]"
+        },
+        {
+          "line": 190284,
+          "text": "set mPA=vkR[32]"
+        },
+        {
+          "line": 190291,
+          "text": "set APA=HT[55]"
+        },
+        {
+          "line": 190292,
+          "text": "set mPA=vkR[55]"
+        }
+      ]
+    },
+    {
+      "function": "Ald",
+      "role": "waypoint_enter_trigger",
+      "start_line": 30557,
+      "end_line": 30581,
+      "hit_count": 6,
+      "indices_used": [
+        23,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 30559,
+          "text": "local real Tld=HT[23]"
+        },
+        {
+          "line": 30560,
+          "text": "local real Rld=vkR[23]"
+        },
+        {
+          "line": 30568,
+          "text": "set Tld=HT[61]"
+        },
+        {
+          "line": 30569,
+          "text": "set Rld=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "GFm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 41873,
+      "end_line": 41897,
+      "hit_count": 6,
+      "indices_used": [
+        18,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 41875,
+          "text": "local real CFm=HT[18]"
+        },
+        {
+          "line": 41876,
+          "text": "local real wFm=vkR[18]"
+        },
+        {
+          "line": 41884,
+          "text": "set CFm=HT[61]"
+        },
+        {
+          "line": 41885,
+          "text": "set wFm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "GrA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 43274,
+      "end_line": 43298,
+      "hit_count": 6,
+      "indices_used": [
+        17,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 43276,
+          "text": "local real CrA=HT[17]"
+        },
+        {
+          "line": 43277,
+          "text": "local real wrA=vkR[17]"
+        },
+        {
+          "line": 43285,
+          "text": "set CrA=HT[61]"
+        },
+        {
+          "line": 43286,
+          "text": "set wrA=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "MJm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 77795,
+      "end_line": 77819,
+      "hit_count": 6,
+      "indices_used": [
+        21,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 77797,
+          "text": "local real wJm=HT[21]"
+        },
+        {
+          "line": 77798,
+          "text": "local real xJm=vkR[21]"
+        },
+        {
+          "line": 77806,
+          "text": "set wJm=HT[61]"
+        },
+        {
+          "line": 77807,
+          "text": "set xJm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "N4A",
+      "role": "waypoint_enter_trigger",
+      "start_line": 79904,
+      "end_line": 79928,
+      "hit_count": 6,
+      "indices_used": [
+        14,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 79906,
+          "text": "local real n4A=HT[14]"
+        },
+        {
+          "line": 79907,
+          "text": "local real h4A=vkR[14]"
+        },
+        {
+          "line": 79915,
+          "text": "set n4A=HT[61]"
+        },
+        {
+          "line": 79916,
+          "text": "set h4A=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "Shd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 97341,
+      "end_line": 97365,
+      "hit_count": 6,
+      "indices_used": [
+        15,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 97343,
+          "text": "local real Jhd=HT[15]"
+        },
+        {
+          "line": 97344,
+          "text": "local real lhd=vkR[15]"
+        },
+        {
+          "line": 97352,
+          "text": "set Jhd=HT[61]"
+        },
+        {
+          "line": 97353,
+          "text": "set lhd=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "Zvm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 139271,
+      "end_line": 139295,
+      "hit_count": 6,
+      "indices_used": [
+        16,
+        54,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 139273,
+          "text": "local real Ivm=HT[16]"
+        },
+        {
+          "line": 139274,
+          "text": "local real fvm=vkR[16]"
+        },
+        {
+          "line": 139282,
+          "text": "set Ivm=HT[61]"
+        },
+        {
+          "line": 139283,
+          "text": "set fvm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "jJm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 152110,
+      "end_line": 152134,
+      "hit_count": 6,
+      "indices_used": [
+        19,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 152112,
+          "text": "local real ZJm=HT[19]"
+        },
+        {
+          "line": 152113,
+          "text": "local real WJm=vkR[19]"
+        },
+        {
+          "line": 152121,
+          "text": "set ZJm=HT[61]"
+        },
+        {
+          "line": 152122,
+          "text": "set WJm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "jWm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 152278,
+      "end_line": 152302,
+      "hit_count": 6,
+      "indices_used": [
+        22,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 152280,
+          "text": "local real ZWm=HT[22]"
+        },
+        {
+          "line": 152281,
+          "text": "local real WWm=vkR[22]"
+        },
+        {
+          "line": 152289,
+          "text": "set ZWm=HT[61]"
+        },
+        {
+          "line": 152290,
+          "text": "set WWm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "khd",
+      "role": "waypoint_enter_trigger",
+      "start_line": 154147,
+      "end_line": 154171,
+      "hit_count": 6,
+      "indices_used": [
+        13,
+        53,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 154149,
+          "text": "local real ehd=HT[13]"
+        },
+        {
+          "line": 154150,
+          "text": "local real Vhd=vkR[13]"
+        },
+        {
+          "line": 154158,
+          "text": "set ehd=HT[61]"
+        },
+        {
+          "line": 154159,
+          "text": "set Vhd=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "o3u",
+      "role": "waypoint_enter_trigger",
+      "start_line": 158482,
+      "end_line": 158506,
+      "hit_count": 6,
+      "indices_used": [
+        20,
+        55,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 158484,
+          "text": "local real b3u=HT[20]"
+        },
+        {
+          "line": 158485,
+          "text": "local real J3u=vkR[20]"
+        },
+        {
+          "line": 158493,
+          "text": "set b3u=HT[61]"
+        },
+        {
+          "line": 158494,
+          "text": "set J3u=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "pfm",
+      "role": "waypoint_attack_move",
+      "start_line": 181254,
+      "end_line": 181521,
+      "hit_count": 6,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 181336,
+          "text": "if Rts(Pfm,vfm,HT[Ffm],vkR[Ffm])<Rts(Pfm,vfm,HT[Qfm],vkR[Qfm]) then"
+        },
+        {
+          "line": 181348,
+          "text": "set wfm=HT[Qfm]"
+        },
+        {
+          "line": 181349,
+          "text": "set xfm=vkR[Qfm]"
+        },
+        {
+          "line": 181431,
+          "text": "set Pfm=Ywu(Pfm,vfm,HT[Qfm],vkR[Qfm])"
+        }
+      ]
+    },
+    {
+      "function": "qOm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 182267,
+      "end_line": 182291,
+      "hit_count": 6,
+      "indices_used": [
+        24,
+        56,
+        61
+      ],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 182269,
+          "text": "local real XOm=HT[24]"
+        },
+        {
+          "line": 182270,
+          "text": "local real EOm=vkR[24]"
+        },
+        {
+          "line": 182278,
+          "text": "set XOm=HT[61]"
+        },
+        {
+          "line": 182279,
+          "text": "set EOm=vkR[61]"
+        }
+      ]
+    },
+    {
+      "function": "IUA",
+      "role": "waypoint_attack_move",
+      "start_line": 64200,
+      "end_line": 68770,
+      "hit_count": 4,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 66350,
+          "text": "set nUA=HT[NkA]"
+        },
+        {
+          "line": 66351,
+          "text": "set hUA=vkR[NkA]"
+        },
+        {
+          "line": 68512,
+          "text": "set FtT[DUA]=HT[rUA]"
+        },
+        {
+          "line": 68513,
+          "text": "set kwR[DUA]=vkR[rUA]"
+        }
+      ]
+    },
+    {
+      "function": "CGm",
+      "role": "waypoint_attack_move",
+      "start_line": 44703,
+      "end_line": 44768,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 44755,
+          "text": "set PGm=HT[KGm]"
+        },
+        {
+          "line": 44756,
+          "text": "set vGm=vkR[KGm]"
+        }
+      ]
+    },
+    {
+      "function": "M1A",
+      "role": "waypoint_attack_move",
+      "start_line": 50283,
+      "end_line": 50304,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 50289,
+          "text": "set w1A=HT[F1A]"
+        },
+        {
+          "line": 50290,
+          "text": "set G1A=vkR[F1A]"
+        }
+      ]
+    },
+    {
+      "function": "MLs",
+      "role": "waypoint_attack_move",
+      "start_line": 181121,
+      "end_line": 181191,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 181161,
+          "text": "set gLs=HT[vLs]"
+        },
+        {
+          "line": 181162,
+          "text": "set xLs=vkR[vLs]"
+        }
+      ]
+    },
+    {
+      "function": "aws",
+      "role": "waypoint_attack_move",
+      "start_line": 141074,
+      "end_line": 141204,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 141186,
+          "text": "set hws=HT[nws]"
+        },
+        {
+          "line": 141187,
+          "text": "set Qws=vkR[nws]"
+        }
+      ]
+    },
+    {
+      "function": "p8m",
+      "role": "waypoint_attack_move",
+      "start_line": 161526,
+      "end_line": 161556,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 161547,
+          "text": "set E8m=HT[X8m]"
+        },
+        {
+          "line": 161548,
+          "text": "set q8m=vkR[X8m]"
+        }
+      ]
+    },
+    {
+      "function": "rCu",
+      "role": "waypoint_attack_move",
+      "start_line": 183850,
+      "end_line": 183864,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 183858,
+          "text": "set mCu=HT[sCu]"
+        },
+        {
+          "line": 183859,
+          "text": "set uCu=vkR[sCu]"
+        }
+      ]
+    },
+    {
+      "function": "sVd",
+      "role": "waypoint_attack_move",
+      "start_line": 186917,
+      "end_line": 188363,
+      "hit_count": 2,
+      "indices_used": [],
+      "has_gaT": false,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 187978,
+          "text": "set Ked=HT[ted]"
+        },
+        {
+          "line": 187979,
+          "text": "set Ped=vkR[ted]"
+        }
+      ]
+    },
+    {
+      "function": "<top>",
+      "role": "player_corner_logic",
+      "start_line": 1,
+      "end_line": 9895,
+      "hit_count": 1,
+      "indices_used": [],
+      "has_gaT": true,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 4715,
+          "text": "rect gaT=null"
+        }
+      ]
+    },
+    {
+      "function": "Fru",
+      "role": "waypoint_enter_trigger",
+      "start_line": 39353,
+      "end_line": 39355,
+      "hit_count": 1,
+      "indices_used": [
+        29
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 39354,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[29],vkR[29])"
+        }
+      ]
+    },
+    {
+      "function": "Fxs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 39427,
+      "end_line": 39429,
+      "hit_count": 1,
+      "indices_used": [
+        33
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 39428,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[33],vkR[33])"
+        }
+      ]
+    },
+    {
+      "function": "G3m",
+      "role": "arena_or_trigger_router",
+      "start_line": 39859,
+      "end_line": 40373,
+      "hit_count": 1,
+      "indices_used": [],
+      "has_gaT": true,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 40329,
+          "text": "set w3m=gaT"
+        }
+      ]
+    },
+    {
+      "function": "KHA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 73140,
+      "end_line": 73142,
+      "hit_count": 1,
+      "indices_used": [
+        34
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 73141,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[34],vkR[34])"
+        }
+      ]
+    },
+    {
+      "function": "Mtm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 78984,
+      "end_line": 78986,
+      "hit_count": 1,
+      "indices_used": [
+        25
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 78985,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[25],vkR[25])"
+        }
+      ]
+    },
+    {
+      "function": "QFm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 86981,
+      "end_line": 86983,
+      "hit_count": 1,
+      "indices_used": [
+        26
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 86982,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[26],vkR[26])"
+        }
+      ]
+    },
+    {
+      "function": "Qas",
+      "role": "waypoint_enter_trigger",
+      "start_line": 87218,
+      "end_line": 87220,
+      "hit_count": 1,
+      "indices_used": [
+        26
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 87219,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[26],vkR[26])"
+        }
+      ]
+    },
+    {
+      "function": "Rdu",
+      "role": "waypoint_enter_trigger",
+      "start_line": 88674,
+      "end_line": 88676,
+      "hit_count": 1,
+      "indices_used": [
+        35
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 88675,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[35],vkR[35])"
+        }
+      ]
+    },
+    {
+      "function": "Sbm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 97187,
+      "end_line": 97189,
+      "hit_count": 1,
+      "indices_used": [
+        35
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 97188,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[35],vkR[35])"
+        }
+      ]
+    },
+    {
+      "function": "b1s",
+      "role": "waypoint_enter_trigger",
+      "start_line": 141205,
+      "end_line": 141207,
+      "hit_count": 1,
+      "indices_used": [
+        32
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 141206,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[32],vkR[32])"
+        }
+      ]
+    },
+    {
+      "function": "dCA",
+      "role": "waypoint_enter_trigger",
+      "start_line": 143280,
+      "end_line": 143282,
+      "hit_count": 1,
+      "indices_used": [
+        36
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 143281,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[36],vkR[36])"
+        }
+      ]
+    },
+    {
+      "function": "eEs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 144490,
+      "end_line": 144492,
+      "hit_count": 1,
+      "indices_used": [
+        32
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 144491,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[32],vkR[32])"
+        }
+      ]
+    },
+    {
+      "function": "fIm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 145753,
+      "end_line": 145755,
+      "hit_count": 1,
+      "indices_used": [
+        30
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 145754,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[30],vkR[30])"
+        }
+      ]
+    },
+    {
+      "function": "iZs",
+      "role": "waypoint_enter_trigger",
+      "start_line": 151513,
+      "end_line": 151515,
+      "hit_count": 1,
+      "indices_used": [
+        27
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 151514,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[27],vkR[27])"
+        }
+      ]
+    },
+    {
+      "function": "jjm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 152530,
+      "end_line": 152532,
+      "hit_count": 1,
+      "indices_used": [
+        29
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 152531,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[29],vkR[29])"
+        }
+      ]
+    },
+    {
+      "function": "mHm",
+      "role": "waypoint_enter_trigger",
+      "start_line": 156417,
+      "end_line": 156419,
+      "hit_count": 1,
+      "indices_used": [
+        31
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 156418,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[31],vkR[31])"
+        }
+      ]
+    },
+    {
+      "function": "main",
+      "role": "rect_declarations",
+      "start_line": 200098,
+      "end_line": 207017,
+      "hit_count": 1,
+      "indices_used": [],
+      "has_gaT": true,
+      "has_player_globals": true,
+      "sample_hits": [
+        {
+          "line": 202726,
+          "text": "set gaT=Rect(-512.,-512.,640.,640.)"
+        }
+      ]
+    },
+    {
+      "function": "yCu",
+      "role": "waypoint_enter_trigger",
+      "start_line": 197059,
+      "end_line": 197061,
+      "hit_count": 1,
+      "indices_used": [
+        28
+      ],
+      "has_gaT": false,
+      "has_player_globals": false,
+      "sample_hits": [
+        {
+          "line": 197060,
+          "text": "call IssuePointOrder(GetEnteringUnit(),\"attack\",HT[28],vkR[28])"
+        }
+      ]
+    }
+  ]
+}

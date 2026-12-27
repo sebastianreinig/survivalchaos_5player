@@ -294,7 +294,7 @@ function sc_l129_UI_RefreshPlayer takes integer pid returns nothing
     local string lbl
     local button btn
     local string title = "Legacy UI"
-    if pid < 0 or pid > 3 then
+    if pid < 0 or pid > __SC_MAX_PID__ then
         return
     endif
     if GetPlayerSlotState(Player(pid)) != PLAYER_SLOT_STATE_PLAYING or GetPlayerController(Player(pid)) != MAP_CONTROL_USER then
@@ -393,7 +393,7 @@ function sc_l129_UI_OnTimer takes nothing returns nothing
 endfunction
 
 function sc_l129_UI_Schedule takes integer pid returns nothing
-    if pid < 0 or pid > 3 then
+    if pid < 0 or pid > __SC_MAX_PID__ then
         return
     endif
     if sc_l129_ui_tmr[pid] == null then
@@ -410,7 +410,7 @@ function sc_l129_UI_OnShow takes agent f, player targetP, boolean show returns n
     endif
     if targetP == null then
         loop
-            exitwhen i > 3
+            exitwhen i > __SC_MAX_PID__
             if show then
                 set sc_l129_p_root[i] = fid
                 set sc_l129_p_page[i] = 0
@@ -425,7 +425,7 @@ function sc_l129_UI_OnShow takes agent f, player targetP, boolean show returns n
         endloop
     else
         set i = GetPlayerId(targetP)
-        if i >= 0 and i <= 3 then
+        if i >= 0 and i <= __SC_MAX_PID__ then
             if show then
                 set sc_l129_p_root[i] = fid
                 set sc_l129_p_page[i] = 0
@@ -477,7 +477,7 @@ function sc_l129_UI_OnChat takes nothing returns nothing
     local string msg = GetEventPlayerChatString()
     local integer idx
     local integer fid
-    if pid < 0 or pid > 3 then
+    if pid < 0 or pid > __SC_MAX_PID__ then
         set p = null
         return
     endif
@@ -667,7 +667,7 @@ function sc_l129_Init takes nothing returns nothing
     call TimerStart(sc_l129_regen_tmr, 0.5, true, function sc_l129_regen_tick)
     set chatT = CreateTrigger()
     loop
-        exitwhen i > 3
+        exitwhen i > __SC_MAX_PID__
         set sc_l129_dlg[i] = DialogCreate()
         set sc_l129_dlg_trig[i] = CreateTrigger()
         call TriggerRegisterDialogEvent(sc_l129_dlg_trig[i], sc_l129_dlg[i])
@@ -1152,13 +1152,15 @@ def _replace_call_sites(text, old_fn, new_fn, skip_fn_names=()):
     return "".join(out_lines), count
 
 
-def apply_legacy_129_runtime(jass_text, bypass_scrdy=True):
+def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
     """Applies the complete WC3 Legacy 1.29.2 / 1.30.4 runtime engine to downported war3map.j."""
+    if player_count not in (4, 6):
+        raise ValueError(f"Unsupported player_count={player_count}; expected 4 or 6")
     if "sc_l129_Init" in jass_text:
         raise RuntimeError("Legacy 1.29 runtime engine already applied to war3map.j")
 
     text = jass_text.replace("\r\n", "\n")
-    stats = {}
+    stats = {"player_count": player_count}
 
     # 1. Un-const doctor-generated handle constants inside globals block
     eg_pos = text.find("\nendglobals")
@@ -1183,7 +1185,7 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True):
     g_part = g_part + "\n" + RUNTIME_GLOBALS
     after_eg = rest[len("\nendglobals"):]
     native_matches = list(re.finditer(r"(?m)^(?:constant\s+)?native\s+[^\n]*\n", after_eg))
-    helper_funcs = _build_runtime_functions(handle_names)
+    helper_funcs = _build_runtime_functions(handle_names).replace("__SC_MAX_PID__", str(player_count - 1))
     if native_matches:
         insert_pos = native_matches[-1].end()
         after_eg = after_eg[:insert_pos] + "\n" + helper_funcs + after_eg[insert_pos:]

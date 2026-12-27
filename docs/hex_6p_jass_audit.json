@@ -1,0 +1,674 @@
+{
+  "schema": "hex6p-jass-audit-v1",
+  "jass_file": "map/extract/war3map.j",
+  "total_lines": 210144,
+  "player_globals": {
+    "mU_count": 148,
+    "IRT_count": 149,
+    "N1T_count": 147,
+    "c8T_count": 147
+  },
+  "helper_players_to_refactor": {
+    "BsR_refs_count": 114,
+    "BsR_init": [
+      {
+        "line": 200133,
+        "text": "set BsR=Player(19)"
+      }
+    ],
+    "Edm_refs": [
+      {
+        "line": 76818,
+        "text": "local player Edm"
+      },
+      {
+        "line": 77075,
+        "text": "set Edm=Player(20)"
+      },
+      {
+        "line": 77076,
+        "text": "set jdm=CreateUnit(Edm,$75303030,0.,0.,270.*57.295779513)"
+      },
+      {
+        "line": 77108,
+        "text": "set Edm=null"
+      }
+    ],
+    "c3A_init": [
+      {
+        "line": 145618,
+        "text": "set c3A=Player(19)"
+      }
+    ],
+    "QeT_dummy": [
+      {
+        "line": 210139,
+        "text": "set QeT=CreateUnit(Player(23),$7564756d,1000.,1000.,0.)"
+      }
+    ],
+    "FLO_checks": [
+      {
+        "line": 76370,
+        "text": "set EYs=XYs==\"FLO\""
+      },
+      {
+        "line": 208046,
+        "text": "set cQ=GetPlayerName(Player(23))==\"FLO\""
+      }
+    ],
+    "Player_16_to_23_literals": [
+      {
+        "line": 75978,
+        "text": "call FogModifierStart(CreateFogModifierRect(Player(16),FOG_OF_WAR_VISIBLE,bj_mapInitialPlayableArea,true,false))"
+      },
+      {
+        "line": 75979,
+        "text": "call FogModifierStart(CreateFogModifierRect(Player(17),FOG_OF_WAR_VISIBLE,bj_mapInitialPlayableArea,true,false))"
+      },
+      {
+        "line": 75980,
+        "text": "call FogModifierStart(CreateFogModifierRect(Player(18),FOG_OF_WAR_VISIBLE,bj_mapInitialPlayableArea,true,false))"
+      },
+      {
+        "line": 75981,
+        "text": "call FogModifierStart(CreateFogModifierRect(Player(19),FOG_OF_WAR_VISIBLE,bj_mapInitialPlayableArea,true,false))"
+      },
+      {
+        "line": 76368,
+        "text": "set jYs=Player(23)"
+      },
+      {
+        "line": 77075,
+        "text": "set Edm=Player(20)"
+      },
+      {
+        "line": 145618,
+        "text": "set c3A=Player(19)"
+      },
+      {
+        "line": 191335,
+        "text": "call SetPlayerAlliance(Player(16),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191336,
+        "text": "call SetPlayerAlliance(Player(17),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191337,
+        "text": "call SetPlayerAlliance(Player(18),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191338,
+        "text": "call SetPlayerAlliance(Player(19),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191339,
+        "text": "call SetPlayerAlliance(Player(20),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191340,
+        "text": "call SetPlayerAlliance(Player(21),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191341,
+        "text": "call SetPlayerAlliance(Player(22),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 191342,
+        "text": "call SetPlayerAlliance(Player(23),GetTriggerPlayer(),ConvertAllianceType(6),true)"
+      },
+      {
+        "line": 200133,
+        "text": "set BsR=Player(19)"
+      },
+      {
+        "line": 208046,
+        "text": "set cQ=GetPlayerName(Player(23))==\"FLO\""
+      },
+      {
+        "line": 209864,
+        "text": "set GVR[16]=GetPlayerId(Player(16))"
+      },
+      {
+        "line": 209865,
+        "text": "set GVR[17]=GetPlayerId(Player(17))"
+      },
+      {
+        "line": 209866,
+        "text": "set GVR[18]=GetPlayerId(Player(18))"
+      },
+      {
+        "line": 209867,
+        "text": "set GVR[19]=GetPlayerId(Player(19))"
+      },
+      {
+        "line": 209868,
+        "text": "set ZUR[16]=Player(16)"
+      },
+      {
+        "line": 209869,
+        "text": "set ZUR[17]=Player(17)"
+      },
+      {
+        "line": 209870,
+        "text": "set ZUR[18]=Player(18)"
+      },
+      {
+        "line": 209871,
+        "text": "set ZUR[19]=Player(19)"
+      },
+      {
+        "line": 210139,
+        "text": "set QeT=CreateUnit(Player(23),$7564756d,1000.,1000.,0.)"
+      }
+    ]
+  },
+  "bot_arrays_case_sensitive": {
+    "DvR_HtR_NSR_IgR_hiR_doR": [
+      {
+        "line": 11619,
+        "text": "call SetPlayerTechResearched(DvR[GetPlayerId(RvA)],dvA,AvA)"
+      },
+      {
+        "line": 11620,
+        "text": "call SetPlayerTechResearched(HtR[GetPlayerId(RvA)],dvA,AvA)"
+      },
+      {
+        "line": 11621,
+        "text": "call SetPlayerTechResearched(NSR[GetPlayerId(RvA)],dvA,AvA)"
+      },
+      {
+        "line": 11625,
+        "text": "call SetPlayerTechResearched(DvR[GetPlayerId(Frm)],Crm,wrm)"
+      },
+      {
+        "line": 11626,
+        "text": "call SetPlayerTechResearched(HtR[GetPlayerId(Frm)],Crm,wrm)"
+      },
+      {
+        "line": 11627,
+        "text": "call SetPlayerTechResearched(NSR[GetPlayerId(Frm)],Crm,wrm)"
+      },
+      {
+        "line": 76358,
+        "text": "set IgR[aYs]=PYs+4"
+      },
+      {
+        "line": 76359,
+        "text": "set hiR[aYs]=PYs+8"
+      },
+      {
+        "line": 76360,
+        "text": "set doR[aYs]=PYs+12"
+      },
+      {
+        "line": 76434,
+        "text": "set xYs=IgR[FYs]"
+      },
+      {
+        "line": 76435,
+        "text": "set PYs=hiR[FYs]"
+      },
+      {
+        "line": 76436,
+        "text": "set GYs=doR[FYs]"
+      },
+      {
+        "line": 173018,
+        "text": "set ERm=DvR[LRm]"
+      },
+      {
+        "line": 173035,
+        "text": "set ERm=HtR[LRm]"
+      },
+      {
+        "line": 173052,
+        "text": "set ERm=NSR[LRm]"
+      },
+      {
+        "line": 209874,
+        "text": "set DvR[y3A]=Player(y3A+4)"
+      },
+      {
+        "line": 209875,
+        "text": "set HtR[y3A]=Player(y3A+8)"
+      },
+      {
+        "line": 209876,
+        "text": "set NSR[y3A]=Player(y3A+12)"
+      }
+    ]
+  },
+  "config_and_camera": {
+    "config_fn": [
+      {
+        "line": 207018,
+        "text": "function config takes nothing returns nothing"
+      }
+    ],
+    "SetPlayers_SetTeams": [
+      {
+        "line": 207023,
+        "text": "call SetPlayers(16)"
+      },
+      {
+        "line": 207024,
+        "text": "call SetTeams(16)"
+      }
+    ],
+    "SetCameraBounds": [
+      {
+        "line": 201941,
+        "text": "call SetCameraBounds((-5888.)+GetCameraMargin(CAMERA_MARGIN_LEFT),(-5888.)+GetCameraMargin(CAMERA_MARGIN_BOTTOM),5888.-GetCameraMargin(CAMERA_MARGIN_RIGHT),5888"
+      }
+    ],
+    "b3A_fn": [
+      {
+        "line": 209852,
+        "text": "function b3A takes nothing returns nothing"
+      }
+    ]
+  },
+  "rect_system": {
+    "HgT_set_count": 61,
+    "Rect_call_count": 123,
+    "pos_name_strings": [
+      {
+        "line": 52164,
+        "text": "return \"Top Player\""
+      },
+      {
+        "line": 52166,
+        "text": "return \"Right Player\""
+      },
+      {
+        "line": 52168,
+        "text": "return \"Bottom Player\""
+      },
+      {
+        "line": 52170,
+        "text": "return \"Left Player\""
+      },
+      {
+        "line": 76455,
+        "text": "call SetPlayerName(jYs,\"Top Player\")"
+      },
+      {
+        "line": 76460,
+        "text": "call SetPlayerName(jYs,\"Right Player\")"
+      },
+      {
+        "line": 76465,
+        "text": "call SetPlayerName(jYs,\"Bottom Player\")"
+      },
+      {
+        "line": 76470,
+        "text": "call SetPlayerName(jYs,\"Left Player\")"
+      }
+    ]
+  },
+  "exitwhen_4_loops": {
+    "total": 26,
+    "likely_player_loops": 23,
+    "items": [
+      {
+        "line": 33249,
+        "text": "exitwhen Gam==4",
+        "var": "Gam",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 33257,
+        "text": "exitwhen Gam==4",
+        "var": "Gam",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 34411,
+        "text": "exitwhen W2A==4",
+        "var": "W2A",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 34419,
+        "text": "exitwhen W2A==4 or(not O2A)",
+        "var": "W2A",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 34428,
+        "text": "exitwhen W2A==4",
+        "var": "W2A",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 34518,
+        "text": "exitwhen JMm==4",
+        "var": "JMm",
+        "classification": "review_non_player_or_stride"
+      },
+      {
+        "line": 82142,
+        "text": "exitwhen Ytu==4",
+        "var": "Ytu",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 100295,
+        "text": "exitwhen y2s==4",
+        "var": "y2s",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 100354,
+        "text": "exitwhen rUs==4",
+        "var": "rUs",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 100387,
+        "text": "exitwhen pCs==4",
+        "var": "pCs",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 144172,
+        "text": "exitwhen YNu==4",
+        "var": "YNu",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 144275,
+        "text": "exitwhen hSu==4",
+        "var": "hSu",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 144315,
+        "text": "exitwhen i2m==4",
+        "var": "i2m",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 154427,
+        "text": "exitwhen JlA==4",
+        "var": "JlA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 154524,
+        "text": "exitwhen llA==4",
+        "var": "llA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 154574,
+        "text": "exitwhen JlA==4",
+        "var": "JlA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 158459,
+        "text": "exitwhen ihs==4",
+        "var": "ihs",
+        "classification": "review_non_player_or_stride"
+      },
+      {
+        "line": 186013,
+        "text": "exitwhen Wiu==4",
+        "var": "Wiu",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 186078,
+        "text": "exitwhen Wiu==4",
+        "var": "Wiu",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 186129,
+        "text": "exitwhen uhs==4",
+        "var": "uhs",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 191361,
+        "text": "exitwhen NhA==4",
+        "var": "NhA",
+        "classification": "review_non_player_or_stride"
+      },
+      {
+        "line": 207803,
+        "text": "exitwhen upA==4",
+        "var": "upA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 208017,
+        "text": "exitwhen upA==4",
+        "var": "upA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 208084,
+        "text": "exitwhen bpA==4",
+        "var": "bpA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 208197,
+        "text": "exitwhen bpA==4",
+        "var": "bpA",
+        "classification": "likely_player_loop"
+      },
+      {
+        "line": 208211,
+        "text": "exitwhen bpA==4",
+        "var": "bpA",
+        "classification": "likely_player_loop"
+      }
+    ]
+  },
+  "le_3_bounds": {
+    "total": 34,
+    "likely_player_bounds": 20,
+    "items": [
+      {
+        "line": 10989,
+        "text": "elseif R8A<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 11097,
+        "text": "if yXm<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 11653,
+        "text": "if V7 and xis>=0 and xis<=3 and mLT[xis]!=0 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 15560,
+        "text": "if RCu>=0 and RCu<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 33537,
+        "text": "if Qxd>=0 and Qxd<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 33913,
+        "text": "if uKu>=0 and uKu<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 36354,
+        "text": "if hCA<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 36422,
+        "text": "elseif ACm<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 57922,
+        "text": "if UnA<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 61689,
+        "text": "if ARs>=0 and ARs<=3 and sRs>=0 and sRs<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 61809,
+        "text": "if jHd>=0 and jHd<=3 and OHd>=0 and OHd<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 62928,
+        "text": "if DnA<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 63161,
+        "text": "if ZVm>=0 and ZVm<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 63189,
+        "text": "elseif fVm>=0 and fVm<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 63519,
+        "text": "if TBA>=0 and TBA<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 64157,
+        "text": "if CPu>=0 and CPu<=3 and wPu==vAR[CPu] or wPu==o4T[CPu] or wPu==XxR[CPu] or wPu==ji[CPu]then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 64819,
+        "text": "if NkA>=0 and NkA<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 67111,
+        "text": "if NkA>=0 and NkA<=3 and HkA==vAR[NkA] or HkA==o4T[NkA] or HkA==XxR[NkA] or HkA==ji[NkA]then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 91061,
+        "text": "if YdT[Zes]<=0 and Zes>=0 and Zes<=3 and(not lxT[Zes]) then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 98570,
+        "text": "if q2m<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 100339,
+        "text": "if (not hcT)and(not FeT) and VOm>=0 and VOm<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 105770,
+        "text": "if Mlm>=0 and Mlm<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 109096,
+        "text": "if JOs<=3+3*uOs then",
+        "classification": "review"
+      },
+      {
+        "line": 111435,
+        "text": "if trs<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 120683,
+        "text": "if RGs>=0 and RGs<=3 and oGs==hx[RGs]then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 136534,
+        "text": "if DGs<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 136739,
+        "text": "if DGs<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 151893,
+        "text": "if Uxs>=0 and Uxs<=3 then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 173242,
+        "text": "if RPu<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 174698,
+        "text": "if mus>=0 and mus<=3 and j2T[mus]then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 175574,
+        "text": "if Pmm<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 177799,
+        "text": "if MUd>=0 and MUd<=3 and j2T[MUd]then",
+        "classification": "likely_player_bound"
+      },
+      {
+        "line": 189914,
+        "text": "if Unu>=1 and Unu<=3 then",
+        "classification": "review"
+      },
+      {
+        "line": 195520,
+        "text": "if VYA>=0 and VYA<=3 then",
+        "classification": "likely_player_bound"
+      }
+    ]
+  },
+  "legacy_129_patcher_0_to_3": [
+    {
+      "line": 297,
+      "text": "if pid < 0 or pid > 3 then"
+    },
+    {
+      "line": 396,
+      "text": "if pid < 0 or pid > 3 then"
+    },
+    {
+      "line": 413,
+      "text": "exitwhen i > 3"
+    },
+    {
+      "line": 428,
+      "text": "if i >= 0 and i <= 3 then"
+    },
+    {
+      "line": 480,
+      "text": "if pid < 0 or pid > 3 then"
+    },
+    {
+      "line": 670,
+      "text": "exitwhen i > 3"
+    }
+  ]
+}

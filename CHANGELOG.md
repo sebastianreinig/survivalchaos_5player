@@ -18,12 +18,49 @@
 ## [Unreleased]
 
 ### Added
-- `handover/`-Kollaborationssystem inkl. [`handover/README.md`](handover/README.md) und erstem Paket [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md) (vollständiger Umbauplan für 5 Spieler).
+- `handover/`-Kollaborationssystem inkl. [`handover/README.md`](handover/README.md), [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md) (ersetzt durch 6P-Hexagon) und [`handover/2026-12-26_6player_hexagon_plan/TASK.md`](handover/2026-12-26_6player_hexagon_plan/TASK.md) + [`REPORT.md`](handover/2026-12-26_6player_hexagon_plan/REPORT.md).
 - Dieses [`CHANGELOG.md`](CHANGELOG.md) zur Nachverfolgung aller Änderungen gegenüber der unveränderten Baseline `v1.59c`.
 
 ### Changed
-- `AGENTS.md` um verbindliche Regeln für `CHANGELOG.md`-Pflege und das `handover/`-Protokoll erweitert.
-- `README.md` um Links auf `CHANGELOG.md`, `handover/README.md` und den 5-Spieler-Plan ergänzt.
+- `AGENTS.md` um verbindliche Regeln für `CHANGELOG.md`-Pflege und das `handover/`-Protokoll sowie die neuen 6-Spieler-Hexagon-Targets erweitert.
+- `README.md` um Status, Build-Befehle und Artefakte der 6-Spieler-Hexagon-Variante ergänzt.
+
+---
+
+## [2026-12-27] — 6-Spieler-Hexagon-Umbau (Reforged & Legacy 1.29/1.30)
+
+### Added
+- Vollständige **6-Spieler-Flat-Top-Hexagon-Pipeline** (`160×160`, `161×161` Vertices, `R_hex=7168`, `R_base=5888`, `R_arena=1152`, 3 symmetrische Lanes pro Ecke, Stride-of-6 mit `24/24` Slots):
+  - [`scripts/generate_hex_layout.py`](scripts/generate_hex_layout.py) → `war3map.w3e` (`v12` 8 B/V & `v11` 7 B/V, Symmetrie-Delta `9,66` U), `war3map.wpm`, `war3map.shd`, [`docs/hex_6p_layout.json`](docs/hex_6p_layout.json), [`docs/hex_6p_preview.svg`](docs/hex_6p_preview.svg).
+  - [`scripts/build_hex_w3i.py`](scripts/build_hex_w3i.py) → `war3map.w3i` (`fmt=33` `1.614` B & `fmt=25` `1.382` B, `24` Spieler, `6` Forces `[p, p+6, p+12, p+18]`, `156×156` Playable).
+  - [`scripts/build_hex_minimap.py`](scripts/build_hex_minimap.py) → `war3mapPreview.tga` (`256×256`, `196.626` B) & `war3mapMap.blp` (`256×256` BLP1 uncompressed paletted, `66.716` B, pure stdlib).
+  - [`scripts/build_hex_doo.py`](scripts/build_hex_doo.py) → sauberes leeres `war3map.doo` (`24` B, `W3do`, `v8/sub11`, `0` Bäume / `0` Special Doodads).
+  - [`scripts/convert_6p_jass.py`](scripts/convert_6p_jass.py) → **`68` strukturelle Patches** (`209.646` Zeilen, `2.620` Funktionen, `0` Duplikate, `ok=True`), Bericht in [`docs/hex_6p_jass_patch_report.json`](docs/hex_6p_jass_patch_report.json).
+  - [`scripts/hex_6p_jass_report.py`](scripts/hex_6p_jass_report.py) & [`scripts/inventory_hex_routing.py`](scripts/inventory_hex_routing.py) → [`docs/hex_6p_jass_audit.json`](docs/hex_6p_jass_audit.json), [`docs/hex_6p_routing_inventory.json`](docs/hex_6p_routing_inventory.json).
+- Neue Build-Targets in [`scripts/build_map.py`](scripts/build_map.py): `--target hex6p-reforged`, `--target hex6p-legacy-129`, `--target hex6p-both` (bestehende 4P-Targets unverändert).
+- **2 neue automatisierte 6P-Tests** in [`tests/test_map_pipeline.py`](tests/test_map_pipeline.py) (`test_hex6p_reforged_audit_and_pjass`, `test_hex6p_legacy_129_audit_and_pjass`); Suite steht bei **10/10 PASS**.
+
+### Changed
+- [`scripts/convert_6p_jass.py`](scripts/convert_6p_jass.py) gegenüber dem importierten Entwurf korrigiert & vervollständigt (`pjass 3.0` 0 Fehler):
+  - `sc_h6_*`-Helper nach `native UnitAlive` eingefügt; 6P-`Srs()` vor `sc_h6_OnArenaEnter` verschoben; `PLAYER_NEUTRAL_EXTRA` → `bj_PLAYER_NEUTRAL_EXTRA`.
+  - Einheitlicher 6-Ecken-Basis-Builder in `Lis()`, `57` alte 4P-`TriggerRegisterEnterRegion` in `G3m()` deaktiviert.
+  - `jfA` (`urT`), `w9s` (`jAs`, `sB/Ulu`, `3RP`-Card-Dealing), `ZMs` (44 Player-Loops ohne `eMs>3`, `LKT`-Multiboard 7 Spalten, Autopick `p4/p5`), `SVs` (Defeat `p4/p5`, Rank `<6`), `yws`, `BpA` (`upA==18`) und vollständiger Stride-4 → Stride-6 Pass inkl. `return Player(RCu+6*GetRandomInt(1,3))`.
+- [`scripts/legacy_129_patcher.py`](scripts/legacy_129_patcher.py) mit `player_count=4|6` parametrisiert (`__SC_MAX_PID__`, 6 Stellen `exitwhen i > 5` / `pid > 5` im 6P-Build).
+
+### Legacy 1.29–1.30
+- `SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` erfolgreich via `devos-map-doctor` `1.29.2`-Downport + `apply_legacy_129_runtime(..., player_count=6)` erzeugt:
+  - `46` Handle-Konstanten, `39` Stubs, `dsA`/`efd`-Hooks, `119` `UnitDamageTarget`-Wraps, `22+2` Cooldown-Wraps, `SCRDY`-Bypass (`YOm`).
+  - `939` MDX geprüft (`0 > v800`), `0` DDS, `pjass 1.29` (`223.685` Z.) PASS, MPQ-Audit PASS.
+
+### Verifizierte 6P-Build-Artefakte (`map/publish/`)
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Static Check / Audit |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.045.037` B | `1ec3f499` | `3ee250b23b64e753f41680d7a4fd5e2b6ad73ecb` | `pjass 3.0` (`225.684` Z.) + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.416.063` B | `86d5002d` | `4ac90a50ea724794ddef557e69260935410dafa6` | `pjass 1.29` (`223.685` Z.) + Audit PASS |
+
+### Removed
+- Importiertes Archiv `handover/todo/survivalchaos_6player-main.zip` (und leerer Ordner `handover/todo/`) nach vollständiger Übernahme entfernt.
 
 ---
 

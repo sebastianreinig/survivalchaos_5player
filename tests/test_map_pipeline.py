@@ -12,7 +12,7 @@ if SCRIPTS_DIR not in sys.path:
 
 from analyze_map import analyze_map, parse_w3e, parse_w3i  # noqa: E402
 from audit_mpq import audit_archive, read_mpq_file, _load_stormlib  # noqa: E402
-from build_map import LEGACY_OUT, REFORGED_OUT  # noqa: E402
+from build_map import HEX6P_LEGACY_OUT, HEX6P_REFORGED_OUT, LEGACY_OUT, REFORGED_OUT  # noqa: E402
 from extract_map import DEFAULT_BASE_MAP, DEFAULT_OUT_DIR, MANIFEST_NAME, hash_file, verify_extract  # noqa: E402
 from jass_index import parse_fourcc_arg  # noqa: E402
 from validate_map import run_pjass, validate_all  # noqa: E402
@@ -134,6 +134,124 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         try:
             pj_ok, pj_out = run_pjass(tmp_path, target="legacy-129")
             self.assertTrue(pj_ok, f"pjass 1.29 failed:\n{pj_out[:1500]}")
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+    def test_hex6p_reforged_audit_and_pjass(self):
+        self.assertTrue(os.path.isfile(HEX6P_REFORGED_OUT), "Run build_map.py --target hex6p-both first")
+        ok, details = audit_archive(HEX6P_REFORGED_OUT, target="reforged", verbose=False)
+        self.assertTrue(ok, f"6P Hex Reforged audit failed: {details.get('errors')}")
+        self.assertEqual(details["w3i_format"], 33)
+        self.assertEqual(details["w3e_version"], 12)
+
+        storm = _load_stormlib()
+        h_mpq = ctypes.c_void_p()
+        self.assertTrue(storm.SFileOpenArchive(HEX6P_REFORGED_OUT.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)))
+        try:
+            w3i_bytes = read_mpq_file(storm, h_mpq, "war3map.w3i")
+            w3e_bytes = read_mpq_file(storm, h_mpq, "war3map.w3e")
+            doo_bytes = read_mpq_file(storm, h_mpq, "war3map.doo")
+            blp_bytes = read_mpq_file(storm, h_mpq, "war3mapMap.blp")
+            tga_bytes = read_mpq_file(storm, h_mpq, "war3mapPreview.tga")
+            jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+        finally:
+            storm.SFileCloseArchive(h_mpq)
+
+        w3i = parse_w3i(w3i_bytes)
+        w3e = parse_w3e(w3e_bytes)
+        self.assertEqual(len(w3i["players"]), 24)
+        self.assertEqual(len(w3i["forces"]), 6)
+        self.assertEqual(w3e["version"], 12)
+        self.assertEqual(w3e["grid"], [161, 161])
+        self.assertEqual(len(doo_bytes), 24)
+        self.assertEqual(doo_bytes[:4], b"W3do")
+        self.assertEqual(blp_bytes[:4], b"BLP1")
+        self.assertTrue(tga_bytes)
+
+        jass_text = jass_bytes.decode("latin1")
+        self.assertEqual(len(re.findall(r"^\s*globals\b", jass_text, re.M)), 1)
+        self.assertEqual(len(re.findall(r"^\s*endglobals\b", jass_text, re.M)), 1)
+        fn_names = re.findall(r"^\s*(?:constant\s+)?function\s+(\w+)\s+takes\b", jass_text, re.M)
+        self.assertEqual(len(fn_names), len(re.findall(r"^\s*endfunction\b", jass_text, re.M)))
+        self.assertEqual([n for n, c in Counter(fn_names).items() if c > 1], [])
+
+        for marker in (
+            "sc_h6_p4",
+            "sc_h6_p5",
+            "sc_h6_CornerOf",
+            "sc_h6_OnArenaEnter",
+            "return Player(RCu+6*GetRandomInt(1,3))",
+        ):
+            self.assertIn(marker, jass_text, f"Missing 6P marker: {marker}")
+
+        with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
+            tmp_path = tf.name
+            tf.write(jass_bytes)
+        try:
+            pj_ok, pj_out = run_pjass(tmp_path, target="reforged")
+            self.assertTrue(pj_ok, f"pjass 3.0 failed on 6P Hex:\n{pj_out[:1500]}")
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+    def test_hex6p_legacy_129_audit_and_pjass(self):
+        self.assertTrue(os.path.isfile(HEX6P_LEGACY_OUT), "Run build_map.py --target hex6p-both first")
+        ok, details = audit_archive(HEX6P_LEGACY_OUT, target="legacy-129", verbose=False)
+        self.assertTrue(ok, f"6P Hex Legacy 1.29 audit failed: {details.get('errors')}")
+        self.assertEqual(details["w3i_format"], 25)
+        self.assertEqual(details["w3e_version"], 11)
+        for ext, ver in details["object_versions"].items():
+            self.assertLessEqual(ver, 2, f"{ext} version {ver} > 2")
+        self.assertEqual(details["mdx_gt_800"], [])
+        self.assertEqual(details["dds_present"], [])
+
+        storm = _load_stormlib()
+        h_mpq = ctypes.c_void_p()
+        self.assertTrue(storm.SFileOpenArchive(HEX6P_LEGACY_OUT.encode("utf-8"), 0, 0x100, ctypes.byref(h_mpq)))
+        try:
+            w3i_bytes = read_mpq_file(storm, h_mpq, "war3map.w3i")
+            w3e_bytes = read_mpq_file(storm, h_mpq, "war3map.w3e")
+            doo_bytes = read_mpq_file(storm, h_mpq, "war3map.doo")
+            blp_bytes = read_mpq_file(storm, h_mpq, "war3mapMap.blp")
+            jass_bytes = read_mpq_file(storm, h_mpq, "war3map.j")
+        finally:
+            storm.SFileCloseArchive(h_mpq)
+
+        w3i = parse_w3i(w3i_bytes)
+        w3e = parse_w3e(w3e_bytes)
+        self.assertEqual(len(w3i["players"]), 24)
+        self.assertEqual(len(w3i["forces"]), 6)
+        self.assertEqual(w3e["version"], 11)
+        self.assertEqual(w3e["grid"], [161, 161])
+        self.assertEqual(len(doo_bytes), 24)
+        self.assertEqual(blp_bytes[:4], b"BLP1")
+
+        jass_text = jass_bytes.decode("latin1")
+        self.assertEqual(len(re.findall(r"^\s*globals\b", jass_text, re.M)), 1)
+        self.assertEqual(len(re.findall(r"^\s*endglobals\b", jass_text, re.M)), 1)
+        fn_names = re.findall(r"^\s*(?:constant\s+)?function\s+(\w+)\s+takes\b", jass_text, re.M)
+        self.assertEqual(len(fn_names), len(re.findall(r"^\s*endfunction\b", jass_text, re.M)))
+        self.assertEqual([n for n, c in Counter(fn_names).items() if c > 1], [])
+
+        for marker in (
+            "sc_h6_p4",
+            "sc_h6_p5",
+            "sc_h6_CornerOf",
+            "SCRDY startup gate bypassed",
+            "call sc_l129_Init()",
+            "function sc_l129_UI_RefreshPlayer",
+            "exitwhen i > 5",
+            "if pid < 0 or pid > 5 then",
+        ):
+            self.assertIn(marker, jass_text, f"Missing 6P legacy runtime marker: {marker}")
+
+        with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
+            tmp_path = tf.name
+            tf.write(jass_bytes)
+        try:
+            pj_ok, pj_out = run_pjass(tmp_path, target="legacy-129")
+            self.assertTrue(pj_ok, f"pjass 1.29 failed on 6P Hex:\n{pj_out[:1500]}")
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
