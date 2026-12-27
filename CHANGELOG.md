@@ -17,6 +17,23 @@
 
 ## [Unreleased]
 
+### 5-Player (6P-Testspiel-Fixes Runde 2, `2026-12-27`)
+
+Rückmeldung Testspiel 2 (Legacy, mit Screenshots): Layout-Warnungen im Chat, Menü mit „Option #521/#527/#533“, Bonus-Gebäude nicht auffindbar bzw. im Weg, Einheiten laufen weiterhin nicht. Details: [`handover/2026-12-27_6player_playtest_round2/REPORT.md`](handover/2026-12-27_6player_playtest_round2/REPORT.md).
+
+- **Fixed – Bonus-Gebäude (`EYT`) stand in der Basis:** Das Gebäude hat 8×8 Pathing (256). Die Lichtung r 160 aus Runde 1 war zu klein, Bäume lagen auf den Ecken, und WC3 hat das Gebäude an die nächste freie Stelle in der Basis geschoben. Jetzt eigene Lichtung r 300 bei lokal `(-1216,-1216)`, getrennt von der Basis-Fläche, Fußabdruck frei (0 von 64 Zellen blockiert, nächster Baum 380). `EYT` wird vor dem Anlegen der Doppelbonus-Kopie `L3T` versteckt, damit beide denselben Platz bekommen.
+- **Added – Lane-Watchdog:** Alle 2 s nach Spielstart bekommen stehende Lane-Einheiten (kein Befehl) ihre Lane neu: in der eigenen Basis die nächste Kasernen-Lane, sonst Angriff auf die Zielbasis. Zählt angenommene/abgelehnte Befehle.
+- **Changed – Diagnose:** 40 s nach Spielstart erscheint die `-sc6`-Auswertung automatisch bei jedem Spieler (Init-Status, Befehle ok/fail, eine stehende Einheit mit Befehl/Tempo/pausiert, Bonus-Gebäude geplant vs. tatsächlich).
+- **Changed – Spawn-Ausgänge:** Exit-Rects 640 → 832 (4P: 704 × 896), weil gespawnte Einheiten aus dem Kasernen-Fußabdruck geschoben werden.
+- **Legacy 1.29–1.30:** Wurst-Log zeigt nur noch Fehler (keine `Table … vertical overflow`-Warnungen mehr). Menü-Buttons ohne Text bekommen den Namen des Icons/Texts aus den Nachbar-Frames (Rassenkarten, Bonuskarten), `Editor-Random-Unit` → `Random`. Frame-IDs werden erst bei vollem Speicher wiederverwendet, damit „neueres Menü = höhere IDs“ gilt. Gilt auch für die 4P-Legacy-Map.
+- **Tests:** Bonus-Gebäude-Lichtung (Fußabdruck frei, von der Basis getrennt). Suite **12/12 OK**, `validate_map.py` **8/8**. Simulation: Router 18/18 bei abgebrochenem `main`, Watchdog 18/18 stehende Einheiten neu beauftragt.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.144.809` B | `a54f86c8` | `a81a199cc44a744dc603ef4f72d4f53e2dda9cef` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.199.627` B | `2bc523c4` | `e65c4fc3270a792ba5ee7a65354b022a37a5e2bc` | `pjass 1.29` + `1.30` + Audit PASS |
+| `legacy-129` (4P, nur Legacy-Bridge) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `99.733.612` B | `12a551ea` | `6e36d4904367e99bd5f145342f9fb4d1bef7d5f2` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### 5-Player (6P-Testspiel-Fixes Runde 1, `2026-12-27`)
 
 Rückmeldung aus dem ersten Legacy-Testspiel des Rework (kein Crash): Einheiten bleiben vor der Kaserne stehen, Kasernen wirken nicht mittig, Bonus-Auswahlgebäude steht zu frei, Legacy-Menü unverständlich. Details: [`handover/2026-12-27_6player_rework_playtest/REPORT.md`](handover/2026-12-27_6player_rework_playtest/REPORT.md).

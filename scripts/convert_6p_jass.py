@@ -393,6 +393,8 @@ def patch_lis(S):
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
         "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bldX[xis*10+8],sc6_bldY[xis*10+8],270.)",
+        "// hide EYT first so its double-bonus copy L3T gets the same spot instead of being pushed aside",
+        "call ShowUnit(EYT[xis],false)",
         "if AFT then",
         "set Zis=EYT[xis]",
         "set Cis=GetOwningPlayer(Zis)",

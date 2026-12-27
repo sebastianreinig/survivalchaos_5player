@@ -53,7 +53,7 @@ N_SPOKE = len(SPOKE_WP)
 
 # Rect sizes (squares, axis aligned)
 WP_RECT = 640.0       # >= 64 gap between neighbouring rects on every (also slanted) lane
-EXIT_RECT = 640.0
+EXIT_RECT = 832.0   # barracks spawn exits (4P: 704 x 896); spawned units are pushed out of the barracks footprint
 CORNER_RECT = 896.0
 BASE_SMALL_RECT = 512.0
 CENTER_RECT = 1152.0
@@ -77,8 +77,9 @@ BASE_CLEAR = 1250.0           # open base area (4P: big base rect)
 CENTER_CLEAR = 1200.0         # open centre plaza
 GATE_POCKET = 470.0           # walkable pocket around each neutral bonus building
 SHRINE_POCKET = 480.0         # walkable pocket around each shrine
-MARKER_POCKET = 160.0         # small pocket: the bonus-picker building (EYT) stands inside the forest (4P: nearest tree 272)
-MARKER_LOCAL = (-1152.0, -1152.0)  # EYT in the local base frame (4P: -1152, -1088), one step deeper into the trees
+MARKER_POCKET = 300.0         # clearing for the bonus-picker building EYT (8x8 = 256 footprint) and its double-bonus copy L3T;
+                              # with r 160 the trees blocked the footprint corners and WC3 moved the building into the base
+MARKER_LOCAL = (-1216.0, -1216.0)  # EYT in the local base frame (4P: -1152, -1088), own clearing inside the forest
 INTERIOR_TREE_STEP = 330.0
 
 # Inner fence ring (flyers that try to cut through the sector interior)

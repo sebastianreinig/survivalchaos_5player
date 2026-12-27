@@ -139,7 +139,9 @@ function sc_l129_UI_AllocFrame takes string fname, agent parentAgent returns age
     if parentAgent != null and sc_l129_ui_ht != null then
         set pid = LoadInteger(sc_l129_ui_ht, GetHandleId(parentAgent), 0)
     endif
-    if sc_l129_f_free_n > 0 then
+    // ids grow monotonically (newer menu = higher ids, used by the dialog bridge); freed ids are only
+    // reused once the table is full
+    if sc_l129_f_free_n > 0 and sc_l129_f_count >= 8180 then
         set sc_l129_f_free_n = sc_l129_f_free_n - 1
         set id = sc_l129_f_free[sc_l129_f_free_n]
     else
@@ -230,6 +232,12 @@ function sc_l129_CleanTexLabel takes string tex returns string
     if StringLength(name) > 4 and SubString(name, StringLength(name) - 4, StringLength(name)) == "Pick" then
         set name = SubString(name, 0, StringLength(name) - 4)
     endif
+    if name == "Editor-Random-Unit" or name == "Random" or name == "RandomIncome" then
+        return "Random"
+    endif
+    if name == "SelectHeroOn" then
+        return "Pick"
+    endif
     return name
 endfunction
 
@@ -308,6 +316,41 @@ function sc_l129_GetFrameLabel takes integer fid returns string
         if sc_l129_f_alive[j] and sc_l129_f_parent[j] == fid then
             set s = sc_l129_StripColors(sc_l129_f_text[j])
             if s != "" and s != " " then
+                return s
+            endif
+        endif
+        set j = j + 1
+    endloop
+    // icon cards (race / bonus picks): the icon or caption is a frame created right before or after
+    // the clickable overlay; the table layout re-parents the frames, so look at the neighbours by id
+    set j = fid - 1
+    loop
+        exitwhen j < 1 or j < fid - 6
+        if sc_l129_f_alive[j] then
+            if j < fid - 1 and sc_l129_f_trig[j] != null then
+                exitwhen true
+            endif
+            set s = sc_l129_CleanTexLabel(sc_l129_f_tex[j])
+            if s != "" then
+                return s
+            endif
+            set s = sc_l129_StripColors(sc_l129_f_text[j])
+            if StringLength(s) > 2 then
+                return s
+            endif
+        endif
+        set j = j - 1
+    endloop
+    set j = fid + 1
+    loop
+        exitwhen j > sc_l129_f_count or j > fid + 3
+        if sc_l129_f_alive[j] and sc_l129_f_trig[j] == null then
+            set s = sc_l129_CleanTexLabel(sc_l129_f_tex[j])
+            if s != "" then
+                return s
+            endif
+            set s = sc_l129_StripColors(sc_l129_f_text[j])
+            if StringLength(s) > 2 then
                 return s
             endif
         endif
@@ -1264,6 +1307,20 @@ def _patch_efd(text):
     return text[: m.start()] + new_fn + text[m.end() :]
 
 
+def _patch_log_level(text):
+    """Wurst's log function prints developer warnings (e.g. 'Table Place0 vertical overflow') to every
+    player. The legacy virtual frames report fixed sizes, so the table layout warns on every menu; on
+    1.29/1.30 only errors (level 4) are shown."""
+    m = re.search(r'(?ms)^function\s+(\w+)\s+takes\s+player\s+\w+,integer\s+(\w+),string\s+\w+\s+returns\s+nothing\n'
+                  r'(?:local[^\n]*\n)*if\s+(\w+)<=\2\s+then\n(?:(?!^endfunction).)*?"\|cffF47E3Ewarning\|r"', text)
+    if not m:
+        raise RuntimeError("Could not locate the Wurst log function for the legacy log-level patch")
+    head = text[m.start():m.end()]
+    lvl, cur = m.group(3), m.group(2)
+    new_head = head.replace(f"if {lvl}<={cur} then\n", f"if {lvl}<={cur} and {cur}>=4 then\n", 1)
+    return text[:m.start()] + new_head + text[m.end():], m.group(1)
+
+
 def _remove_function(text, fn_name):
     """Removes a top-level function definition by exact name; returns (new_text, removed_bool)."""
     pat = re.compile(rf"(?ms)^(?:constant\s+)?function\s+{re.escape(fn_name)}\s+takes\b.*?^endfunction\s*\n?")
@@ -1392,6 +1449,8 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
     stats["dsa_hooked"] = True
     text = _patch_efd(text)
     stats["efd_hooked"] = True
+    text, log_fn = _patch_log_level(text)
+    stats["log_level_patched"] = log_fn
 
     # 5. Wrap UnitDamageTarget / Cooldown / 1.30-colliding call sites
     skip = (

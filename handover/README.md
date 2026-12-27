@@ -35,9 +35,10 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[OPEN]` [`2026-12-27_6player_playtest_round2/TASK.md`](2026-12-27_6player_playtest_round2/TASK.md) — **Testspiel Runde 2 (Legacy)**: Lane-Start, `-sc6`-Diagnose, Basis-Ausrichtung, Bonus-Gebäude, Legacy-Menü, Startgold, Pings.
+- `[OPEN]` [`2026-12-27_6player_playtest_round3/TASK.md`](2026-12-27_6player_playtest_round3/TASK.md) — **Testspiel Runde 3 (Legacy)**: automatische `[sc6]`-Diagnose nach 40 s abschreiben, Lanes, Bonus-Gebäude im Wald, Menü-Labels.
 
 ## Abgeschlossene / Ersetzte Aufgaben
+- `[DONE]` [`2026-12-27_6player_playtest_round2/TASK.md`](2026-12-27_6player_playtest_round2/TASK.md) — Testspiel Runde 2, Befunde in [`REPORT.md`](2026-12-27_6player_playtest_round2/REPORT.md).
 - `[DONE]` [`2026-12-27_6player_rework_playtest/TASK.md`](2026-12-27_6player_rework_playtest/TASK.md) — Testspiel Runde 1 des 6P-Rework (Legacy, kein Crash), Befunde in [`REPORT.md`](2026-12-27_6player_rework_playtest/REPORT.md).
 - `[OBSOLETE]` [`2026-12-26_6player_hexagon_plan/TASK.md`](2026-12-26_6player_hexagon_plan/TASK.md) · [`REPORT.md`](2026-12-26_6player_hexagon_plan/REPORT.md) — Erster 6-Spieler-Hexagon-Build. Im Legacy-Test nicht spielbar (kein Haupthaus, 4P-Routing); ersetzt durch den Rework (siehe `docs/HEX6P_DESIGN.md`).
 - `[OBSOLETE]` [`2026-12-26_5player_conversion_plan/TASK.md`](2026-12-26_5player_conversion_plan/TASK.md) — Älterer 5-Spieler-Plan (ersetzt durch den symmetrischen **6-Spieler-Hexagon-Umbau**; Phase-0-Legacy-Checkliste bleibt als Referenz erhalten).
