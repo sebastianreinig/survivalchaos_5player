@@ -364,6 +364,11 @@ def build_legacy_129(base_map=DEFAULT_BASE_MAP, extract_dir=DEFAULT_OUT_DIR, out
         if not pj_ok:
             raise RuntimeError(f"pjass 1.29 validation FAILED:\n{pj_out[:2000]}")
         print(f"[OK] pjass 1.29 validation passed: {pj_out.splitlines()[-1]}")
+
+        pj130_ok, pj130_out = run_pjass(tmp_jass, target="legacy-130")
+        if not pj130_ok:
+            raise RuntimeError(f"pjass 1.30 validation FAILED:\n{pj130_out[:2000]}")
+        print(f"[OK] pjass 1.30 validation passed: {pj130_out.splitlines()[-1]}")
     finally:
         if os.path.exists(tmp_jass):
             os.remove(tmp_jass)
@@ -601,6 +606,11 @@ def build_hex6p_legacy_129(
         if not pj_ok:
             raise RuntimeError(f"pjass 1.29 validation FAILED for hex6p-legacy-129:\n{pj_out[:2000]}")
         print(f"[OK] pjass 1.29 validation passed: {pj_out.splitlines()[-1]}")
+
+        pj130_ok, pj130_out = run_pjass(tmp_jass, target="legacy-130")
+        if not pj130_ok:
+            raise RuntimeError(f"pjass 1.30 validation FAILED for hex6p-legacy-129:\n{pj130_out[:2000]}")
+        print(f"[OK] pjass 1.30 validation passed: {pj130_out.splitlines()[-1]}")
     finally:
         if os.path.exists(tmp_jass):
             os.remove(tmp_jass)

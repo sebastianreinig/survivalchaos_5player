@@ -23,7 +23,6 @@ Wurst-obfuscated map symbols.
 import re
 
 HANDLE_CONST_PREFIXES = (
-    "ANIM_TYPE_",
     "ORIGIN_FRAME_",
     "FRAMEPOINT_",
     "TEXT_JUSTIFY_",
@@ -36,8 +35,36 @@ HANDLE_CONST_PREFIXES = (
     "UNIT_WEAPON_RF_",
 )
 
+# Symbols introduced in WC3 Patch 1.30.0.9655 that devos-map-doctor stubs when
+# downporting to 1.29.2. Keeping them breaks compilation on WC3 1.30.4 with
+# "symbol 'ANIM_TYPE_DEATH' redefined on line 3" cascading across the file.
+COLLIDING_130_GLOBAL_PREFIXES = ("ANIM_TYPE_", "SUBANIM_TYPE_")
+COLLIDING_130_GLOBALS = ("CAMERA_FIELD_NEARZ",)
+COLLIDING_130_FUNCS = ("BlzGetUnitZ", "BlzPlaySpecialEffect", "ConvertAnimType")
+COLLIDING_130_GUARD_SYMS = (
+    "ANIM_TYPE_DEATH",
+    "ANIM_TYPE_DECAY",
+    "BlzGetUnitZ",
+    "BlzPlaySpecialEffect",
+    "ConvertAnimType",
+)
+ANIM_TYPE_CONST_IDS = {
+    "ANIM_TYPE_BIRTH": 0,
+    "ANIM_TYPE_DEATH": 1,
+    "ANIM_TYPE_DECAY": 2,
+    "ANIM_TYPE_DISSIPATE": 3,
+    "ANIM_TYPE_STAND": 4,
+    "ANIM_TYPE_WALK": 5,
+    "ANIM_TYPE_ATTACK": 6,
+    "ANIM_TYPE_MORPH": 7,
+    "ANIM_TYPE_SLEEP": 8,
+    "ANIM_TYPE_SPELL": 9,
+    "ANIM_TYPE_PORTRAIT": 10,
+}
+
 RUNTIME_GLOBALS = """// === [LEGACY-129] Survival Chaos Runtime Globals ===
 timer sc_l129_clock = null
+location sc_l129_zloc = null
 hashtable sc_l129_cd_ht = null
 hashtable sc_l129_stat_ht = null
 group sc_l129_regen_grp = null
@@ -88,6 +115,20 @@ def _build_runtime_functions(handle_names):
     return f"""// === [LEGACY-129] Survival Chaos Runtime Functions ===
 function sc_l129_InitHandles takes nothing returns nothing
 {init_handles}
+endfunction
+
+function sc_l129_GetUnitZ takes unit u returns real
+    if u == null then
+        return 0.
+    endif
+    if sc_l129_zloc == null then
+        set sc_l129_zloc = Location(0., 0.)
+    endif
+    call MoveLocation(sc_l129_zloc, GetUnitX(u), GetUnitY(u))
+    return GetLocationZ(sc_l129_zloc) + GetUnitFlyHeight(u)
+endfunction
+
+function sc_l129_PlaySpecialEffect takes effect fx, integer animId returns nothing
 endfunction
 
 function sc_l129_UI_AllocFrame takes string fname, agent parentAgent returns agent
@@ -657,6 +698,7 @@ function sc_l129_Init takes nothing returns nothing
     endif
     set sc_l129_inited = true
     call sc_l129_InitHandles()
+    set sc_l129_zloc = Location(0., 0.)
     set sc_l129_clock = CreateTimer()
     call TimerStart(sc_l129_clock, 36000., false, null)
     set sc_l129_cd_ht = InitHashtable()
@@ -1097,6 +1139,13 @@ def _patch_efd(text):
     return text[: m.start()] + new_fn + text[m.end() :]
 
 
+def _remove_function(text, fn_name):
+    """Removes a top-level function definition by exact name; returns (new_text, removed_bool)."""
+    pat = re.compile(rf"(?ms)^(?:constant\s+)?function\s+{re.escape(fn_name)}\s+takes\b.*?^endfunction\s*\n?")
+    new_text, n = pat.subn("", text, count=1)
+    return new_text, n > 0
+
+
 def _replace_call_sites(text, old_fn, new_fn, skip_fn_names=()):
     """Replaces `<old_fn>(` call sites outside string literals, comments, and skip_fn_names."""
     pat = re.compile(rf"\b{re.escape(old_fn)}\s*\(")
@@ -1170,9 +1219,13 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
     rest = text[eg_pos:]
 
     handle_names = []
+    dropped_130_globals = []
     new_g_lines = []
     for line in g_part.splitlines(keepends=True):
         m = re.match(r"^constant\s+handle\s+(\w+)\s*=\s*null\s*$", line)
+        if m and (m.group(1) in COLLIDING_130_GLOBALS or m.group(1).startswith(COLLIDING_130_GLOBAL_PREFIXES)):
+            dropped_130_globals.append(m.group(1))
+            continue
         if m and m.group(1).startswith(HANDLE_CONST_PREFIXES):
             handle_names.append(m.group(1))
             new_g_lines.append(f"handle {m.group(1)} = null\n")
@@ -1180,6 +1233,7 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
             new_g_lines.append(line)
     g_part = "".join(new_g_lines)
     stats["unconst_handles"] = len(handle_names)
+    stats["dropped_130_globals"] = dropped_130_globals
 
     # 2. Inject runtime globals right before endglobals and runtime helpers after any top-level native declarations
     g_part = g_part + "\n" + RUNTIME_GLOBALS
@@ -1200,14 +1254,28 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
         upgraded += 1
     stats["stubs_upgraded"] = upgraded
 
+    # 3b. Remove doctor stub functions that collide with WC3 1.30.0.9655 natives
+    removed_130_funcs = []
+    for fn_name in COLLIDING_130_FUNCS:
+        text, removed = _remove_function(text, fn_name)
+        if removed:
+            removed_130_funcs.append(fn_name)
+    stats["removed_130_funcs"] = removed_130_funcs
+
     # 4. Patch dsA() for DDS, efd() for Legacy Dialog/Chat UI
     text = _patch_dsa(text)
     stats["dsa_hooked"] = True
     text = _patch_efd(text)
     stats["efd_hooked"] = True
 
-    # 5. Wrap UnitDamageTarget / BlzGetUnitAbilityCooldownRemaining / BlzEndUnitAbilityCooldown call sites
-    skip = ("sc_l129_UnitDamageTarget", "sc_l129_GetUnitAbilityCooldownRemaining", "sc_l129_EndUnitAbilityCooldown")
+    # 5. Wrap UnitDamageTarget / Cooldown / 1.30-colliding call sites
+    skip = (
+        "sc_l129_UnitDamageTarget",
+        "sc_l129_GetUnitAbilityCooldownRemaining",
+        "sc_l129_EndUnitAbilityCooldown",
+        "sc_l129_GetUnitZ",
+        "sc_l129_PlaySpecialEffect",
+    )
     text, udt_n = _replace_call_sites(text, "UnitDamageTarget", "sc_l129_UnitDamageTarget", skip_fn_names=skip)
     text, cd_rem_n = _replace_call_sites(
         text, "BlzGetUnitAbilityCooldownRemaining", "sc_l129_GetUnitAbilityCooldownRemaining", skip_fn_names=skip
@@ -1215,9 +1283,23 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
     text, cd_end_n = _replace_call_sites(
         text, "BlzEndUnitAbilityCooldown", "sc_l129_EndUnitAbilityCooldown", skip_fn_names=skip
     )
+    text, z_n = _replace_call_sites(text, "BlzGetUnitZ", "sc_l129_GetUnitZ", skip_fn_names=skip)
+    text, fx_n = _replace_call_sites(text, "BlzPlaySpecialEffect", "sc_l129_PlaySpecialEffect", skip_fn_names=skip)
+
+    def _replace_anim_const(m):
+        return f"{m.group(1)}{ANIM_TYPE_CONST_IDS[m.group(2)]}{m.group(3)}"
+
+    anim_names_alt = "|".join(re.escape(k) for k in ANIM_TYPE_CONST_IDS)
+    text = re.sub(
+        rf"(sc_l129_PlaySpecialEffect\s*\([^,\n]+,\s*)({anim_names_alt})(\s*\))",
+        _replace_anim_const,
+        text,
+    )
     stats["wrapped_UnitDamageTarget"] = udt_n
     stats["wrapped_CdRemaining"] = cd_rem_n
     stats["wrapped_EndCd"] = cd_end_n
+    stats["wrapped_GetUnitZ"] = z_n
+    stats["wrapped_PlaySpecialEffect"] = fx_n
 
     # 6. Call sc_l129_Init() right after locals at the top of main()
     m_main = re.search(r"(?ms)^function\s+main\s+takes\s+nothing\s+returns\s+nothing\n((?:\s*local\b[^\n]*\n)*)", text)
@@ -1233,5 +1315,10 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
         stats["scrdy_status"] = scrdy_status
     else:
         stats["scrdy_status"] = "disabled"
+
+    # 8. Guard against any remaining WC3 1.30.0.9655 colliding symbol identifiers
+    leftover = [sym for sym in COLLIDING_130_GUARD_SYMS if re.search(rf"\b{re.escape(sym)}\b", text)]
+    if leftover:
+        raise RuntimeError(f"Remaining WC3 1.30.0 colliding symbols after patch: {leftover}")
 
     return text, stats

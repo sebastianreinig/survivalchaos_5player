@@ -121,8 +121,14 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             "function sc_l129_UnitDamageTarget",
             "function sc_l129_GetUnitAbilityCooldownRemaining",
             "function sc_l129_UI_RefreshPlayer",
+            "function sc_l129_GetUnitZ",
+            "function sc_l129_PlaySpecialEffect",
         ):
             self.assertIn(marker, jass_text, f"Missing legacy runtime marker: {marker}")
+
+        # Must contain zero WC3 1.30.0.9655 colliding symbols
+        for sym in ("ANIM_TYPE_DEATH", "ANIM_TYPE_DECAY", "BlzGetUnitZ", "BlzPlaySpecialEffect", "ConvertAnimType"):
+            self.assertIsNone(re.search(rf"\b{sym}\b", jass_text), f"Colliding 1.30 symbol still present: {sym}")
 
         # No .w3x file left in repo root (moved cleanly into map/base/)
         root_w3x = [n for n in os.listdir(REPO_ROOT) if n.lower().endswith(".w3x")]
@@ -134,6 +140,8 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         try:
             pj_ok, pj_out = run_pjass(tmp_path, target="legacy-129")
             self.assertTrue(pj_ok, f"pjass 1.29 failed:\n{pj_out[:1500]}")
+            pj130_ok, pj130_out = run_pjass(tmp_path, target="legacy-130")
+            self.assertTrue(pj130_ok, f"pjass 1.30 failed:\n{pj130_out[:1500]}")
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
@@ -241,10 +249,16 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             "SCRDY startup gate bypassed",
             "call sc_l129_Init()",
             "function sc_l129_UI_RefreshPlayer",
+            "function sc_l129_GetUnitZ",
+            "function sc_l129_PlaySpecialEffect",
             "exitwhen i > 5",
             "if pid < 0 or pid > 5 then",
         ):
             self.assertIn(marker, jass_text, f"Missing 6P legacy runtime marker: {marker}")
+
+        # Must contain zero WC3 1.30.0.9655 colliding symbols
+        for sym in ("ANIM_TYPE_DEATH", "ANIM_TYPE_DECAY", "BlzGetUnitZ", "BlzPlaySpecialEffect", "ConvertAnimType"):
+            self.assertIsNone(re.search(rf"\b{sym}\b", jass_text), f"Colliding 1.30 symbol still present in 6P: {sym}")
 
         with tempfile.NamedTemporaryFile("wb", suffix=".j", delete=False) as tf:
             tmp_path = tf.name
@@ -252,6 +266,8 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         try:
             pj_ok, pj_out = run_pjass(tmp_path, target="legacy-129")
             self.assertTrue(pj_ok, f"pjass 1.29 failed on 6P Hex:\n{pj_out[:1500]}")
+            pj130_ok, pj130_out = run_pjass(tmp_path, target="legacy-130")
+            self.assertTrue(pj130_ok, f"pjass 1.30 failed on 6P Hex:\n{pj130_out[:1500]}")
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)

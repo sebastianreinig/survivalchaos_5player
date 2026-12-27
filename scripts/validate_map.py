@@ -38,6 +38,10 @@ HEADERS_129 = (
     os.path.join(REPO_ROOT, "tools", "jass", "1.29", "common.j"),
     os.path.join(REPO_ROOT, "tools", "jass", "1.29", "blizzard.j"),
 )
+HEADERS_130 = (
+    os.path.join(REPO_ROOT, "tools", "jass", "1.30", "common.j"),
+    os.path.join(REPO_ROOT, "tools", "jass", "1.30", "blizzard.j"),
+)
 
 CRLF_REL_FILES = [
     "war3map.wts",
@@ -84,7 +88,12 @@ def _check_unescaped_backslashes(jass_text):
 def run_pjass(jass_path, target="reforged"):
     if not os.path.isfile(PJASS_BIN):
         return False, f"pjass binary not found at {PJASS_BIN} (run: bash scripts/setup_tools.sh)"
-    common_j, blizzard_j = HEADERS_129 if target in ("legacy-129", "legacy") else HEADERS_30
+    if target == "legacy-130":
+        common_j, blizzard_j = HEADERS_130
+    elif target in ("legacy-129", "legacy"):
+        common_j, blizzard_j = HEADERS_129
+    else:
+        common_j, blizzard_j = HEADERS_30
     for h in (common_j, blizzard_j):
         if not os.path.isfile(h):
             return False, f"Missing JASS header: {h} (run: bash scripts/setup_tools.sh)"

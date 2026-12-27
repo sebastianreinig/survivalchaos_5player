@@ -11,6 +11,7 @@ desktop.ini
 
 # Temporary & scratch files
 scratch/
+todo/
 *.tmp
 *.bak
 

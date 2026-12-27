@@ -17,6 +17,18 @@
 
 ## [Unreleased]
 
+### Fixed
+- **WC3 Patch 1.30.4 JASS-Kompilierfehler behoben (aus `todo/War3Log.txt`):** `devos-map-doctor` (Downport-Ziel `1.29.2`) hatte 5 Symbole gestubbed, die in WC3 `1.30.0.9655` / `1.30.4` bereits nativ existieren (`ANIM_TYPE_DEATH`, `ANIM_TYPE_DECAY`, `BlzGetUnitZ`, `BlzPlaySpecialEffect`, `ConvertAnimType`). Das führte auf Zeile 3 zu `symbol 'ANIM_TYPE_DEATH' redefined` und ~`412.000` Kaskadenfehlern.
+  - [`scripts/legacy_129_patcher.py`](scripts/legacy_129_patcher.py): entfernt die `1.30.0`-Global-Deklarationen (`ANIM_TYPE_*`, `SUBANIM_TYPE_*`, `CAMERA_FIELD_NEARZ`) sowie die 3 Stub-Funktionen, leitet `BlzGetUnitZ` (4×) → `sc_l129_GetUnitZ` (via wiederverwendeter `sc_l129_zloc`) und `BlzPlaySpecialEffect` (2×) → `sc_l129_PlaySpecialEffect` mit Integer-IDs um, reduziert `unconst_handles` von `46` auf `44` und prüft per Guard-Assertion auf `0` verbleibende Vorkommen.
+  - [`tools/jass/1.30/`](tools/jass/1.30/) (`common.j` & `blizzard.j`), [`scripts/validate_map.py`](scripts/validate_map.py) (`--target legacy-130`), [`scripts/build_map.py`](scripts/build_map.py) (doppelter Hard-Gate **`pjass 1.29` + `pjass 1.30`** für 4P & 6P Legacy) und [`tests/test_map_pipeline.py`](tests/test_map_pipeline.py) erweitert.
+
+### Verifizierte Legacy-Builds nach 1.30.4-Fix (`map/publish/`)
+
+| Target | Datei | Größe | CRC32 | SHA-1 | `pjass` |
+|---|---|---:|---|---|---|
+| `legacy-129` (4P) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `98.222.026` B | `c4663fb2` | `ae1b8fb2485f429c4ac986a511e47f0188500c28` | `1.29` (`224.183` Z.) + `1.30` (`224.265` Z.) PASS |
+| `hex6p-legacy-129` (6P) | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.416.598` B | `d3855aca` | `c725305949f4f1d3b014e8a80e00b6bec98dec41` | `1.29` (`223.685` Z.) + `1.30` (`223.767` Z.) PASS |
+
 ### Added
 - `handover/`-Kollaborationssystem inkl. [`handover/README.md`](handover/README.md), [`handover/2026-12-26_5player_conversion_plan/TASK.md`](handover/2026-12-26_5player_conversion_plan/TASK.md) (ersetzt durch 6P-Hexagon) und [`handover/2026-12-26_6player_hexagon_plan/TASK.md`](handover/2026-12-26_6player_hexagon_plan/TASK.md) + [`REPORT.md`](handover/2026-12-26_6player_hexagon_plan/REPORT.md).
 - Dieses [`CHANGELOG.md`](CHANGELOG.md) zur Nachverfolgung aller Änderungen gegenüber der unveränderten Baseline `v1.59c`.

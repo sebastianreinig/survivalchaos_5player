@@ -12,7 +12,7 @@
 | Target | Datei | Größe | CRC32 | SHA-1 | `pjass` | MPQ-Audit |
 |---|---|---:|---|---|---|---|
 | `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.045.037` B | `1ec3f499` | `3ee250b23b64e753f41680d7a4fd5e2b6ad73ecb` | `pjass 3.0`: `225.684` Z. PASS | PASS (`w3i=33`, `w3e=12`, `161×161`, `24`P/`6`F, `doo=24` B) |
-| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.416.063` B | `86d5002d` | `4ac90a50ea724794ddef557e69260935410dafa6` | `pjass 1.29`: `223.685` Z. PASS | PASS (`w3i=25`, `w3e=11`, `161×161`, `24`P/`6`F, obj `<=2`, `939` MDX `0 > v800`, `0` DDS) |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `99.416.598` B | `d3855aca` | `c725305949f4f1d3b014e8a80e00b6bec98dec41` | `pjass 1.29` (`223.685` Z.) + `1.30` (`223.767` Z.) PASS | PASS (`w3i=25`, `w3e=11`, `161×161`, `24`P/`6`F, obj `<=2`, `939` MDX `0 > v800`, `0` DDS) |
 
 > **Pristine Baseline (`map/base/SurvivalChaosReborn_v1.59c.w3x`)** ist unverändert (`93.789.391` B, `CRC32 47e5258b`, `SHA-1 81857163e911ad341dd188bff8451b88c7631add`).  
 > Die bestehenden 4-Spieler-Targets (`reforged`, `legacy-129`, `both`) blieben unangetastet und bestehen alle Tests.
@@ -33,8 +33,9 @@
   - `jfA` (`urT`), `w9s` (`jAs`, `sB/Ulu`, `3RP`-Card-Dealing `ip[]`), `ZMs` (44 Player-Loops ohne `eMs>3`, `LKT` Multiboard 7 Spalten, Autopick `p4/p5`), `SVs` (Defeat `p4/p5`, Rank `<6`), `yws`, `BpA` (`upA==18`).
   - Stride-4 → Stride-6 Pass inkl. `return Player(RCu+6*GetRandomInt(1,3))` (einzige verbleibende `+12`-Ausdrücke sind die Nicht-Spieler-Offsets `Lvd+12` und `y3A+12`).
 - **Legacy 1.29/1.30 Runtime-Engine (`scripts/legacy_129_patcher.py`, `player_count=6`):**
-  - `unconst_handles`: `46`, `stubs_upgraded`: `39`, `dsa_hooked`: `true`, `efd_hooked`: `true`, `wrapped_UnitDamageTarget`: `119`, `wrapped_CdRemaining`: `22`, `wrapped_EndCd`: `2`, `main_init_injected`: `true`, `scrdy_status`: `patched YOm (prep=Rs, ready=hcT)`.
+  - `unconst_handles`: `44`, `dropped_130_globals`: `["ANIM_TYPE_DEATH", "ANIM_TYPE_DECAY"]`, `removed_130_funcs`: `["BlzGetUnitZ", "BlzPlaySpecialEffect", "ConvertAnimType"]`, `stubs_upgraded`: `39`, `dsa_hooked`: `true`, `efd_hooked`: `true`, `wrapped_UnitDamageTarget`: `119`, `wrapped_CdRemaining`: `22`, `wrapped_EndCd`: `2`, `wrapped_GetUnitZ`: `4`, `wrapped_PlaySpecialEffect`: `2`, `main_init_injected`: `true`, `scrdy_status`: `patched YOm (prep=Rs, ready=hcT)`.
   - Alle 6 Player-Indexgrenzen auf `0..5` (`exitwhen i > 5`, `if pid < 0 or pid > 5 then`).
+  - **WC3 1.30.4-Kollisionsfix (`todo/War3Log.txt`):** `ANIM_TYPE_DEATH`/`DECAY`, `BlzGetUnitZ`, `BlzPlaySpecialEffect` und `ConvertAnimType` kollidierten mit Patch `1.30.0.9655`; entfernt/umgeleitet und nun zusätzlich mit **`pjass 1.30`** (`tools/jass/1.30/{common.j,blizzard.j}`) abgesichert.
 - **Build-Integration (`scripts/build_map.py`):**
   - Neue CLI-Targets: `--target hex6p-reforged`, `--target hex6p-legacy-129`, `--target hex6p-both`.
   - Downport via `devos-map-doctor` (`1.29.2`, `6 file(s) rewritten, 0 removed`, `1` Warnung: `"pjass was not run (no pjass)"` — durch unseren eigenen `pjass 1.29`-Hard-Gate abgedeckt).
