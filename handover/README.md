@@ -35,9 +35,10 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[OPEN]` [`2026-12-27_6player_playtest_round4/TASK.md`](2026-12-27_6player_playtest_round4/TASK.md) — **Testspiel Runde 4 (Legacy)**: Lanes wie 4P (Positions-Router), zwei Bonus-Gebäude im Wald, `[sc6]`-Ausgabe.
+- `[OPEN]` [`2026-12-27_6player_playtest_round5/TASK.md`](2026-12-27_6player_playtest_round5/TASK.md) — **Testspiel Runde 5 (Legacy)**: Lanes mit besiegten/leeren Gegnern, Bonus-Auswahl (Screenshot), Spieloptionen.
 
 ## Abgeschlossene / Ersetzte Aufgaben
+- `[DONE]` [`2026-12-27_6player_playtest_round4/TASK.md`](2026-12-27_6player_playtest_round4/TASK.md) — Testspiel Runde 4, Befunde in [`REPORT.md`](2026-12-27_6player_playtest_round4/REPORT.md).
 - `[DONE]` [`2026-12-27_6player_playtest_round3/TASK.md`](2026-12-27_6player_playtest_round3/TASK.md) — Testspiel Runde 3, Befunde in [`REPORT.md`](2026-12-27_6player_playtest_round3/REPORT.md).
 - `[DONE]` [`2026-12-27_6player_playtest_round2/TASK.md`](2026-12-27_6player_playtest_round2/TASK.md) — Testspiel Runde 2, Befunde in [`REPORT.md`](2026-12-27_6player_playtest_round2/REPORT.md).
 - `[DONE]` [`2026-12-27_6player_rework_playtest/TASK.md`](2026-12-27_6player_rework_playtest/TASK.md) — Testspiel Runde 1 des 6P-Rework (Legacy, kein Crash), Befunde in [`REPORT.md`](2026-12-27_6player_rework_playtest/REPORT.md).

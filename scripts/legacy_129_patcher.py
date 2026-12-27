@@ -104,6 +104,8 @@ trigger array sc_l129_dlg_trig
 timer array sc_l129_ui_tmr
 integer array sc_l129_p_root
 integer array sc_l129_p_rootMax
+integer array sc_l129_f_hint
+integer array sc_l129_rowVal
 integer array sc_l129_p_page
 integer array sc_l129_p_nitems
 boolean sc_l129_inited = false
@@ -163,6 +165,7 @@ function sc_l129_UI_AllocFrame takes string fname, agent parentAgent returns age
     set sc_l129_f_en[id] = true
     set sc_l129_f_alive[id] = true
     set sc_l129_f_trig[id] = null
+    set sc_l129_f_hint[id] = 0
     if sc_l129_ui_ht != null then
         call SaveInteger(sc_l129_ui_ht, GetHandleId(loc), 0, id)
     endif
@@ -364,12 +367,53 @@ endfunction
 
 // label for the dialog: one/two character buttons ("-", "+", "X", "<", ">") are named after the
 // closest preceding real button of the same menu and its value text, e.g. "Double Bonus ON (2): +"
+// game options rows (mode settings): the -/+ buttons change Random Bonus, AutoBan Bonus and
+// Income / Bounty; their caption frames are laid out by a table, so the rows are tagged at creation
+function sc_l129_RowName takes integer row returns string
+    if row == 0 then
+        return "Random Bonus"
+    elseif row == 1 then
+        return "AutoBan Bonus"
+    endif
+    return "Income / Bounty"
+endfunction
+
+function sc_l129_HintVal takes agent f, integer row returns nothing
+    local integer id = sc_l129_UI_FrameId(f)
+    if id > 0 and row >= 0 and row <= 2 then
+        set sc_l129_rowVal[row] = id
+    endif
+endfunction
+
+function sc_l129_HintRow takes agent f, integer row, integer more returns nothing
+    local integer id = sc_l129_UI_FrameId(f)
+    if id > 0 and row >= 0 and row <= 2 then
+        set sc_l129_f_hint[id] = 1 + row + 10 * more
+    endif
+endfunction
+
 function sc_l129_GetButtonLabel takes integer fid returns string
     local string s = sc_l129_GetFrameLabel(fid)
+    local integer hint = sc_l129_f_hint[fid]
+    local integer row
+    local string v = ""
     local string ctx = ""
     local string val = ""
     local string t
     local integer j = fid - 1
+    if hint > 0 then
+        set row = ModuloInteger(hint - 1, 10)
+        if sc_l129_rowVal[row] > 0 then
+            set v = sc_l129_StripColors(sc_l129_f_text[sc_l129_rowVal[row]])
+        endif
+        if v != "" then
+            set v = " (now " + v + ")"
+        endif
+        if hint > 10 then
+            return sc_l129_RowName(row) + v + ": + more"
+        endif
+        return sc_l129_RowName(row) + v + ": - less"
+    endif
     if StringLength(s) > 2 then
         return s
     endif
@@ -1321,6 +1365,19 @@ def _patch_log_level(text):
     return text[:m.start()] + new_head + text[m.end():], m.group(1)
 
 
+def _patch_option_rows(text):
+    """Tags the -/+ buttons of the three game-option rows (see sc_l129_HintRow)."""
+    rx = re.compile(r'(set (\w+)\[(\w+)\]=MTA\("h3",""\)\n)((?:[^\n]*\n){0,12}?)(set (\w+)\[\3\]=(\w+)\n)'
+                    r'((?:[^\n]*\n){0,6}?)(set \6\[\3\+3\]=(\w+)\n)')
+
+    def rep(m):
+        return (m.group(1) + f"call sc_l129_HintVal({m.group(2)}[{m.group(3)}],{m.group(3)})\n" + m.group(4)
+                + m.group(5) + f"call sc_l129_HintRow({m.group(7)},{m.group(3)},0)\n" + m.group(8)
+                + m.group(9) + f"call sc_l129_HintRow({m.group(10)},{m.group(3)},1)\n")
+    text, n = rx.subn(rep, text)
+    return text, n
+
+
 def _remove_function(text, fn_name):
     """Removes a top-level function definition by exact name; returns (new_text, removed_bool)."""
     pat = re.compile(rf"(?ms)^(?:constant\s+)?function\s+{re.escape(fn_name)}\s+takes\b.*?^endfunction\s*\n?")
@@ -1451,6 +1508,8 @@ def apply_legacy_129_runtime(jass_text, bypass_scrdy=True, player_count=4):
     stats["efd_hooked"] = True
     text, log_fn = _patch_log_level(text)
     stats["log_level_patched"] = log_fn
+    text, rows_n = _patch_option_rows(text)
+    stats["option_rows_tagged"] = rows_n
 
     # 5. Wrap UnitDamageTarget / Cooldown / 1.30-colliding call sites
     skip = (

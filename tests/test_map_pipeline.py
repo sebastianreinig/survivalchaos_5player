@@ -372,6 +372,17 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             body = S.fn_text(fn)
             self.assertIsNone(re.search(r"(?<![A-Za-z0-9_$])(mU|IRT|N1T|c8T|d0T|kaT|Gj|gM)(?![A-Za-z0-9_])", body),
                               f"{fn} still contains 4-position code")
+        # playtest 4: with every opponent defeated (empty slots) the router returned no target and the
+        # units stopped at their first waypoint; lanes must keep walking like the fixed 4P waypoints
+        self.assertIn("sc6_AnyEnemyAlive(", S.fn_text("sc6_Next"))
+        self.assertIn("return ModuloInteger(", S.fn_text("sc6_PickTarget").split("// no living enemy")[-1])
+        # no sc6_* parameter or local may carry the name of a global (obfuscated 1-3 letter globals)
+        gm = re.search(r"(?ms)^globals\s*$(.*?)^endglobals", S.text)
+        gnames = set(re.findall(r"(?m)^\s*(?:constant\s+)?\w+\s+(?:array\s+)?(\w+)", gm.group(1)))
+        for m in re.finditer(r"(?ms)^function (sc6_\w+) takes (.*?) returns \w+\n(.*?)^endfunction", S.text):
+            names = [p.split()[-1] for p in m.group(2).split(",") if p.strip() != "nothing"]
+            names += re.findall(r"(?m)^local\s+\w+\s+(?:array\s+)?(\w+)", m.group(3))
+            self.assertEqual([v for v in names if v in gnames], [], f"{m.group(1)} shadows globals")
         main = S.fn_text("main")
         # router triggers must be registered before the package inits (a failing Wurst package init
         # kills the main thread via WKm -> 1/0); AI/gate hooks run from a 0 s timer

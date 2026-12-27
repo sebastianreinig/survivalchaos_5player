@@ -1607,6 +1607,47 @@ def part_b_extra():
     return "\n".join(L) + "\n"
 
 
+_RX_NOT_CODE = re.compile(r'"(?:[^"\\]|\\.)*"|//[^\n]*')
+
+
+def unshadow_sc6_locals(text):
+    """Renames every parameter/local of the injected sc6_* functions that has the name of a global
+    (t, d, o, id, u, ...) to sc6v_<name>. The obfuscated 4P script uses short global names; the
+    doctor only fixes locals that shadow global arrays, and the 6P router must not depend on how
+    the 1.29/1.30 VM resolves shadowed non-array globals (playtest: routed units got no target)."""
+    gm = re.search(r"(?ms)^globals\s*$(.*?)^endglobals", text)
+    gnames = set(re.findall(r"(?m)^\s*(?:constant\s+)?\w+\s+(?:array\s+)?(\w+)", gm.group(1)))
+    out, pos, n = [], 0, 0
+    for m in re.finditer(r"(?ms)^function (sc6_\w+) takes (.*?) returns \w+\n.*?^endfunction", text):
+        params = [p.split()[-1] for p in m.group(2).split(",") if p.strip() != "nothing"]
+        locs = re.findall(r"(?m)^local\s+\w+\s+(?:array\s+)?(\w+)", m.group(0))
+        clash = sorted({v for v in params + locs if v in gnames})
+        if not clash:
+            continue
+        rx = re.compile(r"\b(%s)\b" % "|".join(map(re.escape, clash)))
+        body = m.group(0)
+        hdr_end = body.index("\n")
+        head, rest = body[:hdr_end], body[hdr_end:]
+        fname_part, takes_part = head.split(" takes ", 1)
+
+        def sub_code(seg):
+            res, p0 = [], 0
+            for q in _RX_NOT_CODE.finditer(seg):
+                res.append(rx.sub(lambda z: "sc6v_" + z.group(1), seg[p0:q.start()]))
+                res.append(q.group(0))
+                p0 = q.end()
+            res.append(rx.sub(lambda z: "sc6v_" + z.group(1), seg[p0:]))
+            return "".join(res)
+
+        new_body = fname_part + " takes " + sub_code(takes_part) + sub_code(rest)
+        out.append(text[pos:m.start()])
+        out.append(new_body)
+        pos = m.end()
+        n += len(clash)
+    out.append(text[pos:])
+    return "".join(out), n
+
+
 def convert_jass(text, layout, stop_after=None):
     text, n_line = apply_line_edits(text)
     S = Script(text)
@@ -1635,6 +1676,8 @@ def convert_jass(text, layout, stop_after=None):
     patch_team_strides(S)
     patch_review_fixes(S)
     S.insert_before_fn("main", part_b_extra(), "inject_part_b_extra")
+    S.text, n_unshadow = unshadow_sc6_locals(S.text)
+    S.log.append({"patch": "unshadow_sc6_locals", "count": n_unshadow})
     return S
 
 

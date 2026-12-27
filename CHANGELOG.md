@@ -17,6 +17,22 @@
 
 ## [Unreleased]
 
+### 5-Player (6P-Testspiel-Fixes Runde 4, `2026-12-27`)
+
+Rückmeldung Testspiel 4 mit `[sc6]`-Ausgabe: `orders ok=79 fail=1155`, stehende Einheit bei `(-1409,7505)` mit `lane=1 target=-1`. Details: [`handover/2026-12-27_6player_playtest_round4/REPORT.md`](handover/2026-12-27_6player_playtest_round4/REPORT.md).
+
+- **Fixed – Ursache „Einheiten laufen nicht“:** Die Einheiten liefen bis zum ersten Wegpunkt (`(-1424,7424)`, Kantenlane) und blieben dort stehen, weil der Router kein Ziel fand: Im Testspiel galten alle anderen Positionen als besiegt (`CuR`), und `sc6_PickTarget` lieferte dann `-1`. Die 4P-Wegpunkte hängen nicht davon ab, ob der Gegner noch lebt. Mit allen Gegnern besiegt reproduziert die Simulation des alten Builds genau das Bild (alle Spawns bleiben am ersten Wegpunkt); der neue Build läuft weiter: ohne lebenden Gegner geht die Lane zur Nachbarbasis und von dort durch die gefallenen Basen weiter um den Ring.
+- **Fixed – Variablennamen:** Alle Parameter und Locals der `sc6_*`-Funktionen, die wie ein Global der Map heißen (`t`, `d`, `o`, `id`, `u`, …), heißen jetzt `sc6v_<name>` (Build-Schritt `unshadow_sc6_locals`, Test prüft 0 Überschneidungen).
+- **Changed – Diagnose:** `[sc6] positions:` zeigt je Position lebend/besiegt, Slot (playing/empty/left) und user/cpu.
+- **Legacy 1.29–1.30 – Spieloptionen:** Die `-`/`+`-Buttons hießen nach dem Button davor (z. B. „Double Bonus ON: +“), ändern aber **Random Bonus**, **AutoBan Bonus** und **Income / Bounty**. Jetzt: `AutoBan Bonus (now 6): - less`. Gilt auch für die 4P-Legacy-Map.
+- **Tests:** Router-Fallback ohne lebende Gegner, keine Namensüberschneidung in `sc6_*`. Suite **12/12 OK**, `validate_map.py` **8/8**.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.147.563` B | `b6d885d5` | `fab5e459f4fcce9e0b0a6d45dd935d596727cf55` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.214.373` B | `da421119` | `48878da1ad2e7164afb3b8692f263457a5108918` | `pjass 1.29` + `1.30` + Audit PASS |
+| `legacy-129` (4P, nur Legacy-Bridge) | `map/publish/SurvivalChaosReborn_v1.59c_LEGACY_129_130.w3x` | `99.731.535` B | `da4c4994` | `c6b9057516756b604df0e8d657cd777794a01343` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### 5-Player (6P-Testspiel-Fixes Runde 3, `2026-12-27`)
 
 Rückmeldung Testspiel 3: Einheiten bleiben stehen und laufen erst nach längerer Zeit los, dann schlecht (nicht wie 4P). Die Bonus-Gebäude der Rasse sollen weiter im Wald stehen, und es müssen zwei sein. Details: [`handover/2026-12-27_6player_playtest_round3/REPORT.md`](handover/2026-12-27_6player_playtest_round3/REPORT.md).
