@@ -109,7 +109,7 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T7]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T8]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
         "call SetPlayers(24)",
         "call SetTeams(24)",
@@ -393,15 +393,16 @@ def patch_lis(S):
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
         "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bldX[xis*10+8],sc6_bldY[xis*10+8],270.)",
-        "// hide EYT first so its double-bonus copy L3T gets the same spot instead of being pushed aside",
-        "call ShowUnit(EYT[xis],false)",
         "if AFT then",
         "set Zis=EYT[xis]",
         "set Cis=GetOwningPlayer(Zis)",
         "set Zis=EYT[xis]",
         "set Gis=GetUnitTypeId(Zis)",
-        "// [HEX-6P] L3T gets its own spot next to EYT in the forest clearing (4P: pushed aside by the engine)",
-        "set L3T[xis]=Lcm(Cis,Gis,sc6_bldX[xis*10+9],sc6_bldY[xis*10+9],180.)",
+        "// [HEX-6P] exactly like 4P: L3T is created on the (still visible) EYT and WC3 puts it right next to it,",
+        "// wherever EYT ended up (playtest 6: two fixed spots ended up 660 apart)",
+        "set Wis=yQA(EYT[xis])",
+        "set jis=bUT",
+        "set L3T[xis]=Lcm(Cis,Gis,Wis,jis,180.)",
         "set Zis=L3T[xis]",
         "call ShowUnit(Zis,false)",
         "endif",
@@ -415,6 +416,9 @@ def patch_lis(S):
     # bounds already changed by the line edit list; assert them
     S.sub("Lis_xis_le_5", "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then",
           "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then", fn=fn)
+    # the race terrain decoration below re-derives the terrain pathing; restore the 6P forest walls afterwards
+    S.sub("Lis_restore_pathing", "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then",
+          "if xis>=0 and xis<=5 then\nset sc6_rpPending[xis]=true\nendif\nif V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then", fn=fn)
     S.sub("Lis_chosen_msg_loop", "exitwhen Bis or cis>5\n", "exitwhen Bis or cis>5\n", fn=fn)
 
 

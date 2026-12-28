@@ -325,8 +325,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             # pushed out of the clearing into the lane)
             h = geo.MARKER_MAX_FOOTPRINT / 2
             m1, m2 = p["buildings"]["marker"][:2], p["buildings"]["marker2"][:2]
-            self.assertGreaterEqual(math.hypot(m1[0] - m2[0], m1[1] - m2[1]), geo.MARKER_MAX_FOOTPRINT + 64 - 1)
-            self.assertLessEqual(math.hypot(m1[0] - m2[0], m1[1] - m2[1]), geo.MARKER_MAX_FOOTPRINT + 128)
+            self.assertAlmostEqual(math.hypot(m1[0] - m2[0], m1[1] - m2[1]), geo.MARKER_HALF, delta=1.0)
             for key in ("marker", "marker2"):
                 mx, my = p["buildings"][key][:2]
                 for dx in (-h, 0, h):

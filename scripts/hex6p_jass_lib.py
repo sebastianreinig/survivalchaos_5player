@@ -96,6 +96,16 @@ integer sc6_evN=0
 integer sc6_exN=0
 integer sc6_tagN=0
 boolean sc6_quiet=true
+integer array sc6_stuck
+integer array sc6_laneN
+integer array sc6_idleG
+unit array sc6_stuckU
+unit array sc6_idleU
+boolean array sc6_rpPending
+boolean sc6_rpStart=false
+string array sc6_rpBefore
+real array sc6_fx
+real array sc6_fy
 """
 
 
@@ -537,12 +547,148 @@ def region_cells_fn(name, cells_by_index):
     return L
 
 
+RESTORE_R = 2304.0   # race terrain decoration (SetTerrainType up to 16 tiles = 2048 around the main building)
+RESTORE_SPLIT = 3
+
+
+def restore_cells(layout, g):
+    """Runs of 32x32 pathing cells around base g with the state of war3map.wpm (True = walkable+buildable)."""
+    import math
+    pk = geo.pockets(layout)
+    bx, by = layout["positions"][g]["buildings"]["main"][:2]
+    half = geo.HALF_WORLD
+    rows = []
+    j0 = int((by - RESTORE_R + half) // 32)
+    j1 = int((by + RESTORE_R + half) // 32)
+    for j in range(j0, j1 + 1):
+        y = -half + (j + 0.5) * 32.0
+        dy = y - by
+        if abs(dy) > RESTORE_R:
+            continue
+        w = math.sqrt(RESTORE_R * RESTORE_R - dy * dy)
+        i0 = int((bx - w + half) // 32)
+        i1 = int((bx + w + half) // 32)
+        runs = []
+        for i in range(i0, i1 + 1):
+            x = -half + (i + 0.5) * 32.0
+            st = geo.inside_hex(x, y, geo.R_PLAYABLE) and geo.walkable(x, y, pk)
+            if runs and runs[-1][2] == st and runs[-1][0] + 32.0 * runs[-1][1] == x:
+                runs[-1][1] += 1
+            else:
+                runs.append([x, 1, st])
+        rows.append((y, runs))
+    return rows
+
+
+def forest_probe_points(layout):
+    """4 points per base in the forest next to the base (unwalkable in war3map.wpm, >= 150 from any tree)."""
+    import math
+    import generate_hex_layout as gen
+    trees, _ = gen.place_doodads(layout, gen.read_doo(gen.DEFAULT_BASE_DOO))
+    pk = geo.pockets(layout)
+    out = {}
+    for p in layout["positions"]:
+        g = p["g"]
+        pts = []
+        for side in (-1.0, 1.0):
+            cands = []
+            for a in range(700, 2100, 32):
+                for b in range(-2100, -500, 32):
+                    x, y = geo.local(g, side * a, b)
+                    d = math.hypot(side * a, b)
+                    if not (1300 <= d <= 2000) or geo.walkable(x, y, pk):
+                        continue
+                    tmin = min(math.hypot(x - tx, y - ty) for tx, ty in trees if abs(tx - x) < 400 and abs(ty - y) < 400) \
+                        if any(abs(tx - x) < 400 and abs(ty - y) < 400 for tx, ty in trees) else 999.0
+                    if tmin >= 150:
+                        cands.append((-tmin, d, x, y))
+            cands.sort()
+            pts += [(c[2], c[3]) for c in cands[:2]]
+        out[g] = pts
+    return out
+
+
 def part_b(layout):
     pos = layout["positions"]
     sec = layout["sectors"]
     L = []
     a = L.append
     a("// ================= [HEX-6P] sc6 runtime part B (router, fences, gates) =================")
+    a("// race terrain decoration (Lis -> SetTerrainType around the main building) re-derives the terrain pathing")
+    a("// of the painted tiles; 4P walls are cliffs, the 6P forest walls only exist in war3map.wpm. Restore them.")
+    a("function sc6_RpRun takes real x,real y,integer n,boolean w returns nothing")
+    a("local integer i=0")
+    a("loop")
+    a("exitwhen i>=n")
+    a("call SetTerrainPathable(x+32.*i,y,PATHING_TYPE_WALKABILITY,w)")
+    a("call SetTerrainPathable(x+32.*i,y,PATHING_TYPE_BUILDABILITY,w)")
+    a("set i=i+1")
+    a("endloop")
+    a("endfunction")
+    for g in range(6):
+        rows = restore_cells(layout, g)
+        k = (len(rows) + RESTORE_SPLIT - 1) // RESTORE_SPLIT
+        for part in range(RESTORE_SPLIT):
+            a(f"function sc6_Rp{g}_{part} takes nothing returns nothing")
+            for y, runs in rows[part * k:(part + 1) * k]:
+                for x, n, st in runs:
+                    a(f"call sc6_RpRun({jr(x)},{jr(y)},{n},{'true' if st else 'false'})")
+            a("endfunction")
+    fp = forest_probe_points(layout)
+    a("function sc6_InitForestProbe takes nothing returns nothing")
+    for g in range(6):
+        for i, (x, y) in enumerate(fp[g]):
+            a(f"set sc6_fx[{g * 4 + i}]={jr(x)}")
+            a(f"set sc6_fy[{g * 4 + i}]={jr(y)}")
+    a("endfunction")
+    a("function sc6_ForestState takes integer g returns string")
+    a('local string r=""')
+    a("local integer i=0")
+    a("loop")
+    a("exitwhen i>3")
+    a("if IsTerrainPathable(sc6_fx[g*4+i],sc6_fy[g*4+i],PATHING_TYPE_WALKABILITY) then")
+    a('set r=r+"x"')
+    a("else")
+    a('set r=r+"."')
+    a("endif")
+    a("set i=i+1")
+    a("endloop")
+    a("if IsTerrainPathable(sc6_bldX[g*10+8],sc6_bldY[g*10+8],PATHING_TYPE_BUILDABILITY) then")
+    a('set r=r+"-"')
+    a("else")
+    a('set r=r+"b"')
+    a("endif")
+    a("return r")
+    a("endfunction")
+    a("function sc6_ReapplyPathing takes integer g returns nothing")
+    a("if g<0 or g>5 then")
+    a("return")
+    a("endif")
+    a("set sc6_rpBefore[g]=sc6_ForestState(g)")
+    for part in range(RESTORE_SPLIT):
+        a(f'call ExecuteFunc("sc6_Rp"+I2S(g)+"_{part}")')
+    a("endfunction")
+    a("function sc6_RpTick takes nothing returns nothing")
+    a("local integer g=0")
+    a("if L7T and not sc6_rpStart then")
+    a("// game start: once more for every base (all races are decorated by now)")
+    a("set sc6_rpStart=true")
+    a("loop")
+    a("exitwhen g>5")
+    a("set sc6_rpPending[g]=true")
+    a("set g=g+1")
+    a("endloop")
+    a("set g=0")
+    a("endif")
+    a("loop")
+    a("exitwhen g>5")
+    a("if sc6_rpPending[g] then")
+    a("set sc6_rpPending[g]=false")
+    a("call sc6_ReapplyPathing(g)")
+    a("endif")
+    a("set g=g+1")
+    a("endloop")
+    a("endfunction")
     # ------------------------------------------------------------------ router
     a("// next waypoint for a unit u of human position o entering waypoint id (0 = no order)")
     a("function sc6_Next takes unit u,integer id,integer o returns integer")
@@ -816,6 +962,16 @@ def part_b(layout):
     a("set x=GetUnitX(u)")
     a("set y=GetUnitY(u)")
     a("set cur=LoadInteger(sc6_ht,h,3)")
+    a("// movement tracking for -sc6: a unit with an order that moved less than 24 since the last tick is stuck")
+    a("set sc6_laneN[g]=sc6_laneN[g]+1")
+    a("if GetUnitCurrentOrder(u)!=0 and HaveSavedReal(sc6_ht,h,5) and(x-LoadReal(sc6_ht,h,5))*(x-LoadReal(sc6_ht,h,5))+(y-LoadReal(sc6_ht,h,6))*(y-LoadReal(sc6_ht,h,6))<24.*24. then")
+    a("set sc6_stuck[g]=sc6_stuck[g]+1")
+    a("if sc6_stuckU[g]==null then")
+    a("set sc6_stuckU[g]=u")
+    a("endif")
+    a("endif")
+    a("call SaveReal(sc6_ht,h,5,x)")
+    a("call SaveReal(sc6_ht,h,6,y)")
     a("if cur==0 and GetUnitCurrentOrder(u)!=0 and(x-sc6_bx[g])*(x-sc6_bx[g])+(y-sc6_by[g])*(y-sc6_by[g])<1800.*1800. then")
     a("// fresh spawn (only the 4P spawn order so far): take over with the router right away")
     a("set ok=sc6_Advance(u,g,sc6_NearestNode(x,y,g))")
@@ -828,8 +984,9 @@ def part_b(layout):
     a("endif")
     a("elseif GetUnitCurrentOrder(u)==0 then")
     a("set sc6_wdIdle=sc6_wdIdle+1")
-    a("if sc6_dU==null then")
-    a("set sc6_dU=u")
+    a("set sc6_idleG[g]=sc6_idleG[g]+1")
+    a("if sc6_idleU[g]==null then")
+    a("set sc6_idleU[g]=u")
     a("endif")
     a("if cur>0 and(x-HT[cur])*(x-HT[cur])+(y-vkR[cur])*(y-vkR[cur])<700.*700. then")
     a("// idle close to the waypoint (crowd, building in the way): treat as reached")
@@ -863,6 +1020,11 @@ def part_b(layout):
     a("endfunction")
     a("function sc6_WdScan takes integer g returns nothing")
     a("set sc6_wdG=g")
+    a("set sc6_stuck[g]=0")
+    a("set sc6_laneN[g]=0")
+    a("set sc6_idleG[g]=0")
+    a("set sc6_stuckU[g]=null")
+    a("set sc6_idleU[g]=null")
     a('call ExecuteFunc("sc6_WdScanCur")')
     a("endfunction")
     a("// alive/defeated, slot playing/empty/left, user/computer: e.g. 'alive,playing,user'")
@@ -887,6 +1049,124 @@ def part_b(layout):
     a("set p=null")
     a("return r")
     a("endfunction")
+    a("// engine pathing probe (IsTerrainPathable is true when the point is NOT pathable)")
+    a("function sc6_Pc takes real x,real y returns string")
+    a("if IsTerrainPathable(x,y,PATHING_TYPE_WALKABILITY) then")
+    a('return "x"')
+    a("endif")
+    a('return "."')
+    a("endfunction")
+    a("function sc6_Bc takes real x,real y returns string")
+    a("if IsTerrainPathable(x,y,PATHING_TYPE_BUILDABILITY) then")
+    a('return "-"')
+    a("endif")
+    a('return "b"')
+    a("endfunction")
+    a("// lane profile of position g: n samples from local (a0,b0) in steps (da,db); per sample the number of")
+    a("// blocked points among centre and +-300 across the lane (0 = open, 3 = closed)")
+    a("function sc6_Profile takes integer g,real a0,real b0,real da,real db,integer n returns string")
+    a('local string r=""')
+    a("local integer i=0")
+    a("local integer c")
+    a("local real a")
+    a("local real b")
+    a("local real cx")
+    a("local real cy")
+    a("local real ox")
+    a("local real oy")
+    a("loop")
+    a("exitwhen i>=n")
+    a("set a=a0+da*i")
+    a("set b=b0+db*i")
+    a("set cx=sc6_bx[g]+a*sc6_tx[g]+b*sc6_ux[g]")
+    a("set cy=sc6_by[g]+a*sc6_ty[g]+b*sc6_uy[g]")
+    a("if db==0. then")
+    a("set ox=300.*sc6_ux[g]")
+    a("set oy=300.*sc6_uy[g]")
+    a("else")
+    a("set ox=300.*sc6_tx[g]")
+    a("set oy=300.*sc6_ty[g]")
+    a("endif")
+    a("set c=0")
+    a("if IsTerrainPathable(cx,cy,PATHING_TYPE_WALKABILITY) then")
+    a("set c=c+1")
+    a("endif")
+    a("if IsTerrainPathable(cx+ox,cy+oy,PATHING_TYPE_WALKABILITY) then")
+    a("set c=c+1")
+    a("endif")
+    a("if IsTerrainPathable(cx-ox,cy-oy,PATHING_TYPE_WALKABILITY) then")
+    a("set c=c+1")
+    a("endif")
+    a("set r=r+I2S(c)")
+    a("set i=i+1")
+    a("endloop")
+    a("return r")
+    a("endfunction")
+    a("function sc6_Ring takes real x,real y returns string")
+    a('local string r=""')
+    a("local integer i=0")
+    a("loop")
+    a("exitwhen i>7")
+    a("set r=r+sc6_Pc(x+64.*Cos(i*45.*bj_DEGTORAD),y+64.*Sin(i*45.*bj_DEGTORAD))")
+    a("set i=i+1")
+    a("endloop")
+    a("return r")
+    a("endfunction")
+    a("function sc6_Off takes unit u,integer i returns string")
+    a("if u==null then")
+    a('return "?"')
+    a("endif")
+    a('return I2S(R2I(GetUnitX(u)-sc6_bldX[i]))+"/"+I2S(R2I(GetUnitY(u)-sc6_bldY[i]))')
+    a("endfunction")
+    a("function sc6_BuildSpot takes integer i returns string")
+    a("local real x=sc6_bldX[i]")
+    a("local real y=sc6_bldY[i]")
+    a("return sc6_Bc(x,y)+sc6_Bc(x-112.,y-112.)+sc6_Bc(x+112.,y-112.)+sc6_Bc(x-112.,y+112.)+sc6_Bc(x+112.,y+112.)")
+    a("endfunction")
+    a("function sc6_Probe takes player p,integer g returns nothing")
+    a("local string s")
+    a("local unit u")
+    a("local unit b")
+    a("local integer k=1")
+    a("local real f")
+    a("local integer h")
+    a("local integer cur")
+    a('call DisplayTimedTextToPlayer(p,0.,0.,90.,"|cffffcc00[sc6]|r walk CCW "+sc6_Profile(g,-400.,0.,-200.,0.,18)+" CW "+sc6_Profile(g,400.,0.,200.,0.,18))')
+    a('call DisplayTimedTextToPlayer(p,0.,0.,90.,"|cffffcc00[sc6]|r walk centre "+sc6_Profile(g,0.,-400.,0.,-300.,19)+" forest before "+sc6_rpBefore[g]+" now "+sc6_ForestState(g))')
+    a('set s="|cffffcc00[sc6]|r spawn"')
+    a("loop")
+    a("exitwhen k>3")
+    a("if k==1 then")
+    a("set b=vAR[g]")
+    a("elseif k==2 then")
+    a("set b=XxR[g]")
+    a("else")
+    a("set b=o4T[g]")
+    a("endif")
+    a("if b!=null then")
+    a("set f=GetUnitFacing(b)*bj_DEGTORAD")
+    a('set s=s+" "+sc6_Pc(GetUnitX(b)+288.*Cos(f),GetUnitY(b)+288.*Sin(f))+sc6_Pc(GetUnitX(b)+320.*Cos(f),GetUnitY(b)+320.*Sin(f))+sc6_Pc(GetUnitX(b)+352.*Cos(f),GetUnitY(b)+352.*Sin(f))')
+    a("endif")
+    a("set k=k+1")
+    a("endloop")
+    a('set s=s+" base off main "+sc6_Off(EQ[g],g*10)+" cw "+sc6_Off(vAR[g],g*10+1)+" ccw "+sc6_Off(XxR[g],g*10+2)+" mid "+sc6_Off(o4T[g],g*10+3)')
+    a('set s=s+" build EYT "+sc6_BuildSpot(g*10+8)+" L3T "+sc6_BuildSpot(g*10+9)')
+    a("call DisplayTimedTextToPlayer(p,0.,0.,90.,s)")
+    a('set s="|cffffcc00[sc6]|r lane units "+I2S(sc6_laneN[g])+" stuck "+I2S(sc6_stuck[g])+" idle "+I2S(sc6_idleG[g])')
+    a("set u=sc6_stuckU[g]")
+    a("if u!=null and GetWidgetLife(u)>.405 then")
+    a("set h=GetHandleId(u)")
+    a("set cur=LoadInteger(sc6_ht,h,3)")
+    a('set s=s+" | stuck ("+I2S(R2I(GetUnitX(u)))+","+I2S(R2I(GetUnitY(u)))+") p"+I2S(GetPlayerId(GetOwningPlayer(u)))+" lane "+I2S(LoadInteger(sc6_ht,h,2))+" order "+I2S(GetUnitCurrentOrder(u))+" wp "+I2S(cur)')
+    a("if cur>0 then")
+    a('set s=s+" dist "+I2S(R2I(SquareRoot((GetUnitX(u)-HT[cur])*(GetUnitX(u)-HT[cur])+(GetUnitY(u)-vkR[cur])*(GetUnitY(u)-vkR[cur]))))')
+    a("endif")
+    a('set s=s+" ring "+sc6_Ring(GetUnitX(u),GetUnitY(u))+" here "+sc6_Pc(GetUnitX(u),GetUnitY(u))')
+    a("endif")
+    a("call DisplayTimedTextToPlayer(p,0.,0.,90.,s)")
+    a("set u=null")
+    a("set b=null")
+    a("endfunction")
     a("function sc6_DiagFor takes player p returns nothing")
     a("local integer g=GetPlayerId(p)")
     a("local integer h")
@@ -894,21 +1174,11 @@ def part_b(layout):
     a("if g<0 or g>5 then")
     a("return")
     a("endif")
-    a("set sc6_wdIdle=0")
-    a("set sc6_dU=null")
-    a("call sc6_WdScan(g)")
+    a("set sc6_dU=sc6_idleU[g]")
     a('set s="|cffffcc00[sc6]|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
     a('set s=s+" trig="+I2S(sc6_trigN)+"/"+I2S(IntegerTertiaryOp(sc6_trigDone,1,0))')
     a('set s=s+" late="+I2S(IntegerTertiaryOp(sc6_lateDone,1,0))+" err="+I2S(sc6_errN)')
-    a('set s=s+" orders ok="+I2S(sc6_wdOk)+" fail="+I2S(sc6_wdFail)+" idle now="+I2S(sc6_wdIdle)+" events wp="+I2S(sc6_evN)+" exit="+I2S(sc6_exN)+" spawnTag="+I2S(sc6_tagN)')
-    a("call DisplayTimedTextToPlayer(p,0.,0.,60.,s)")
-    a('set s="|cffffcc00[sc6]|r positions:"')
-    a("set h=0")
-    a("loop")
-    a("exitwhen h>5")
-    a('set s=s+" "+I2S(h)+"="+sc6_SlotTag(h)')
-    a("set h=h+1")
-    a("endloop")
+    a('set s=s+" orders ok="+I2S(sc6_wdOk)+" fail="+I2S(sc6_wdFail)+" idle now="+I2S(sc6_idleG[g])+" events wp="+I2S(sc6_evN)+" exit="+I2S(sc6_exN)+" spawnTag="+I2S(sc6_tagN)')
     a("call DisplayTimedTextToPlayer(p,0.,0.,60.,s)")
     a("if sc6_dU!=null then")
     a("set h=GetHandleId(sc6_dU)")
@@ -927,6 +1197,7 @@ def part_b(layout):
     a('call DisplayTimedTextToPlayer(p,0.,0.,60.,"|cffffcc00[sc6]|r last error: "+sc6_lastErr)')
     a("endif")
     a("set sc6_dU=null")
+    a("call sc6_Probe(p,g)")
     a("endfunction")
     a("function sc6_Diag takes nothing returns nothing")
     a("call sc6_DiagFor(GetTriggerPlayer())")
@@ -998,6 +1269,8 @@ def part_b(layout):
     a("call TriggerAddAction(t,function sc6_OnDeath)")
     a("set sc6_wdGrp=CreateGroup()")
     a("call TimerStart(CreateTimer(),1.,true,function sc6_WdTick)")
+    a("call sc6_InitForestProbe()")
+    a("call TimerStart(CreateTimer(),.25,true,function sc6_RpTick)")
     a("set sc6_trigDone=true")
     a("set t=null")
     a("endfunction")

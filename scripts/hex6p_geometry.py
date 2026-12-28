@@ -82,7 +82,7 @@ MARKER_POCKET = 700.0         # clearing for the two bonus-picker buildings EYT 
                               # 8x8 Foundations: an upgraded bonus building with a 16x16 footprint pushed
                               # the second one out of the clearing into the lane, playtest 6)
 MARKER_LOCAL = (-1472.0, -1984.0)  # centre of the bonus-picker clearing in the local base frame (4P EYT: -1152, -1088)
-MARKER_HALF = 288.0           # EYT / L3T stand +-288 along the edge: room for two 16x16 footprints + 64 gap
+MARKER_HALF = 256.0           # EYT stands in the clearing centre; L3T is put next to it by WC3 (4P), expected 256 along the edge
 MARKER_MAX_FOOTPRINT = 512.0  # largest bonus building footprint (16x16 pathing cells)
 # Lane units spawn at 96/128/160 along the barracks facing (4P); that point lies inside the 12x12
 # barracks footprint and WC3 pushes the unit to the nearest free cell, which on the 60 degree bases is
@@ -221,8 +221,8 @@ def build_layout():
                 [*map(r1, building_pos(g, 384, 384)), r1(45.0 + a - 90.0)],
                 [*map(r1, building_pos(g, 384, -384)), r1(315.0 + a - 90.0)],
             ],
-            "marker": [*map(r1, local(g, MARKER_LOCAL[0] + MARKER_HALF, MARKER_LOCAL[1])), 270.0],  # EYT (exact rotation like the trees)
-            "marker2": [*map(r1, local(g, MARKER_LOCAL[0] - MARKER_HALF, MARKER_LOCAL[1])), 270.0],  # L3T (double bonus)
+            "marker": [*map(r1, local(g, MARKER_LOCAL[0], MARKER_LOCAL[1])), 270.0],  # EYT in the clearing centre (exact rotation like the trees)
+            "marker2": [*map(r1, local(g, MARKER_LOCAL[0] - MARKER_HALF, MARKER_LOCAL[1])), 270.0],  # L3T expected spot (WC3 places it next to EYT)
             "marker_center": [*map(r1, local(g, MARKER_LOCAL[0], MARKER_LOCAL[1]))],
         }
         # Dragon Keep summon points (4P i7/AZT top table): (a,b) in the local frame

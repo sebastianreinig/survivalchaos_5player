@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 209306,
+ "lines": 212037,
  "patches": [
   {
    "patch": "line_edits",
@@ -291,6 +291,11 @@
   },
   {
    "patch": "Lis_xis_le_5",
+   "fn": "Lis",
+   "count": 1
+  },
+  {
+   "patch": "Lis_restore_pathing",
    "fn": "Lis",
    "count": 1
   },
@@ -1086,7 +1091,7 @@
   },
   {
    "patch": "unshadow_sc6_locals",
-   "count": 166
+   "count": 212
   }
  ]
 }
