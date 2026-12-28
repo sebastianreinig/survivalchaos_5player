@@ -79,9 +79,7 @@
    ],
    "slots": {
     "human": 0,
-    "bot_left": 6,
-    "bot_center": 12,
-    "bot_right": 18
+    "bot": 6
    },
    "ccw": 1,
    "cw": 5,
@@ -329,9 +327,7 @@
    ],
    "slots": {
     "human": 1,
-    "bot_left": 7,
-    "bot_center": 13,
-    "bot_right": 19
+    "bot": 7
    },
    "ccw": 2,
    "cw": 0,
@@ -579,9 +575,7 @@
    ],
    "slots": {
     "human": 2,
-    "bot_left": 8,
-    "bot_center": 14,
-    "bot_right": 20
+    "bot": 8
    },
    "ccw": 3,
    "cw": 1,
@@ -829,9 +823,7 @@
    ],
    "slots": {
     "human": 3,
-    "bot_left": 9,
-    "bot_center": 15,
-    "bot_right": 21
+    "bot": 9
    },
    "ccw": 4,
    "cw": 2,
@@ -1079,9 +1071,7 @@
    ],
    "slots": {
     "human": 4,
-    "bot_left": 10,
-    "bot_center": 16,
-    "bot_right": 22
+    "bot": 10
    },
    "ccw": 5,
    "cw": 3,
@@ -1329,9 +1319,7 @@
    ],
    "slots": {
     "human": 5,
-    "bot_left": 11,
-    "bot_center": 17,
-    "bot_right": 23
+    "bot": 11
    },
    "ccw": 0,
    "cw": 4,

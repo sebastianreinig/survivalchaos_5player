@@ -2,7 +2,7 @@
 """4-player -> 6-player hexagon converter for Survival Chaos Reborn v1.59c war3map.j.
 
 Design (see docs/HEX6P_DESIGN.md):
-  * Position g = human player id 0..5 (no random seat shuffle). Lane bots g+6, g+12, g+18.
+  * Position g = human player id 0..5 (no random seat shuffle). One lane bot per team: g+6 (12 slots).
   * Geometry comes from scripts/hex6p_geometry.py; JASS helpers (prefix sc6_) from
     scripts/hex6p_jass_lib.py.
   * Every 4-position code path is rewritten to a generic 6-position form. The old 4P
@@ -109,19 +109,19 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T14]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T15]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
-        "call SetPlayers(24)",
-        "call SetTeams(24)",
+        "call SetPlayers(12)",
+        "call SetTeams(12)",
         "call SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)",
     ]
     for p in layout["positions"]:
         bx, by = p["base"]
-        for k in range(4):
+        for k in range(2):
             L.append(f"call DefineStartLocation({p['g'] + 6 * k},{lib.jr(bx)},{lib.jr(by)})")
     L += [
         "loop",
-        "exitwhen i>23",
+        "exitwhen i>11",
         "call SetPlayerStartLocation(Player(i),i)",
         "call ForcePlayerStartLocation(Player(i),i)",
         "call SetPlayerColor(Player(i),ConvertPlayerColor(i))",
@@ -140,10 +140,10 @@ def build_config(layout):
         "endloop",
         "set i=0",
         "loop",
-        "exitwhen i>23",
+        "exitwhen i>11",
         "set j=0",
         "loop",
-        "exitwhen j>23",
+        "exitwhen j>11",
         "if i!=j and ModuloInteger(i,6)==ModuloInteger(j,6) then",
         "call SetPlayerAllianceStateAllyBJ(Player(i),Player(j),true)",
         "call SetPlayerAllianceStateVisionBJ(Player(i),Player(j),true)",
@@ -154,7 +154,7 @@ def build_config(layout):
         "endloop",
         "set i=0",
         "loop",
-        "exitwhen i>23",
+        "exitwhen i>11",
         "call SetStartLocPrioCount(i,0)",
         "set i=i+1",
         "endloop",
@@ -168,18 +168,18 @@ def patch_config_b3a(S, layout):
     S.replace_fn("b3A", "\n".join([
         "function b3A takes nothing returns nothing",
         "local integer y3A=0",
-        "// [HEX-6P] stride-6 slots: human g, lane bots g+6 (DvR), g+12 (HtR), g+18 (NSR)",
+        "// [HEX-6P] 12 slots: human g, one lane bot g+6 (DvR; HtR/NSR = same bot, 4P had 3 bots)",
         "loop",
         "exitwhen y3A>5",
         "set NAR[y3A]=y3A",
         "set DvR[y3A]=Player(y3A+6)",
-        "set HtR[y3A]=Player(y3A+12)",
-        "set NSR[y3A]=Player(y3A+18)",
+        "set HtR[y3A]=Player(y3A+6)",
+        "set NSR[y3A]=Player(y3A+6)",
         "set y3A=y3A+1",
         "endloop",
         "set y3A=0",
         "loop",
-        "exitwhen y3A>23",
+        "exitwhen y3A>11",
         "set GVR[y3A]=ModuloInteger(y3A,6)",
         "set ZUR[y3A]=Player(GVR[y3A])",
         "set y3A=y3A+1",
@@ -253,49 +253,17 @@ def patch_position_helpers(S):
             "return false",
             "endfunction",
         ]))
-    # Lane unit owner: one of the 3 team bots (4P: Player(p+4*rand(1,3))). If the lobby left some bot
-    # slots empty, only bots that are actually in the game get units (all 3 present: same as 4P).
+    # Lane unit owner: the team bot g+6 (4P: one of 3 bots Player(p+4*rand(1,3)); the WC3 1.29/1.30 lobby
+    # gives this map 12 slots = one bot per team)
     S.replace_fn("dCu", "\n".join([
         "function dCu takes player TCu returns player",
         "local integer RCu=GetPlayerId(TCu)",
-        "local integer sc6v_n=0",
-        "local integer sc6v_k=1",
-        "local integer sc6v_q",
         "if RCu>=0 and RCu<=5 then",
-        "if NAR[RCu]>17 then",
-        "set NAR[RCu]=NAR[RCu]-12",
-        "else",
-        "set NAR[RCu]=NAR[RCu]+6",
-        "endif",
-        "loop",
-        "exitwhen sc6v_k>3",
-        "if GetPlayerSlotState(Player(RCu+6*sc6v_k))==PLAYER_SLOT_STATE_PLAYING then",
-        "set sc6v_n=sc6v_n+1",
-        "endif",
-        "set sc6v_k=sc6v_k+1",
-        "endloop",
-        "if sc6v_n==0 or sc6v_n==3 then",
-        "return Player(RCu+6*GetRandomInt(1,3))",
-        "endif",
-        "set sc6v_q=GetRandomInt(1,sc6v_n)",
-        "set sc6v_k=1",
-        "loop",
-        "exitwhen sc6v_k>3",
-        "if GetPlayerSlotState(Player(RCu+6*sc6v_k))==PLAYER_SLOT_STATE_PLAYING then",
-        "set sc6v_q=sc6v_q-1",
-        "if sc6v_q==0 then",
-        "return Player(RCu+6*sc6v_k)",
-        "endif",
-        "endif",
-        "set sc6v_k=sc6v_k+1",
-        "endloop",
         "return Player(RCu+6)",
         "endif",
         "return TCu",
         "endfunction",
     ]))
-
-
 def patch_lanes(S):
     # INR (first lane waypoint), tKR (lane tag), dlR (spawn exit rect) for 6 positions x 3 lanes
     old_start = "set yos=UX\nset INR[0]=17\n"
@@ -353,7 +321,7 @@ def patch_lys(S):
           "call SetPlayerState(Player(1),PLAYER_STATE_RESOURCE_FOOD_CAP,60)\n"
           "call SetPlayerState(Player(2),PLAYER_STATE_RESOURCE_FOOD_CAP,60)\n"
           "call SetPlayerState(Player(3),PLAYER_STATE_RESOURCE_FOOD_CAP,60)\n",
-          "set NYs=5\nloop\nset NYs=NYs+1\ncall SetPlayerOnScoreScreen(Player(NYs),false)\nexitwhen NYs>22\nendloop\n"
+          "set NYs=5\nloop\nset NYs=NYs+1\ncall SetPlayerOnScoreScreen(Player(NYs),false)\nexitwhen NYs>10\nendloop\n"
           "set NYs=0\nloop\nexitwhen NYs>5\ncall SetPlayerState(Player(NYs),PLAYER_STATE_RESOURCE_FOOD_CAP,60)\n"
           "set NYs=NYs+1\nendloop\n", fn=fn)
     # old 4P flyer fences (Lk..luT) are replaced by sc6 fences
@@ -1095,13 +1063,13 @@ def patch_gcd_max(S):
 
 
 def patch_bpa(S):
-    # BpA runs at every map start: it resets teams/alliances (4P: slot mod 4) -> 24 slots, mod 6
-    S.sub("BpA_team_reset_24_mod6",
+    # BpA runs at every map start: it resets teams/alliances (4P: slot mod 4) -> 12 slots, mod 6
+    S.sub("BpA_team_reset_12_mod6",
           "exitwhen bpA==16\ncall SetPlayerHandicap(Player(bpA),1.)\ncall SetPlayerColor(Player(bpA),ConvertPlayerColor(bpA))\n"
           "call SetPlayerTeam(Player(bpA),ModuloInteger(bpA,4))\nset opA=0\nloop\nexitwhen opA==16\n"
           "set hpA=ModuloInteger(bpA,4)==ModuloInteger(opA,4)\n",
-          "exitwhen bpA==24\ncall SetPlayerHandicap(Player(bpA),1.)\ncall SetPlayerColor(Player(bpA),ConvertPlayerColor(bpA))\n"
-          "call SetPlayerTeam(Player(bpA),ModuloInteger(bpA,6))\nset opA=0\nloop\nexitwhen opA==24\n"
+          "exitwhen bpA==12\ncall SetPlayerHandicap(Player(bpA),1.)\ncall SetPlayerColor(Player(bpA),ConvertPlayerColor(bpA))\n"
+          "call SetPlayerTeam(Player(bpA),ModuloInteger(bpA,6))\nset opA=0\nloop\nexitwhen opA==12\n"
           "set hpA=ModuloInteger(bpA,6)==ModuloInteger(opA,6)\n", fn="BpA")
     S.sub("BpA_player_state_6", "exitwhen bpA==4\nset jFR[bpA]=GetPlayerSlotState(Player(bpA))==PLAYER_SLOT_STATE_PLAYING",
           "exitwhen bpA==6\nset jFR[bpA]=GetPlayerSlotState(Player(bpA))==PLAYER_SLOT_STATE_PLAYING", fn="BpA")
@@ -1118,32 +1086,32 @@ def patch_review_fixes(S):
     """Findings of the independent JASS review (remaining stride-4 / 16-slot assumptions)."""
     S.sub("SrA_golem_first_bot", "set Xq=Player(GetPlayerId(rrA)+4)", "set Xq=Player(GetPlayerId(rrA)+6)", fn="SrA")
     S.sub("aFd_unit_first_bot", "set tFd=Player(GetPlayerId(tFd)+4)", "set tFd=Player(GetPlayerId(tFd)+6)", fn="aFd")
-    S.sub("pRs_bot_3", "set ERs=LRs==Player(GetPlayerId(jRs)+12)", "set ERs=LRs==Player(GetPlayerId(jRs)+18)", fn="pRs")
-    S.sub("pRs_bot_2", "set ERs=LRs==Player(GetPlayerId(jRs)+8)", "set ERs=LRs==Player(GetPlayerId(jRs)+12)", fn="pRs")
+    S.sub("pRs_bot_3", "set ERs=LRs==Player(GetPlayerId(jRs)+12)", "set ERs=LRs==Player(GetPlayerId(jRs)+6)", fn="pRs")
+    S.sub("pRs_bot_2", "set ERs=LRs==Player(GetPlayerId(jRs)+8)", "set ERs=LRs==Player(GetPlayerId(jRs)+6)", fn="pRs")
     S.sub("pRs_bot_1", "if LRs==Player(GetPlayerId(jRs)+4) then", "if LRs==Player(GetPlayerId(jRs)+6) then", fn="pRs")
     S.sub("mZd_owner_fortress", "set dZd=GetPlayerId(sZd)-4\n", "set dZd=GVR[GetPlayerId(sZd)]\n", fn="mZd")
-    S.sub("R2s_slots_24", "if X5s>15 then", "if X5s>23 then", fn="R2s")
-    S.sub("RUu_slots_24", "if fku>15 then", "if fku>23 then", fn="RUu")
-    S.sub("Vvu_slots_24", "if ovu>=16 then", "if ovu>=24 then", fn="Vvu")
+    S.sub("R2s_slots_12", "if X5s>15 then", "if X5s>11 then", fn="R2s")
+    S.sub("RUu_slots_12", "if fku>15 then", "if fku>11 then", fn="RUu")
+    S.sub("Vvu_slots_12", "if ovu>=16 then", "if ovu>=12 then", fn="Vvu")
     S.replace_fn("cMd", "function cMd takes integer MMd returns string\nif MMd>=0 and MMd<=5 then\nreturn sc6_shrineName[MMd]\nendif\nreturn \"\"\nendfunction")
     # disabled shrines (two players left) cannot be captured any more
     S.sub("rcm_skip_disabled", "if Rcm>-1 then\nset dcm=Player(Rcm)\n", "if Rcm>-1 and(not sc6_shrineOff[Tcm]) then\nset dcm=Player(Rcm)\n", fn="rcm")
 
 
 def patch_slot_guards(S):
-    """Guards that limited player ids to the 16 lobby slots of the 4P map -> 24 slots."""
+    """Guards that limited player ids to the 16 lobby slots of the 4P map -> 12 slots."""
     for old, new, n in (
-        ("if u1m<16 then\nset M1m=EQ[ModuloInteger(u1m,6)]", "if u1m<24 then\nset M1m=EQ[ModuloInteger(u1m,6)]", 1),
-        ("set o1m=GetPlayerId(g1m)<16\n", "set o1m=GetPlayerId(g1m)<24\n", 3),
-        ("if UnitAlive(y1m) and r1m<16 then\nset r1m=GVR[r1m]", "if UnitAlive(y1m) and r1m<24 then\nset r1m=GVR[r1m]", 1),
-        ("if gVd<16 then\nset gVd=ModuloInteger(gVd,6)", "if gVd<24 then\nset gVd=ModuloInteger(gVd,6)", 1),
-        ("if UYd<16 then\nset UYd=ModuloInteger(UYd,6)", "if UYd<24 then\nset UYd=ModuloInteger(UYd,6)", 1),
-        ("return mom<16 and UyT[GVR[mom]]", "return mom<24 and UyT[GVR[mom]]", 1),
-        ("set rps=Tps<16 and GVR[Tps]==Zqs", "set rps=Tps<24 and GVR[Tps]==Zqs", 1),
+        ("if u1m<16 then\nset M1m=EQ[ModuloInteger(u1m,6)]", "if u1m<12 then\nset M1m=EQ[ModuloInteger(u1m,6)]", 1),
+        ("set o1m=GetPlayerId(g1m)<16\n", "set o1m=GetPlayerId(g1m)<12\n", 3),
+        ("if UnitAlive(y1m) and r1m<16 then\nset r1m=GVR[r1m]", "if UnitAlive(y1m) and r1m<12 then\nset r1m=GVR[r1m]", 1),
+        ("if gVd<16 then\nset gVd=ModuloInteger(gVd,6)", "if gVd<12 then\nset gVd=ModuloInteger(gVd,6)", 1),
+        ("if UYd<16 then\nset UYd=ModuloInteger(UYd,6)", "if UYd<12 then\nset UYd=ModuloInteger(UYd,6)", 1),
+        ("return mom<16 and UyT[GVR[mom]]", "return mom<12 and UyT[GVR[mom]]", 1),
+        ("set rps=Tps<16 and GVR[Tps]==Zqs", "set rps=Tps<12 and GVR[Tps]==Zqs", 1),
     ):
-        S.sub("slot_guard_24", old, new, count=n)
-    S.sub("Sds_slot_guard_24", "if sds<16 then", "if sds<24 then", fn="Sds")
-    S.sub("pUd_debug_gold_24", "exitwhen lUd>15\n", "exitwhen lUd>23\n", fn="pUd")
+        S.sub("slot_guard_12", old, new, count=n)
+    S.sub("Sds_slot_guard_12", "if sds<16 then", "if sds<12 then", fn="Sds")
+    S.sub("pUd_debug_gold_12", "exitwhen lUd>15\n", "exitwhen lUd>11\n", fn="pUd")
 
 
 def patch_playtest6(S):
@@ -1707,6 +1675,41 @@ def unshadow_sc6_locals(text):
     return "".join(out), n
 
 
+def patch_twelve_slots(S):
+    """12 slots (human g + one bot g+6): loops over a team, Player(h+6*k) with k up to 3 (4P: human and
+    3 bots), stop after the first bot. Without this, k=2,3 reach Player(12..23), which in the WC3
+    1.29/1.30 lobby of this map are the neutral players or not in the game."""
+    rx = re.compile(r"(?m)^exitwhen (\w+)>3\n((?:[^\n]*\n){0,3}?[^\n]*Player\(\w+\+6\*\1\))")
+    S.text, n = rx.subn(lambda m: "exitwhen %s>1\n%s" % (m.group(1), m.group(2)), S.text)
+    left = [m.group(0) for m in re.finditer(r"Player\(\w+\+6\*\w+\)", S.text)]
+    S.log.append({"patch": "twelve_slot_team_loops", "count": n, "stride_refs": len(left)})
+    # explicit 2nd/3rd bot of a team (Player(x+12), Player(x+18)): drop the statement
+    S.text, n_name = re.subn(r"(?m)^set (\w+)=Player\(\w+\+(?:12|18)\)\ncall SetPlayerName\(\1,\w+\)\n", "", S.text)
+    S.text, n_call = re.subn(r"(?m)^call [^\n]*Player\(\w+\+(?:12|18)\)[^\n]*\n", "", S.text)
+    # cheat command (vhA): shared control of slots 12..23 (neutral or absent with 12 slots)
+    S.text, n_vha = re.subn(r"(?m)^call SetPlayerAlliance\(Player\((?:1[2-9]|2[0-3])\),GetTriggerPlayer\(\),ConvertAllianceType\(6\),true\)\n", "", S.text)
+    S.sub("jtA_slots_12", "set OtA=7\nloop\nexitwhen OtA>23\n", "set OtA=7\nloop\nexitwhen OtA>11\n", fn="jtA")
+    # loops that touch every player slot (techs OlA, BsR alliances idA, debug gold pUd/qLs): 12 slots
+    S.text, n_loops = re.subn(r"(?m)^exitwhen (WlA|odA|rUd|jLs)>23$", r"exitwhen \1>11", S.text)
+    if n_loops != 4:
+        raise SystemExit(f"twelve_slot player loops: expected 4, got {n_loops}")
+    S.log.append({"patch": "twelve_slot_extra_bots", "names": n_name, "calls": n_call, "vhA": n_vha})
+    if n_name != 2 or n_call != 10 or n_vha != 12:
+        raise SystemExit(f"twelve_slot_extra_bots: unexpected counts names={n_name} calls={n_call} vhA={n_vha}")
+    left = re.findall(r"Player\(\w+\+(?:12|18)\)", S.text)
+    if left:
+        raise SystemExit(f"twelve_slot_extra_bots: {len(left)} references to bots 12..23 left: {left[:5]}")
+    # every remaining stride reference must sit in a loop that stops after the first bot
+    bad = []
+    for m in re.finditer(r"Player\((\w+)\+6\*(\w+)\)", S.text):
+        head = S.text[max(0, m.start() - 400):m.start()]
+        bounds = re.findall(r"exitwhen %s>(\d+)\n" % re.escape(m.group(2)), head)
+        if not bounds or bounds[-1] != "1":
+            bad.append(m.group(0))
+    if bad:
+        raise SystemExit(f"twelve_slot_team_loops: {len(bad)} stride references outside 1-bot loops: {bad[:5]}")
+
+
 def convert_jass(text, layout, stop_after=None):
     text, n_line = apply_line_edits(text)
     S = Script(text)
@@ -1736,6 +1739,7 @@ def convert_jass(text, layout, stop_after=None):
     patch_review_fixes(S)
     patch_playtest6(S)
     S.insert_before_fn("main", part_b_extra(), "inject_part_b_extra")
+    patch_twelve_slots(S)
     S.text, n_unshadow = unshadow_sc6_locals(S.text)
     S.log.append({"patch": "unshadow_sc6_locals", "count": n_unshadow})
     return S

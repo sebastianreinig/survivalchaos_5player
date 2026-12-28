@@ -687,8 +687,8 @@ def _verify_hex6p_mpq_meta(mpq_path, expected_w3i_fmt, expected_w3e_ver):
     w3e = parse_w3e(w3e_bytes)
     if w3i["format"] != expected_w3i_fmt:
         raise RuntimeError(f"hex6p w3i format mismatch: expected {expected_w3i_fmt}, got {w3i['format']}")
-    if len(w3i["players"]) != 24 or len(w3i["forces"]) != 6:
-        raise RuntimeError(f"hex6p w3i expected 24 players / 6 forces, got {len(w3i['players'])} / {len(w3i['forces'])}")
+    if len(w3i["players"]) != 12 or len(w3i["forces"]) != 6:
+        raise RuntimeError(f"hex6p w3i expected 12 players / 6 forces, got {len(w3i['players'])} / {len(w3i['forces'])}")
     if w3e["version"] != expected_w3e_ver or w3e["grid"] != [161, 161]:
         raise RuntimeError(f"hex6p w3e expected v{expected_w3e_ver} 161x161, got v{w3e['version']} {w3e['grid']}")
     if doo_bytes[:4] != b"W3do" or struct.unpack_from("<I", doo_bytes, 12)[0] < 100:

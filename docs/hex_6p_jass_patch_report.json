@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 210031,
+ "lines": 209963,
  "patches": [
   {
    "patch": "line_edits",
@@ -905,7 +905,7 @@
    "count": 41
   },
   {
-   "patch": "BpA_team_reset_24_mod6",
+   "patch": "BpA_team_reset_12_mod6",
    "fn": "BpA",
    "count": 1
   },
@@ -920,47 +920,47 @@
    "count": 2
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 3
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "slot_guard_24",
+   "patch": "slot_guard_12",
    "fn": null,
    "count": 1
   },
   {
-   "patch": "Sds_slot_guard_24",
+   "patch": "Sds_slot_guard_12",
    "fn": "Sds",
    "count": 1
   },
   {
-   "patch": "pUd_debug_gold_24",
+   "patch": "pUd_debug_gold_12",
    "fn": "pUd",
    "count": 1
   },
@@ -1020,17 +1020,17 @@
    "count": 1
   },
   {
-   "patch": "R2s_slots_24",
+   "patch": "R2s_slots_12",
    "fn": "R2s",
    "count": 1
   },
   {
-   "patch": "RUu_slots_24",
+   "patch": "RUu_slots_12",
    "fn": "RUu",
    "count": 1
   },
   {
-   "patch": "Vvu_slots_24",
+   "patch": "Vvu_slots_12",
    "fn": "Vvu",
    "count": 1
   },
@@ -1098,6 +1098,22 @@
    "patch": "inject_part_b_extra",
    "fn": "main",
    "count": 1
+  },
+  {
+   "patch": "twelve_slot_team_loops",
+   "count": 49,
+   "stride_refs": 51
+  },
+  {
+   "patch": "jtA_slots_12",
+   "fn": "jtA",
+   "count": 1
+  },
+  {
+   "patch": "twelve_slot_extra_bots",
+   "names": 2,
+   "calls": 10,
+   "vhA": 12
   },
   {
    "patch": "unshadow_sc6_locals",

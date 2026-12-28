@@ -203,7 +203,7 @@ def build_layout():
             "u": [r1(u[0] * 1e6) / 1e6, r1(u[1] * 1e6) / 1e6],
             "t": [r1(t[0] * 1e6) / 1e6, r1(t[1] * 1e6) / 1e6],
             "base": [r1(B[0]), r1(B[1])],
-            "slots": {"human": g, "bot_left": g + 6, "bot_center": g + 12, "bot_right": g + 18},
+            "slots": {"human": g, "bot": g + 6},
             "ccw": (g + 1) % NPOS,
             "cw": (g - 1) % NPOS,
             "opp": (g + 3) % NPOS,

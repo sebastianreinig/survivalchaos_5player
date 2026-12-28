@@ -29,7 +29,8 @@ HEX6P_JASS_MARKERS = (
     "function sc6_CreateGates",
     "function sc6_CreateShrineCopies",
     "set BsR=Player(bj_PLAYER_NEUTRAL_EXTRA)",
-    "return Player(RCu+6*GetRandomInt(1,3))",
+    "return Player(RCu+6)\n",
+    "call SetPlayers(12)\n",
     "set EQ[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10],sc6_bldY[xis*10],Gis*1.+180.)",
     "function sc6_Diag",
 )
@@ -184,7 +185,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
 
         w3i = parse_w3i(w3i_bytes)
         w3e = parse_w3e(w3e_bytes)
-        self.assertEqual(len(w3i["players"]), 24)
+        self.assertEqual(len(w3i["players"]), 12)
         self.assertEqual(len(w3i["forces"]), 6)
         self.assertEqual(w3e["version"], 12)
         self.assertEqual(w3e["grid"], [161, 161])
@@ -241,7 +242,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
 
         w3i = parse_w3i(w3i_bytes)
         w3e = parse_w3e(w3e_bytes)
-        self.assertEqual(len(w3i["players"]), 24)
+        self.assertEqual(len(w3i["players"]), 12)
         self.assertEqual(len(w3i["forces"]), 6)
         self.assertEqual(w3e["version"], 11)
         self.assertEqual(w3e["grid"], [161, 161])
@@ -416,7 +417,7 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         self.assertIn("call TimerStart(CreateTimer(),0.,false,function sc6_LateInit)", main)
         self.assertNotIn('call ExecuteFunc("sc6_InitAi")', main)
         self.assertTrue(main.rstrip().endswith("set sc6_mainDone=true\nendfunction"))
-        self.assertIn("call SetPlayers(24)", S.fn_text("config"))
+        self.assertIn("call SetPlayers(12)", S.fn_text("config"))
 
     def test_no_license_file_present(self):
         self.assertFalse(os.path.exists(os.path.join(REPO_ROOT, "LICENSE")))

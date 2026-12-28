@@ -18,7 +18,7 @@ Das Hexagon ist 1:1 aus dem 4P-Quadrat abgeleitet:
 
 - 4P: Basen in der **Mitte der 4 Kartenkanten**, äußerer Lane-Ring über die 4 Ecken, 4 Speichen zur Mitte.
 - 6P: Basen in der **Mitte der 6 Hexagon-Kanten** (Abstand `7424` zur Mitte, Winkel `90+60·g`), Lane-Ring entlang der Kanten mit Knick an den 6 Ecken (`r = 8572`), 6 Speichen zur Mitte.
-- Position `g` = Spieler-ID `0..5` (kein Platz-Shuffle mehr), Lane-Bots `g+6`, `g+12`, `g+18`, 6 Forces `{g, g+6, g+12, g+18}`.
+- Position `g` = Spieler-ID `0..5` (kein Platz-Shuffle mehr), ein Lane-Bot `g+6` pro Team besitzt alle Lane-Einheiten, 6 Forces `{g, g+6}` (12 Slots). WC3 1.30.1 Classic bietet die Map nur mit 12 Lobby-Slots an (4P dort: 4 Menschen + 8 Bots); bis T14 lagen 2/3 der Lane-Einheiten auf Slots 12–23, die es im Spiel nicht gab.
 - Jede Basis hat exakt das lokale 4P-Layout: Haupthaus im Zentrum, Kasernen ±576 entlang der Kante und 576 Richtung Mitte, 4 Türme ±384/±384. Alle Gebäude liegen auf dem 64er-Raster (wie in 4P) und sind punktsymmetrisch zum Haupthaus (`building_pos`); auf den schrägen Basen weicht das um höchstens 32 vom exakt gedrehten Layout ab.
 - Bonus-Auswahlgebäude `EYT` und `L3T` (Doppel-Bonus): eigene Waldlichtung um lokal `(-1472,-1984)`, r 700, zwei Baumringe; `EYT` in der Mitte, `L3T` wird wie in 4P auf `EYT` erzeugt und von WC3 daneben gestellt.
 - Anti-Stuck (`sc6_Unstuck`): Lane-Einheiten, die mit Befehl stillstehen oder trotz Befehl im Leerlauf bleiben, werden ohne Gegner in der Nähe neu platziert, Richtung Wegpunkt versetzt und zuletzt auf den Wegpunkt gesetzt.

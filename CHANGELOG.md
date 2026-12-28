@@ -16,6 +16,17 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P auf 12 Slots, Testspiel-Fixes Runde 13, `2026-12-28`)
+Rückmeldung Testspiel 13 (`[6P Hex T14]`, WC3 `1.30.1.10211`): Lobby weiter nur 12 Slots (6 Mensch-Slots, 6 Computer). Auch die 4P-Legacy-Map zeigt dort nur 12 Slots: 4 Menschen + 2 Bots pro Team. Details: [`handover/2026-12-28_6player_playtest_round13/REPORT.md`](handover/2026-12-28_6player_playtest_round13/REPORT.md).
+- **Changed – 12 Slots statt 24:** `war3map.w3i` und `config()` mit 12 Spielern: 0–5 Menschen, 6–11 je ein Lane-Bot pro Team, 6 Teams `{g, g+6}`. Alle Lane-Einheiten eines Teams gehören dem Bot `g+6` (`dCu`).
+- **Changed – Code ohne Slots 12–23:** Team-Schleifen über Mensch + 3 Bots (`Player(h+6*k)`, 49 Stellen inkl. Upgrades, Fähigkeiten, Tech-Abzug, Bot-Gruppen) enden nach dem ersten Bot; die zweiten/dritten Bots (`HtR`, `NSR`) zeigen auf denselben Bot; Namen und Bündnisse mit `Player(x+12)`/`Player(x+18)` entfernt; Slot-Grenzen `<24`/`>23` → `<12`/`>11`; Spieler-Schleifen (Techs, Helfer-Bündnisse, Debug-Gold, Kamera) bis Slot 11; `sc6_Pos` ordnet nur Slots 0–11 einer Position zu (vorher wurden Einheiten der neutralen Spieler 12–15 als Lane-Einheiten der Positionen 0–3 behandelt). `convert_6p_jass.py` bricht ab, wenn danach noch ein Verweis auf Slots 12–23 übrig ist.
+- **Changed – `-sc6`:** Zeile `bots` zeigt Slots 6–11, `team bot` zeigt den einen Bot.
+- **Sichtbar:** alle Einheiten eines Teams haben eine Farbe (4P: zwei).
+- **Build-Kennung:** `[6P Hex T15]`, `-sc6` beginnt mit `[sc6] T15`.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.158.457` B | `980d0bac` | `59e5191cdda60cdfa1573c6816dfd50fc3e31007` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.248.444` B | `d14d67d6` | `68e728e011b341d93c5e4c80f46cec791df4b884` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P-Testspiel-Fixes Runde 12, `2026-12-28`)
 Rückmeldung Testspiel 12 (`[6P Hex T13]`): Einheiten laufen weiter komisch, Mitte etwas besser. Lobby zeigt nur 12 Slots (pro Team 1 Mensch + 1 Computer, Farben der Slots 0–11). `-sc6`: `bots pc…pc-c…-c` (Slots 6–15 „im Spiel“, 16–23 nicht), `team bots p6 12/6 da, p12 0/0 da, p18 0/0 FEHLT`. Details: [`handover/2026-12-28_6player_playtest_round12/REPORT.md`](handover/2026-12-28_6player_playtest_round12/REPORT.md).
 - **Fixed – Ursache gefunden: 12-Spieler-Modus in Legacy:** Die 6P-Legacy-`war3map.w3i` trug die Editor-Version `6059` (World Editor bis 1.28), die 4P-Legacy-Map `6060` (1.29). Mit `6059` startet WC3 1.29/1.30 die Map im alten 12-Spieler-Modus: Lobby nur Slots 0–11, `Player(12..15)` sind die neutralen Spieler (daher `p12 da`), `Player(16..23)` existieren nicht. Bis T12 gingen damit etwa 2/3 aller Lane-Einheiten an neutrale oder nicht vorhandene Spieler. Jetzt `6060` wie 4P → 24-Spieler-Modus, alle 18 Bots.

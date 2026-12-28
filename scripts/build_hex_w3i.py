@@ -4,8 +4,9 @@
 Reads pristine map/extract/war3map.w3i and docs/hex_6p_layout.json, preserves all
 loading screen, prologue, fog, weather, water, sound, and trailing force/tech/upgrade
 metadata verbatim, and expands the player/force tables to:
-  - 24 players (0..5 human, 6..11 left bot, 12..17 center bot, 18..23 right bot)
-  - 6 forces (Red, Blue, Teal, Purple, Yellow, Orange), each [p, p+6, p+12, p+18]
+  - 12 players (0..5 human, 6..11 one lane bot per team): WC3 1.29/1.30 Classic lobbies offer 12 slots
+    for this map (the 4P map shows 4 humans + 8 bots there), so the 6P map uses exactly 12
+  - 6 forces (Red, Blue, Teal, Purple, Yellow, Orange), each [p, p+6]
   - Playable area / camera bounds from scripts/hex6p_geometry.py (150x130 cells inside the 160x160 grid)
 
 Self-verifies both outputs with analyze_map.parse_w3i().
@@ -30,9 +31,10 @@ DEFAULT_LAYOUT = os.path.join(REPO_ROOT, "docs", "hex_6p_layout.json")
 DEFAULT_REFORGED_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged")
 DEFAULT_LEGACY_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy")
 
-NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T14]|r"
+NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T15]|r"
 NEW_REC_PLAYERS = "6"
-LEGACY_EDITOR_VERSION = 6060   # 1.29.x World Editor (same as the 4P legacy build); 24-player mode
+LEGACY_EDITOR_VERSION = 6060   # 1.29.x World Editor (same as the 4P legacy build)
+NUM_PLAYERS = 12
 
 
 def read_cstr(data, off):
@@ -164,10 +166,10 @@ def build_w3i(parts, layout, fmt=33):
     if fmt == 33:
         out += parts["v33_pre"]
 
-    # 24 players: 0..5 human, 6..11 left bot, 12..17 center bot, 18..23 right bot
+    # 12 players: 0..5 human, 6..11 lane bot of the team
     players_meta = layout["positions"]
-    out += struct.pack("<I", 24)
-    for role_idx, role_key in enumerate(("human", "bot_left", "bot_center", "bot_right")):
+    out += struct.pack("<I", NUM_PLAYERS)
+    for role_idx, role_key in enumerate(("human", "bot")):
         for p in players_meta:
             slot = p["slots"][role_key]
             ptype = 1 if role_idx == 0 else 2
@@ -185,7 +187,7 @@ def build_w3i(parts, layout, fmt=33):
     out += struct.pack("<I", 6)
     for p in players_meta:
         s = p["slots"]
-        mask = (1 << s["human"]) | (1 << s["bot_left"]) | (1 << s["bot_center"]) | (1 << s["bot_right"])
+        mask = (1 << s["human"]) | (1 << s["bot"])
         out += struct.pack("<II", 0x07, mask)
         out += cstr(geo.FORCE_NAMES[p["g"]])
 
@@ -215,12 +217,12 @@ def main():
         parsed = parse_w3i(w3i_bytes)
         assert parsed["format"] == fmt, f"Format mismatch: {parsed['format']} != {fmt}"
         assert parsed["editor_version"] >= 6060, "editor version < 6060 -> WC3 12-player mode"
-        assert len(parsed["players"]) == 24, f"Expected 24 players, got {len(parsed['players'])}"
+        assert len(parsed["players"]) == NUM_PLAYERS, f"Expected {NUM_PLAYERS} players, got {len(parsed['players'])}"
         assert len(parsed["forces"]) == 6, f"Expected 6 forces, got {len(parsed['forces'])}"
         assert parsed["playable_size"] == list(layout["map"]["playable_cells"])
-        assert parsed["forces"][0]["slots"] == [0, 6, 12, 18]
-        assert parsed["forces"][5]["slots"] == [5, 11, 17, 23]
-        print(f"[OK] {out_path} ({len(w3i_bytes)} B, fmt={fmt}, players=24, forces=6, playable={parsed['playable_size']}, verified)")
+        assert parsed["forces"][0]["slots"] == [0, 6]
+        assert parsed["forces"][5]["slots"] == [5, 11]
+        print(f"[OK] {out_path} ({len(w3i_bytes)} B, fmt={fmt}, players={NUM_PLAYERS}, forces=6, playable={parsed['playable_size']}, verified)")
 
 
 if __name__ == "__main__":
