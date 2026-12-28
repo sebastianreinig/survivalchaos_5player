@@ -16,6 +16,15 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 12, `2026-12-28`)
+Rückmeldung Testspiel 12 (`[6P Hex T13]`): Einheiten laufen weiter komisch, Mitte etwas besser. Lobby zeigt nur 12 Slots (pro Team 1 Mensch + 1 Computer, Farben der Slots 0–11). `-sc6`: `bots pc…pc-c…-c` (Slots 6–15 „im Spiel“, 16–23 nicht), `team bots p6 12/6 da, p12 0/0 da, p18 0/0 FEHLT`. Details: [`handover/2026-12-28_6player_playtest_round12/REPORT.md`](handover/2026-12-28_6player_playtest_round12/REPORT.md).
+- **Fixed – Ursache gefunden: 12-Spieler-Modus in Legacy:** Die 6P-Legacy-`war3map.w3i` trug die Editor-Version `6059` (World Editor bis 1.28), die 4P-Legacy-Map `6060` (1.29). Mit `6059` startet WC3 1.29/1.30 die Map im alten 12-Spieler-Modus: Lobby nur Slots 0–11, `Player(12..15)` sind die neutralen Spieler (daher `p12 da`), `Player(16..23)` existieren nicht. Bis T12 gingen damit etwa 2/3 aller Lane-Einheiten an neutrale oder nicht vorhandene Spieler. Jetzt `6060` wie 4P → 24-Spieler-Modus, alle 18 Bots.
+- **Added – Audit-Gate:** `audit_mpq.py --target legacy-129` verlangt Editor-Version `>= 6060`; `build_hex_w3i.py` prüft das beim Schreiben.
+- **Build-Kennung:** `[6P Hex T14]`, `-sc6` beginnt mit `[sc6] T14`.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.157.424` B | `87b344bf` | `78a1d753ea012dd2edb3595c2fd31a5bec968e09` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.251.818` B | `d22e1637` | `800e927511f6f4bb83b12e6986740921b5702cde` | `pjass 1.29` + `1.30` + Audit PASS (inkl. Editor-Version) |
 ### 5-Player (6P-Testspiel-Fixes Runde 11, `2026-12-28`)
 Rückmeldung Testspiel 11 (Top-Player, `[6P Hex T12]`): Pathing weiter kaputt, auch mit `-sc6 wd off` (nur 4P-Mechanik). Tester: in der 4P-Lobby hat das eigene Team 3 Bots, in der 6P-Lobby nur 1. Details: [`handover/2026-12-28_6player_playtest_round11/REPORT.md`](handover/2026-12-28_6player_playtest_round11/REPORT.md).
 - **Geprüft:** `war3map.w3i` und `config()` legen wie in 4P 3 Bots pro Team an (6P Team Rot: Slots 0, 6, 12, 18; 4P Team Gelb: 0, 4, 8, 12), alle als Computer, verbündet, geteilte Sicht. Gelände-Pathing (`war3map.wpm`): von der Top-Basis sind alle Wegpunkte und Basen auch mit 64 Abstand zum Rand erreichbar.

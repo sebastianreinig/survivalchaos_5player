@@ -261,6 +261,8 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
         w3i = read_mpq_file(storm, h_mpq, "war3map.w3i")
         w3i_fmt = struct.unpack_from("<I", w3i, 0)[0] if w3i and len(w3i) >= 4 else None
         details["w3i_format"] = w3i_fmt
+        w3i_editor = struct.unpack_from("<I", w3i, 8)[0] if w3i and len(w3i) >= 12 else None
+        details["w3i_editor_version"] = w3i_editor
 
         w3e = read_mpq_file(storm, h_mpq, "war3map.w3e")
         w3e_ver = struct.unpack_from("<I", w3e, 4)[0] if w3e and len(w3e) >= 8 else None
@@ -277,6 +279,9 @@ def audit_archive(mpq_path, target="reforged", verbose=True):
         if is_legacy:
             if w3i_fmt != 25:
                 errors.append(f"Legacy 1.29/1.30 requires war3map.w3i format 25, got {w3i_fmt}")
+            # editor version <= 6059 (1.28 WE) makes 1.29+ run the map in 12-player mode
+            if w3i_editor is None or w3i_editor < 6060:
+                errors.append(f"Legacy 1.29/1.30 requires war3map.w3i editor version >= 6060 (24-player mode), got {w3i_editor}")
             if w3e_ver != 11:
                 errors.append(f"Legacy 1.29/1.30 requires war3map.w3e version 11, got {w3e_ver}")
             for ext, ver in obj_vers.items():

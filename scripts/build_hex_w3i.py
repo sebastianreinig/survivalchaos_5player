@@ -30,8 +30,9 @@ DEFAULT_LAYOUT = os.path.join(REPO_ROOT, "docs", "hex_6p_layout.json")
 DEFAULT_REFORGED_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged")
 DEFAULT_LEGACY_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy")
 
-NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T13]|r"
+NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T14]|r"
 NEW_REC_PLAYERS = "6"
+LEGACY_EDITOR_VERSION = 6060   # 1.29.x World Editor (same as the 4P legacy build); 24-player mode
 
 
 def read_cstr(data, off):
@@ -148,8 +149,9 @@ def build_w3i(parts, layout, fmt=33):
         out += struct.pack("<III", 33, parts["saves"], parts["editor_version"])
         out += parts["game_ver"]
     else:
-        # Format 25 (WC3 Classic 1.29.2 / 1.30.4)
-        out += struct.pack("<III", 25, parts["saves"], 6059)
+        # Format 25 (WC3 Classic 1.29.2 / 1.30.4). Editor version must be >= 6060 (1.29 World Editor):
+        # with 6059 (<= 1.28) WC3 runs the map in 12-player mode (lobby 0..11, neutrals = Player(12..15)).
+        out += struct.pack("<III", 25, parts["saves"], LEGACY_EDITOR_VERSION)
 
     out += cstr(NEW_MAP_NAME)
     out += parts["author"] + b"\x00"
@@ -212,6 +214,7 @@ def main():
             f.write(w3i_bytes)
         parsed = parse_w3i(w3i_bytes)
         assert parsed["format"] == fmt, f"Format mismatch: {parsed['format']} != {fmt}"
+        assert parsed["editor_version"] >= 6060, "editor version < 6060 -> WC3 12-player mode"
         assert len(parsed["players"]) == 24, f"Expected 24 players, got {len(parsed['players'])}"
         assert len(parsed["forces"]) == 6, f"Expected 6 forces, got {len(parsed['forces'])}"
         assert parsed["playable_size"] == list(layout["map"]["playable_cells"])

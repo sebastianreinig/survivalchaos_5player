@@ -1608,7 +1608,7 @@ def part_b(layout):
     a("return")
     a("endif")
     a("set sc6_dU=sc6_idleU[g]")
-    a('set s="|cffffcc00[sc6] T13|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
+    a('set s="|cffffcc00[sc6] T14|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
     a('set s=s+" trig="+I2S(sc6_trigN)+"/"+I2S(IntegerTertiaryOp(sc6_trigDone,1,0))')
     a('set s=s+" late="+I2S(IntegerTertiaryOp(sc6_lateDone,1,0))+" err="+I2S(sc6_errN)')
     a('set s=s+" orders ok="+I2S(sc6_wdOk)+" fail="+I2S(sc6_wdFail)+" idle now="+I2S(sc6_idleG[g])+" events wp="+I2S(sc6_evN)+" exit="+I2S(sc6_exN)+" spawnTag="+I2S(sc6_tagN)')

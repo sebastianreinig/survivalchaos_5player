@@ -35,7 +35,8 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[OPEN]` [`2026-12-28_6player_playtest_round12/TASK.md`](2026-12-28_6player_playtest_round12/TASK.md) — **Testspiel Runde 12 (Legacy)**: Lobby-Bots prüfen, `-sc6 team bots`, Build `[6P Hex T13]`.
+- `[OPEN]` [`2026-12-28_6player_playtest_round13/TASK.md`](2026-12-28_6player_playtest_round13/TASK.md) — **Testspiel Runde 13 (Legacy)**: 24-Spieler-Modus (Editor-Version 6060), Build `[6P Hex T14]`.
+- `[DONE]` [`2026-12-28_6player_playtest_round12/TASK.md`](2026-12-28_6player_playtest_round12/TASK.md) — Testspiel Runde 12, [`REPORT.md`](2026-12-28_6player_playtest_round12/REPORT.md).
 - `[DONE]` [`2026-12-28_6player_playtest_round11/TASK.md`](2026-12-28_6player_playtest_round11/TASK.md) — Testspiel Runde 11, [`REPORT.md`](2026-12-28_6player_playtest_round11/REPORT.md).
 - `[DONE]` [`2026-12-28_6player_playtest_round10/TASK.md`](2026-12-28_6player_playtest_round10/TASK.md) — Testspiel Runde 10, [`REPORT.md`](2026-12-28_6player_playtest_round10/REPORT.md).
 - `[DONE]` [`2026-12-28_6player_playtest_round9/TASK.md`](2026-12-28_6player_playtest_round9/TASK.md) — Testspiel Runde 9, [`REPORT.md`](2026-12-28_6player_playtest_round9/REPORT.md).
