@@ -16,6 +16,17 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 11, `2026-12-28`)
+Rückmeldung Testspiel 11 (Top-Player, `[6P Hex T12]`): Pathing weiter kaputt, auch mit `-sc6 wd off` (nur 4P-Mechanik). Tester: in der 4P-Lobby hat das eigene Team 3 Bots, in der 6P-Lobby nur 1. Details: [`handover/2026-12-28_6player_playtest_round11/REPORT.md`](handover/2026-12-28_6player_playtest_round11/REPORT.md).
+- **Geprüft:** `war3map.w3i` und `config()` legen wie in 4P 3 Bots pro Team an (6P Team Rot: Slots 0, 6, 12, 18; 4P Team Gelb: 0, 4, 8, 12), alle als Computer, verbündet, geteilte Sicht. Gelände-Pathing (`war3map.wpm`): von der Top-Basis sind alle Wegpunkte und Basen auch mit 64 Abstand zum Rand erreichbar.
+- **Changed – Besitzer der Lane-Einheiten:** Jede Einheit gehört wie in 4P zufällig einem der 3 Team-Bots (`dCu`). Fehlen Bots im Spiel (Slot nicht besetzt), bekommen jetzt nur die vorhandenen Bots Einheiten. Mit 3 Bots identisch zu 4P.
+- **Added – `-sc6` Zeile `team bots`:** pro Team-Bot Anzahl Einheiten / davon ohne Befehl, `da`/`FEHLT` (Slot im Spiel) und `verb.`/`FEIND` (Bündnis mit dir und dem ersten Bot).
+- **Fixed:** Umlaute im `-sc6 show`-Hinweis wurden als Latin-1 geschrieben (falsche Zeichen); Text jetzt ASCII, `war3map.j` ist wieder gültiges UTF-8.
+- **Build-Kennung:** `[6P Hex T13]`, `-sc6` beginnt mit `[sc6] T13`.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.157.425` B | `586cb94d` | `720038d11f010dc657d4526606cfe79a4d0548d2` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.251.820` B | `9fe86180` | `1c0d265ffb36443ca4432e7ee51cf0a5b5a75d64` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P-Testspiel-Fixes Runde 10, `2026-12-28`)
 Rückmeldung Testspiel 10 (Top-Player, Dwarf, `[6P Hex T11]`, `-sc6 show`): Einheiten laufen weiter falsch. Beschriftungen: Wegpunkte, Spawnpunkte und Gebäude stehen wie geplant; Einheiten bei L1 stehen mit Ziel L2, Einheiten in der Basis haben Wegpunkte weit voraus oder von fremden Positionen (`P5 Basis` bei R1, `P1 M3` unter der Basis, `wp 237` = P2 L3 in 14.257 Entfernung). `-sc6`: `lane units 12 stuck 5 idle 1`, `unstuck 151 idlefix 125 stale 0`. Details: [`handover/2026-12-28_6player_playtest_round10/REPORT.md`](handover/2026-12-28_6player_playtest_round10/REPORT.md).
 - **Fixed – Anti-Stuck setzte den Wegpunkt zurück:** Beim Neu-Platzieren/Versetzen feuert WC3 das Wegpunkt-Ereignis und vergibt den nächsten Wegpunkt; der Anti-Stuck überschrieb ihn danach wieder mit dem alten (Simulation: `R211 U210`). Jetzt gilt der neue.
