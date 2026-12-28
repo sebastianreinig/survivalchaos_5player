@@ -383,6 +383,12 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             names = [p.split()[-1] for p in m.group(2).split(",") if p.strip() != "nothing"]
             names += re.findall(r"(?m)^local\s+\w+\s+(?:array\s+)?(\w+)", m.group(3))
             self.assertEqual([v for v in names if v in gnames], [], f"{m.group(1)} shadows globals")
+        # playtest 5: WC3 parses the integer part of real literals as int32; 999999999999. became
+        # negative and sc6_NearestNode never found a node (position router + idle reroute failed)
+        for m in re.finditer(r"(?ms)^function (sc6_\w+) takes .*?^endfunction", S.text):
+            code = re.sub(r'"(?:[^"\\]|\\.)*"|//[^\n]*', "", m.group(0))
+            for lit in re.findall(r"(?<![\w$.])(\d+)(?:\.\d*)?", code):
+                self.assertLess(int(lit), 2 ** 31, f"{m.group(1)}: literal {lit} >= 2^31")
         main = S.fn_text("main")
         # router triggers must be registered before the package inits (a failing Wurst package init
         # kills the main thread via WKm -> 1/0); AI/gate hooks run from a 0 s timer

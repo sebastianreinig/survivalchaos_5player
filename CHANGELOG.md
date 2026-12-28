@@ -17,6 +17,24 @@
 
 ## [Unreleased]
 
+### 5-Player (6P-Testspiel-Fixes Runde 5 + Deep Review, `2026-12-27`)
+
+Rückmeldung Testspiel 5 (alle 6 Positionen lebend, 1 Mensch + 5 Computer): Einheiten bleiben an den Kasernen stehen; `[sc6]`: `orders ok=152 fail=1366`, stehende Einheit `(-880,7312) lane=1 target=-1`. Deep Review des gesamten `sc6_*`-Codes: [`handover/2026-12-27_6player_playtest_round5/REVIEW.md`](handover/2026-12-27_6player_playtest_round5/REVIEW.md).
+
+- **Fixed – Notfall-Router fand nie einen Wegpunkt:** `sc6_NearestNode` startete mit dem Literal `999999999999.`. WC3 liest den Ganzzahlteil eines Real-Literals als int32, im Spiel wurde daraus `-727379969.`, kein Knoten war „näher“, der Router gab 0 zurück. Damit schlugen der 1-s-Positions-Router und der 11-s-Leerlauf-Reroute bei jeder stehenden Einheit fehl. Die Simulation mit WC3-Literal-Regel reproduziert genau die Spielwerte (`target=-1`, kein Befehl). Jetzt Start mit `-1`; ein Test verbietet Literale ≥ 2^31 in `sc6_*`.
+- **Fixed – Spawn-Ausgänge:** Die Ausgangs-Regionen waren 512 breit (4P: 704 × 896); weggeschobene Spawns lagen außerhalb. Jetzt Mitte `a ±300, b -1088..-256`, Seiten `a -1088..-300, b -300..560`, ohne Überlappung.
+- **Fixed – Pendeln vor der eigenen Basis:** Spurwechsel führten über die eigene Basismitte (Wegpunkt 214 liegt im Haupthaus) und durch die eigenen Ausgänge, die die Lane jedes Mal neu setzten. Die eigene Basismitte wird übersprungen; Ausgänge routen nur Einheiten ohne Lane.
+- **Fixed – Rückkehr zur Wachposition:** Einheiten von Computer-Spielern laufen im Leerlauf zu ihrer Wachposition (Spawnpunkt) zurück. `RemoveGuardPosition` beim Spawn-Tag und bei jedem Router-Befehl.
+- **Fixed – wiederverwendete Handle-IDs:** Router-Daten (`sc6_ht`) werden beim Tod einer Lane-Einheit gelöscht.
+- **Changed – Positions-Router:** Stehende Einheiten bis 700 vor ihrem Wegpunkt zählen als angekommen; nach 3 vergeblichen Befehlen Neustart vom nächsten Knoten.
+- **Changed – Diagnose:** `events wp=… exit=… spawnTag=…` zeigt, ob Region-Ereignisse und der 4P-Spawn-Befehl im Spiel ankommen.
+- **Tests/Simulation:** kombinierte Simulation (Region-Ereignisse beim Laufen, 4P-Spawn-Befehl, Positions-Router, Spawns auf dem Soll- und dem weggeschobenen Punkt, WC3-Literal-Regel): 36/36 Spawns laufen ihre Lane bis zur Zielbasis, mit lebenden und mit besiegten Gegnern. Suite **12/12 OK**, `validate_map.py` **8/8**.
+
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.148.443` B | `9201e394` | `8db7f83c0d5dc45dcf5d416a15937713d0cfa10c` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.216.698` B | `ae4b4983` | `405e08ee8de27f311d98155f47b6d717fd9af1a5` | `pjass 1.29` + `1.30` + Audit PASS |
+
 ### 5-Player (6P-Testspiel-Fixes Runde 4, `2026-12-27`)
 
 Rückmeldung Testspiel 4 mit `[sc6]`-Ausgabe: `orders ok=79 fail=1155`, stehende Einheit bei `(-1409,7505)` mit `lane=1 target=-1`. Details: [`handover/2026-12-27_6player_playtest_round4/REPORT.md`](handover/2026-12-27_6player_playtest_round4/REPORT.md).
