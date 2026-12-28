@@ -16,6 +16,18 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 8, `2026-12-28`)
+Rückmeldung Testspiel 8 (Top-Player, Rogue, `[6P Hex T8]`): Einheiten laufen weiterhin schlecht. `-sc6` (Engine-Messung): alle drei Lanes, Spawnpunkte und Foundation-Plätze laut WC3 begeh- bzw. bebaubar, Wald unverändert geschlossen (`forest before xxxxb`) → die Rassen-Dekoration war **nicht** die Ursache. Gefunden: Kasernen gegenüber Plan verschoben (`cw 0/-64`, `ccw -192/-64`, `mid 128/-128`), festsitzende Einheiten mit Befehl auf offenem Boden, eine davon mit dem Wegpunkt einer fremden Position (`wp 272` = Position 4, 14.101 entfernt). Details: [`handover/2026-12-28_6player_playtest_round8/REPORT.md`](handover/2026-12-28_6player_playtest_round8/REPORT.md).
+- **Fixed – fremde Router-Daten:** WC3 vergibt Handle-IDs entfernter Einheiten neu. Wird eine Einheit ohne Tod entfernt (ersetzt, verschmolzen), erbte die nächste Einheit mit derselben ID deren Lane/Ziel und lief quer über die Karte. Router-Daten tragen jetzt Besitzer und Typ (`sc6_Stamp`); passen sie nicht, werden sie verworfen und die Einheit neu geroutet. Jede Lane-Einheit mit Befehl, aber ohne Router-Daten wird sofort übernommen.
+- **Added – Anti-Stuck:** Lane-Einheit mit Befehl, die sich ohne Gegner im Umkreis 1200 nicht bewegt: nach 3 s an Ort und Stelle neu platziert (WC3 schiebt sie aus Gebäuden/Gedränge), nach 6 s 384 Richtung Wegpunkt, nach 10 s auf den Wegpunkt. Simuliert mit einer festsitzenden Einheit.
+- **Changed – Bonus-Voreinstellung:** `AutoBan Bonus 0`, `Random Bonus 0` → beide Foundations frei wählbar; im Host-Menü weiterhin änderbar.
+- **Changed – `-sc6`:** zusätzlich Gebäude-Abweichung direkt beim Bau, Zahl der Einheiten im Basisbereich vor dem Bau, Zähler `unstuck`/`stale`.
+- **Build-Kennung:** `[6P Hex T9]`.
+- **Tests:** Suite **12/12 OK**, `validate_map.py` **8/8**, Router-Simulation 36/36, Anti-Stuck-Simulation (3/6/10 s).
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.171.946` B | `10bd7170` | `7f7aa0dc7a3230fecf46796fb59896f523e2f6ef` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.301.705` B | `1db210d1` | `d7672f482f3b4479e2a1639b84d0378cb11b61fd` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P-Testspiel-Fixes Runde 7, `2026-12-28`)
 Rückmeldung Testspiel 7 (Top-Player, Venthyr, `[6P Hex T7]`): Einheiten stehen bzw. drehen sich auf der Stelle, nur eine läuft links; `-sc6`: `orders ok=210 fail=0 idle now=5 events wp=100 spawnTag=50`, stehende Einheit `(144,6416)` 440 vor dem ersten Wegpunkt; Foundations bei `(-1280,5184)` und `(-1600,5760)` statt `(-1184,5440)` / `(-1760,5440)`. Details: [`handover/2026-12-28_6player_playtest_round7/REPORT.md`](handover/2026-12-28_6player_playtest_round7/REPORT.md).
 - **Fixed – Wald-Wände nach der Rassen-Dekoration:** `Lis` malt nach der Rassenwahl Boden-Tiles in bis zu 16 Tiles (2048) um das Haupthaus (`SetTerrainType`, „RaceData.decorateTerrain“) und tauscht dort die Bäume. Dabei leitet WC3 die Pfad-Flags dieser Tiles neu aus dem Tile-Typ ab. In 4P sind die Lane-Wände Klippen und bleiben; die 6P-Wände existieren nur in `war3map.wpm` und waren danach im Basis-Umkreis offen bzw. die Lichtung nicht mehr bebaubar (wahrscheinliche Ursache für das Feststecken und das Verschieben der Foundations, im Spiel noch nicht bestätigt). Jetzt setzt `sc6_ReapplyPathing` nach jeder Rassenwahl und beim Spielstart die Begehbarkeit/Bebaubarkeit aller 98.568 Zellen im Radius 2304 um die 6 Haupthäuser wieder exakt auf den Stand von `war3map.wpm` (Test: 0 Abweichungen).

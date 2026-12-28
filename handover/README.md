@@ -35,7 +35,8 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[OPEN]` [`2026-12-28_6player_playtest_round8/TASK.md`](2026-12-28_6player_playtest_round8/TASK.md) — **Testspiel Runde 8 (Legacy)**: Pfade nach Rassen-Dekoration, Foundations wie 4P, `-sc6`-Engine-Messung, Build `[6P Hex T8]`.
+- `[OPEN]` [`2026-12-28_6player_playtest_round9/TASK.md`](2026-12-28_6player_playtest_round9/TASK.md) — **Testspiel Runde 9 (Legacy)**: Anti-Stuck, fremde Router-Daten, Bonus-Voreinstellung 0/0, Build `[6P Hex T9]`.
+- `[DONE]` [`2026-12-28_6player_playtest_round8/TASK.md`](2026-12-28_6player_playtest_round8/TASK.md) — Testspiel Runde 8, [`REPORT.md`](2026-12-28_6player_playtest_round8/REPORT.md).
 - `[DONE]` [`2026-12-28_6player_playtest_round7/TASK.md`](2026-12-28_6player_playtest_round7/TASK.md) — Testspiel Runde 7, [`REPORT.md`](2026-12-28_6player_playtest_round7/REPORT.md).
 - `[DONE]` [`2026-12-27_6player_playtest_round6/TASK.md`](2026-12-27_6player_playtest_round6/TASK.md) — Testspiel Runde 6, [`REPORT.md`](2026-12-27_6player_playtest_round6/REPORT.md).
 

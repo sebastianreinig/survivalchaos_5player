@@ -109,7 +109,7 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T8]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T9]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
         "call SetPlayers(24)",
         "call SetTeams(24)",
@@ -376,6 +376,7 @@ def patch_lis(S):
         "set Gis=gl[xis]",
         "set Cis=Player(xis)",
         "set cis=QmT[xis]",
+        "call sc6_PreBuild(xis)",
         "set EQ[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10],sc6_bldY[xis*10],Gis*1.+180.)",
         "set Zis=EQ[xis]",
         "set Gis=rRR[xis]",
@@ -393,6 +394,7 @@ def patch_lis(S):
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
         "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
         "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bldX[xis*10+8],sc6_bldY[xis*10+8],270.)",
+        "call sc6_PostBuild(xis,EQ[xis],vAR[xis],XxR[xis],o4T[xis],EYT[xis])",
         "if AFT then",
         "set Zis=EYT[xis]",
         "set Cis=GetOwningPlayer(Zis)",
@@ -1133,6 +1135,12 @@ def patch_playtest6(S):
           f"set tes=OSd(tes,nes,ies*.017453293,{d160})\n", count=4, fn="Ges")
     # Wurst error() messages are not shown on screen (they are counted for the hidden -sc6 command)
     # (only the display is skipped; the error listeners and the thread crash of error() stay as in 4P)
+    # bonus defaults (user request): no AutoBan, no random bonus -> both Foundations are a free pick;
+    # the host can still change both in the options menu
+    S.sub("KTm_bonus_defaults", "set uFT=true\nset KA=true\nset JFR=false\nset lL=false\nset icT=1\nset KS=6\n",
+          "set uFT=false\nset KA=true\nset JFR=false\nset lL=false\nset icT=0\nset KS=0\n", fn="KTm")
+    S.sub("KTm_bonus_labels", 'set H3T=" |cffffff001 Bonus|r"\nset HB=" |cff00ff00ON|r |cffffff00(6 Bonus)|r"\n',
+          'set H3T=" |cffffff000 Bonus|r"\nset HB=" |cffffff000 Bonus|r"\n', fn="KTm")
     S.sub("WKm_quiet", "if RiR then\nelse\nif not U5 then\n",
           "if RiR then\nelse\nif not U5 and not sc6_quiet then\n", fn="WKm")
 

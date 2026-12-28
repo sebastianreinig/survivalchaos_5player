@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 212037,
+ "lines": 212153,
  "patches": [
   {
    "patch": "line_edits",
@@ -1080,6 +1080,16 @@
    "count": 4
   },
   {
+   "patch": "KTm_bonus_defaults",
+   "fn": "KTm",
+   "count": 1
+  },
+  {
+   "patch": "KTm_bonus_labels",
+   "fn": "KTm",
+   "count": 1
+  },
+  {
    "patch": "WKm_quiet",
    "fn": "WKm",
    "count": 1
@@ -1091,7 +1101,7 @@
   },
   {
    "patch": "unshadow_sc6_locals",
-   "count": 212
+   "count": 238
   }
  ]
 }
