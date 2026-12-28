@@ -16,6 +16,19 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 10, `2026-12-28`)
+Rückmeldung Testspiel 10 (Top-Player, Dwarf, `[6P Hex T11]`, `-sc6 show`): Einheiten laufen weiter falsch. Beschriftungen: Wegpunkte, Spawnpunkte und Gebäude stehen wie geplant; Einheiten bei L1 stehen mit Ziel L2, Einheiten in der Basis haben Wegpunkte weit voraus oder von fremden Positionen (`P5 Basis` bei R1, `P1 M3` unter der Basis, `wp 237` = P2 L3 in 14.257 Entfernung). `-sc6`: `lane units 12 stuck 5 idle 1`, `unstuck 151 idlefix 125 stale 0`. Details: [`handover/2026-12-28_6player_playtest_round10/REPORT.md`](handover/2026-12-28_6player_playtest_round10/REPORT.md).
+- **Fixed – Anti-Stuck setzte den Wegpunkt zurück:** Beim Neu-Platzieren/Versetzen feuert WC3 das Wegpunkt-Ereignis und vergibt den nächsten Wegpunkt; der Anti-Stuck überschrieb ihn danach wieder mit dem alten (Simulation: `R211 U210`). Jetzt gilt der neue.
+- **Fixed – Teleport über weite Strecken:** Liegt der Wegpunkt mehr als 2500 entfernt, wird vom nächsten Knoten neu geroutet statt teleportiert.
+- **Changed – Anti-Stuck sanfter:** mit Befehl erst nach 4/8/14 s, im Leerlauf nach 3/6/9 s (Gedränge an der Kaserne löst sich so meist von selbst).
+- **Added – `-sc6` Verlauf:** für die festsitzende, die wartende und eine Einheit mit weit entferntem Wegpunkt die letzten Wegpunkt-Wechsel mit Quelle (`T` Spawn, `R` Wegpunkt-Ereignis, `A` erreicht, `N` nächster Knoten, `I` Leerlauf, `D` 11-s-Reroute, `U` Anti-Stuck) und Slot-Status aller 18 Bots.
+- **Added – `-sc6 wd off` / `-sc6 wd on`:** schaltet 1-s-Router und Anti-Stuck im laufenden Spiel ab/an; dann steuern nur die Wegpunkt-Regionen und der 11-s-Reroute wie in 4P (A/B-Test).
+- **Info Tester:** In der 4P-Legacy-Map laufen die Einheiten richtig → Ursache liegt im 6P-Umbau, nicht in der 1.29-Anpassung.
+- **Build-Kennung:** `[6P Hex T12]`, `-sc6` beginnt mit `[sc6] T12`.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.158.738` B | `7aa943ad` | `463aa0d1f0f623190162bcc5364f260eb38177f0` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.250.244` B | `9b00f775` | `636d02c8ee4a8acc541c327d434e9c03938ea346` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P Debug-Ansicht `-sc6 show`, `2026-12-28`)
 - **Added – `-sc6 show` / `-sc6 hide`:** nur für den eingebenden Spieler sichtbare Beschriftungen: Wegpunkte der eigenen Position (L1–L3, R1–R3, M1–M5, Ecken, Zentrum, blau), Spawnpunkte vor den Kasernen (gelb), geplante Gebäudeplätze (weiß/hellblau/lila) und über jeder eigenen Lane-Einheit jede Sekunde ihr nächster Wegpunkt (grün, rot = steht).
 - **Docs:** [`docs/hex_6p_lanes_top_base.png`](docs/hex_6p_lanes_top_base.png): Top-Basis mit Laufwegen, Wegpunkten, Spawnpunkten, geplanten und von WC3 tatsächlich gesetzten Kasernen sowie den Stellen, an denen Einheiten feststanden.
