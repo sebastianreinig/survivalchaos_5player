@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 212153,
+ "lines": 209724,
  "patches": [
   {
    "patch": "line_edits",
@@ -1101,7 +1101,7 @@
   },
   {
    "patch": "unshadow_sc6_locals",
-   "count": 238
+   "count": 244
   }
  ]
 }

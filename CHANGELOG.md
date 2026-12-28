@@ -16,6 +16,17 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 9, `2026-12-28`)
+Rückmeldung Testspiel 9 (Top-Player, Venthyr, `[6P Hex T9]`): Laufen klappt weiterhin nicht, Rest sieht gut aus. `-sc6`: `lane units 12 stuck 0 idle 11`, `orders ok=1452 fail=0`, `unstuck 6 stale 0`; Mitte-Einheit steht wie in Runde 7 exakt auf `(144,6416)` (Spawnpunkt) mit `order=0`; Gebäude schon **beim Bau** verschoben (`built off cw 0/-64 ccw -192/-64 mid 128/-128 EYT -128/-256`), ohne Einheiten in der Nähe (`units near before 0`), identisch zu Runde 8. Details: [`handover/2026-12-28_6player_playtest_round9/REPORT.md`](handover/2026-12-28_6player_playtest_round9/REPORT.md).
+- **Fixed – Einheiten bleiben trotz Befehl im Leerlauf:** Fast alle Lane-Einheiten nehmen den Laufbefehl an und stehen sofort wieder (WC3 findet von ihrem Platz aus keinen Weg). Der Anti-Stuck aus Runde 8 griff nur bei Einheiten mit Befehl. Jetzt auch für solche Einheiten: nach 2 s an Ort und Stelle neu platziert, nach 4 s 384 Richtung Wegpunkt, nach 6 s auf den Wegpunkt; danach laufen sie auf der freien Lane weiter (Simulation).
+- **Removed – Pfad-Wiederherstellung aus Runde 7:** Die Messung zeigt, dass die Rassen-Dekoration die Wald-Wände nicht verändert; die 98.568 `SetTerrainPathable`-Aufrufe entfallen.
+- **Changed – `-sc6`:** erste Zeile zeigt die Build-Kennung (`[sc6] T10`), Bau-Abweichung auch für die 4 Türme, stehende/wartende Einheit mit Typ, Umgebung und nächstem Gebäude (Name + Abstand), Zähler `idlefix`.
+- **Build-Kennung:** `[6P Hex T10]` (Kartenname im Ladebildschirm/Karteninfo, jetzt auch in `-sc6`).
+- **Tests:** Suite **12/12 OK**, `validate_map.py` **8/8**, Router-Simulation 36/36, Anti-Stuck-Simulation mit Einheiten, die Befehle sofort fallen lassen.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.158.156` B | `1cdbaeed` | `c27b30350dcb3cec16ee7c51a14a29cfd1744526` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.238.262` B | `089ebe9f` | `71fa8d179576809f1d44c93a22f0bcd089897d1b` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P-Testspiel-Fixes Runde 8, `2026-12-28`)
 Rückmeldung Testspiel 8 (Top-Player, Rogue, `[6P Hex T8]`): Einheiten laufen weiterhin schlecht. `-sc6` (Engine-Messung): alle drei Lanes, Spawnpunkte und Foundation-Plätze laut WC3 begeh- bzw. bebaubar, Wald unverändert geschlossen (`forest before xxxxb`) → die Rassen-Dekoration war **nicht** die Ursache. Gefunden: Kasernen gegenüber Plan verschoben (`cw 0/-64`, `ccw -192/-64`, `mid 128/-128`), festsitzende Einheiten mit Befehl auf offenem Boden, eine davon mit dem Wegpunkt einer fremden Position (`wp 272` = Position 4, 14.101 entfernt). Details: [`handover/2026-12-28_6player_playtest_round8/REPORT.md`](handover/2026-12-28_6player_playtest_round8/REPORT.md).
 - **Fixed – fremde Router-Daten:** WC3 vergibt Handle-IDs entfernter Einheiten neu. Wird eine Einheit ohne Tod entfernt (ersetzt, verschmolzen), erbte die nächste Einheit mit derselben ID deren Lane/Ziel und lief quer über die Karte. Router-Daten tragen jetzt Besitzer und Typ (`sc6_Stamp`); passen sie nicht, werden sie verworfen und die Einheit neu geroutet. Jede Lane-Einheit mit Befehl, aber ohne Router-Daten wird sofort übernommen.

@@ -112,6 +112,12 @@ string array sc6_bOff
 integer array sc6_preN
 integer sc6_unstuckN=0
 integer sc6_staleN=0
+unit array sc6_twr
+integer sc6_idleFixN=0
+unit sc6_nsU=null
+real sc6_rx=0.
+real sc6_ry=0.
+real sc6_nsD=0.
 """
 
 
@@ -346,7 +352,7 @@ def part_a(layout):
     a("if g<0 or g>5 then")
     a("return")
     a("endif")
-    a('set sc6_bOff[g]="main "+sc6_O(m,g*10)+" cw "+sc6_O(cw,g*10+1)+" ccw "+sc6_O(ccw,g*10+2)+" mid "+sc6_O(mid,g*10+3)+" EYT "+sc6_O(e,g*10+8)')
+    a('set sc6_bOff[g]="main "+sc6_O(m,g*10)+" cw "+sc6_O(cw,g*10+1)+" ccw "+sc6_O(ccw,g*10+2)+" mid "+sc6_O(mid,g*10+3)+" tw "+sc6_O(sc6_twr[g*4],g*10+4)+" "+sc6_O(sc6_twr[g*4+1],g*10+5)+" "+sc6_O(sc6_twr[g*4+2],g*10+6)+" "+sc6_O(sc6_twr[g*4+3],g*10+7)+" EYT "+sc6_O(e,g*10+8)')
     a("endfunction")
     a("// target base of a lane unit; lane 1=CCW edge lane, 2=CW edge lane, 3=centre lane, 0=unknown")
     a("function sc6_PickTarget takes integer o,integer lane,integer id returns integer")
@@ -605,6 +611,8 @@ def region_cells_fn(name, cells_by_index):
 
 RESTORE_R = 2304.0   # race terrain decoration (SetTerrainType up to 16 tiles = 2048 around the main building)
 RESTORE_SPLIT = 3
+# playtest 8: the race decoration does not touch the 6P forest walls (-sc6 forest before xxxx) -> no restore
+RESTORE_PATHING = False
 
 
 def restore_cells(layout, g):
@@ -681,7 +689,7 @@ def part_b(layout):
     a("set i=i+1")
     a("endloop")
     a("endfunction")
-    for g in range(6):
+    for g in (range(6) if RESTORE_PATHING else ()):
         rows = restore_cells(layout, g)
         k = (len(rows) + RESTORE_SPLIT - 1) // RESTORE_SPLIT
         for part in range(RESTORE_SPLIT):
@@ -721,7 +729,7 @@ def part_b(layout):
     a("return")
     a("endif")
     a("set sc6_rpBefore[g]=sc6_ForestState(g)")
-    for part in range(RESTORE_SPLIT):
+    for part in (range(RESTORE_SPLIT) if RESTORE_PATHING else ()):
         a(f'call ExecuteFunc("sc6_Rp"+I2S(g)+"_{part}")')
     a("endfunction")
     a("function sc6_RpTick takes nothing returns nothing")
@@ -1081,6 +1089,9 @@ def part_b(layout):
     a("endif")
     a("else")
     a("call SaveInteger(sc6_ht,h,12,0)")
+    a("if GetUnitCurrentOrder(u)!=0 then")
+    a("call SaveInteger(sc6_ht,h,13,0)")
+    a("endif")
     a("endif")
     a("call SaveReal(sc6_ht,h,5,x)")
     a("call SaveReal(sc6_ht,h,6,y)")
@@ -1095,6 +1106,23 @@ def part_b(layout):
     a("return")
     a("endif")
     a("elseif GetUnitCurrentOrder(u)==0 then")
+    a("// idle again although it got orders: free it like a stuck unit (2 s re-place, 4 s 384 ahead, 6 s onto the waypoint)")
+    a("if cur>0 and not sc6_EnemyNear(u,x,y) then")
+    a("call SaveInteger(sc6_ht,h,13,LoadInteger(sc6_ht,h,13)+1)")
+    a("if LoadInteger(sc6_ht,h,13)==2 or LoadInteger(sc6_ht,h,13)==4 or LoadInteger(sc6_ht,h,13)>=6 then")
+    a("set sc6_idleFixN=sc6_idleFixN+1")
+    a("if LoadInteger(sc6_ht,h,13)==2 then")
+    a("call sc6_Unstuck(u,g,h,3,cur)")
+    a("elseif LoadInteger(sc6_ht,h,13)==4 then")
+    a("call sc6_Unstuck(u,g,h,6,cur)")
+    a("else")
+    a("call sc6_Unstuck(u,g,h,10,cur)")
+    a("call SaveInteger(sc6_ht,h,13,0)")
+    a("endif")
+    a("set u=null")
+    a("return")
+    a("endif")
+    a("endif")
     a("set sc6_wdIdle=sc6_wdIdle+1")
     a("set sc6_idleG[g]=sc6_idleG[g]+1")
     a("if sc6_idleU[g]==null then")
@@ -1214,6 +1242,35 @@ def part_b(layout):
     a("endloop")
     a("return r")
     a("endfunction")
+    a("function sc6_NsF takes nothing returns boolean")
+    a("local unit f=GetFilterUnit()")
+    a("local real d")
+    a("if IsUnitType(f,UNIT_TYPE_STRUCTURE) and GetWidgetLife(f)>.405 and not IsUnitHidden(f) then")
+    a("set d=(GetUnitX(f)-sc6_rx)*(GetUnitX(f)-sc6_rx)+(GetUnitY(f)-sc6_ry)*(GetUnitY(f)-sc6_ry)")
+    a("if sc6_nsU==null or d<sc6_nsD then")
+    a("set sc6_nsU=f")
+    a("set sc6_nsD=d")
+    a("endif")
+    a("endif")
+    a("set f=null")
+    a("return false")
+    a("endfunction")
+    a("// nearest visible structure to (x,y): name and offset")
+    a("function sc6_NearStruct takes real x,real y returns string")
+    a("local group q=CreateGroup()")
+    a('local string r="none"')
+    a("set sc6_nsU=null")
+    a("set sc6_rx=x")
+    a("set sc6_ry=y")
+    a("call GroupEnumUnitsInRange(q,x,y,700.,Filter(function sc6_NsF))")
+    a("if sc6_nsU!=null then")
+    a('set r=GetUnitName(sc6_nsU)+" "+I2S(R2I(GetUnitX(sc6_nsU)-x))+"/"+I2S(R2I(GetUnitY(sc6_nsU)-y))')
+    a("endif")
+    a("call DestroyGroup(q)")
+    a("set q=null")
+    a("set sc6_nsU=null")
+    a("return r")
+    a("endfunction")
     a("function sc6_Ring takes real x,real y returns string")
     a('local string r=""')
     a("local integer i=0")
@@ -1264,7 +1321,10 @@ def part_b(layout):
     a('set s=s+" base off main "+sc6_Off(EQ[g],g*10)+" cw "+sc6_Off(vAR[g],g*10+1)+" ccw "+sc6_Off(XxR[g],g*10+2)+" mid "+sc6_Off(o4T[g],g*10+3)')
     a('set s=s+" build EYT "+sc6_BuildSpot(g*10+8)+" L3T "+sc6_BuildSpot(g*10+9)')
     a("call DisplayTimedTextToPlayer(p,0.,0.,90.,s)")
-    a('call DisplayTimedTextToPlayer(p,0.,0.,90.,"|cffffcc00[sc6]|r built off "+sc6_bOff[g]+" units near before "+I2S(sc6_preN[g])+" unstuck "+I2S(sc6_unstuckN)+" stale "+I2S(sc6_staleN))')
+    a('call DisplayTimedTextToPlayer(p,0.,0.,90.,"|cffffcc00[sc6]|r built off "+sc6_bOff[g]+" units near before "+I2S(sc6_preN[g])+" unstuck "+I2S(sc6_unstuckN)+" idlefix "+I2S(sc6_idleFixN)+" stale "+I2S(sc6_staleN))')
+    a("if sc6_idleU[g]!=null and GetWidgetLife(sc6_idleU[g])>.405 then")
+    a('call DisplayTimedTextToPlayer(p,0.,0.,90.,"|cffffcc00[sc6]|r idle ("+I2S(R2I(GetUnitX(sc6_idleU[g])))+","+I2S(R2I(GetUnitY(sc6_idleU[g])))+") "+GetUnitName(sc6_idleU[g])+" ring "+sc6_Ring(GetUnitX(sc6_idleU[g]),GetUnitY(sc6_idleU[g]))+" near "+sc6_NearStruct(GetUnitX(sc6_idleU[g]),GetUnitY(sc6_idleU[g])))')
+    a("endif")
     a('set s="|cffffcc00[sc6]|r lane units "+I2S(sc6_laneN[g])+" stuck "+I2S(sc6_stuck[g])+" idle "+I2S(sc6_idleG[g])')
     a("set u=sc6_stuckU[g]")
     a("if u!=null and GetWidgetLife(u)>.405 then")
@@ -1274,7 +1334,7 @@ def part_b(layout):
     a("if cur>0 then")
     a('set s=s+" dist "+I2S(R2I(SquareRoot((GetUnitX(u)-HT[cur])*(GetUnitX(u)-HT[cur])+(GetUnitY(u)-vkR[cur])*(GetUnitY(u)-vkR[cur]))))')
     a("endif")
-    a('set s=s+" ring "+sc6_Ring(GetUnitX(u),GetUnitY(u))+" here "+sc6_Pc(GetUnitX(u),GetUnitY(u))')
+    a('set s=s+" ring "+sc6_Ring(GetUnitX(u),GetUnitY(u))+" here "+sc6_Pc(GetUnitX(u),GetUnitY(u))+" near "+sc6_NearStruct(GetUnitX(u),GetUnitY(u))')
     a("endif")
     a("call DisplayTimedTextToPlayer(p,0.,0.,90.,s)")
     a("set u=null")
@@ -1288,7 +1348,7 @@ def part_b(layout):
     a("return")
     a("endif")
     a("set sc6_dU=sc6_idleU[g]")
-    a('set s="|cffffcc00[sc6]|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
+    a('set s="|cffffcc00[sc6] T10|r main="+I2S(IntegerTertiaryOp(sc6_mainDone,1,0))')
     a('set s=s+" trig="+I2S(sc6_trigN)+"/"+I2S(IntegerTertiaryOp(sc6_trigDone,1,0))')
     a('set s=s+" late="+I2S(IntegerTertiaryOp(sc6_lateDone,1,0))+" err="+I2S(sc6_errN)')
     a('set s=s+" orders ok="+I2S(sc6_wdOk)+" fail="+I2S(sc6_wdFail)+" idle now="+I2S(sc6_idleG[g])+" events wp="+I2S(sc6_evN)+" exit="+I2S(sc6_exN)+" spawnTag="+I2S(sc6_tagN)')
@@ -1384,7 +1444,8 @@ def part_b(layout):
     a("set sc6_eGrp=CreateGroup()")
     a("call TimerStart(CreateTimer(),1.,true,function sc6_WdTick)")
     a("call sc6_InitForestProbe()")
-    a("call TimerStart(CreateTimer(),.25,true,function sc6_RpTick)")
+    if RESTORE_PATHING:
+        a("call TimerStart(CreateTimer(),.25,true,function sc6_RpTick)")
     a("set sc6_trigDone=true")
     a("set t=null")
     a("endfunction")

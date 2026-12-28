@@ -109,7 +109,7 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T9]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T10]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
         "call SetPlayers(24)",
         "call SetTeams(24)",
@@ -389,10 +389,10 @@ def patch_lis(S):
         "set vAR[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+1],sc6_bldY[xis*10+1],Gis*1.-90.)",
         "set XxR[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+2],sc6_bldY[xis*10+2],Gis*1.+90.)",
         "set o4T[xis]=CreateUnit(Cis,cis,sc6_bldX[xis*10+3],sc6_bldY[xis*10+3],Gis*1.+180.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+4],sc6_bldY[xis*10+4],Gis*1.+135.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+5],sc6_bldY[xis*10+5],Gis*1.+45.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
-        "call CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
+        "set sc6_twr[xis*4+0]=CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+4],sc6_bldY[xis*10+4],Gis*1.+135.)",
+        "set sc6_twr[xis*4+1]=CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+5],sc6_bldY[xis*10+5],Gis*1.+45.)",
+        "set sc6_twr[xis*4+2]=CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+6],sc6_bldY[xis*10+6],Gis*1.-45.)",
+        "set sc6_twr[xis*4+3]=CreateUnit(Cis,nS[xis],sc6_bldX[xis*10+7],sc6_bldY[xis*10+7],Gis*1.-135.)",
         "set EYT[xis]=CreateUnit(Cis,ayT[xis],sc6_bldX[xis*10+8],sc6_bldY[xis*10+8],270.)",
         "call sc6_PostBuild(xis,EQ[xis],vAR[xis],XxR[xis],o4T[xis],EYT[xis])",
         "if AFT then",
@@ -420,7 +420,7 @@ def patch_lis(S):
           "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then", fn=fn)
     # the race terrain decoration below re-derives the terrain pathing; restore the 6P forest walls afterwards
     S.sub("Lis_restore_pathing", "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then",
-          "if xis>=0 and xis<=5 then\nset sc6_rpPending[xis]=true\nendif\nif V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then", fn=fn)
+          "if V7 and xis>=0 and xis<=5 and mLT[xis]!=0 then", fn=fn)
     S.sub("Lis_chosen_msg_loop", "exitwhen Bis or cis>5\n", "exitwhen Bis or cis>5\n", fn=fn)
 
 
