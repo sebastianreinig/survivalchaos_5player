@@ -1,6 +1,6 @@
 # Handover TASK: 6-Spieler-Hexagon, Testspiel Runde 6 (Legacy)
 
-- **Status:** `OPEN`
+- **Status:** `DONE`
 - **Erstellt:** `2026-12-27`
 - **Bezug:** [`../2026-12-27_6player_playtest_round5/REVIEW.md`](../2026-12-27_6player_playtest_round5/REVIEW.md)
 - **Inoffiziell / nur zu Testzwecken, keine `LICENSE`.** Original-Map: **Stvel** · [w3battle.net/map](https://w3battle.net/map) · [Discord](https://discord.gg/y9JuVjhJZA)

@@ -77,10 +77,17 @@ BASE_CLEAR = 1250.0           # open base area (4P: big base rect)
 CENTER_CLEAR = 1200.0         # open centre plaza
 GATE_POCKET = 470.0           # walkable pocket around each neutral bonus building
 SHRINE_POCKET = 480.0         # walkable pocket around each shrine
-MARKER_POCKET = 460.0         # clearing for the two bonus-picker buildings EYT + L3T (8x8 = 256 each, side by side)
-                              # (r 160 was too small: WC3 pushed EYT into the base)
-MARKER_LOCAL = (-1472.0, -1472.0)  # centre of the bonus-picker clearing in the local base frame (4P EYT: -1152, -1088)
-MARKER_HALF = 176.0           # EYT / L3T stand +-176 along the edge from the clearing centre
+MARKER_POCKET = 700.0         # clearing for the two bonus-picker buildings EYT + L3T side by side
+                              # (r 160 was too small: WC3 pushed EYT into the base; r 460 only fitted two
+                              # 8x8 Foundations: an upgraded bonus building with a 16x16 footprint pushed
+                              # the second one out of the clearing into the lane, playtest 6)
+MARKER_LOCAL = (-1472.0, -1984.0)  # centre of the bonus-picker clearing in the local base frame (4P EYT: -1152, -1088)
+MARKER_HALF = 288.0           # EYT / L3T stand +-288 along the edge: room for two 16x16 footprints + 64 gap
+MARKER_MAX_FOOTPRINT = 512.0  # largest bonus building footprint (16x16 pathing cells)
+# Lane units spawn at 96/128/160 along the barracks facing (4P); that point lies inside the 12x12
+# barracks footprint and WC3 pushes the unit to the nearest free cell, which on the 60 degree bases is
+# a side of the barracks (into the base). 6P spawns them in front of the footprint instead.
+SPAWN_OFFSETS = (288.0, 320.0, 352.0)
 INTERIOR_TREE_STEP = 330.0
 
 # Inner fence ring (flyers that try to cut through the sector interior)

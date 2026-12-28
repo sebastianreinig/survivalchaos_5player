@@ -1,7 +1,7 @@
 {
  "ok": true,
  "errors": [],
- "lines": 209319,
+ "lines": 209306,
  "patches": [
   {
    "patch": "line_edits",
@@ -1037,6 +1037,46 @@
   {
    "patch": "rcm_skip_disabled",
    "fn": "rcm",
+   "count": 1
+  },
+  {
+   "patch": "CKm_spawn_offset_YKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "CKm_spawn_offset_kKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "CKm_spawn_offset_UKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "CKm_spawn_offset_KKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "CKm_spawn_offset_iKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "CKm_spawn_offset_eKm",
+   "fn": "CKm",
+   "count": 3
+  },
+  {
+   "patch": "Ges_spawn_offset",
+   "fn": "Ges",
+   "count": 4
+  },
+  {
+   "patch": "WKm_quiet",
+   "fn": "WKm",
    "count": 1
   },
   {

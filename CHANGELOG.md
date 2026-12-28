@@ -16,6 +16,18 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P-Testspiel-Fixes Runde 6, `2026-12-28`)
+Rückmeldung Testspiel 6: Einheiten laufen kaum, die zweite „Foundation“ steht weit oben in der Lane statt neben der ersten, andere Basen wirken falsch, überall Debug-Ausgaben. Details: [`handover/2026-12-27_6player_playtest_round6/REPORT.md`](handover/2026-12-27_6player_playtest_round6/REPORT.md).
+- **Fixed – Bonus-Gebäude nebeneinander:** Die Lichtung (r 460) passte nur für zwei 8×8-Foundations. Wahrscheinliche Ursache (im Spiel noch nicht bestätigt): Zwölf Bonus-Gebäude, in die eine Foundation aufgewertet werden kann, haben keinen eigenen Pfad-Footprint und erben den Standard-Footprint ihres Basis-Typs (z. B. Werkstatt, Schmiede, Werft), der größer als 8×8 sein kann; dann ist neben der aufgewerteten Foundation kein Platz, und WC3 setzt die zweite beim Einblenden (3 s nach Start) auf die nächste freie Stelle, also in die Lane. Jetzt Lichtung r 700 (lokal `-1472/-1984`), beide Gebäude 576 auseinander: Platz für zwei 16×16-Gebäude mit 64 Abstand, auch auf den 60°-Basen (achsparallele Footprints). Die Lichtung berührt keine Lane-, Tor- oder Basis-Lichtung (Test).
+- **Fixed – Spawn im Gebäude:** Die 4P-Spawnpunkte (96/128/160 vor der Kaserne) liegen im 12×12-Footprint der Kaserne; WC3 schiebt die Einheit auf die nächste freie Zelle, auf den 60°-Basen seitlich in die Basis. 6P spawnt bei 288/320/352, vor allen Footprints, auf begehbarem Boden und in der Ausgangs-Region (Test). Gilt auch für die Golem-Werkstatt.
+- **Changed – an der Zielbasis wie 4P:** Einheiten bleiben mit Angriffsbefehl auf dem Haupthaus der Zielbasis, statt zwischen Basismitte und erstem Wegpunkt hin und her zu laufen. Fällt die Basis, geht es zur nächsten.
+- **Changed – Debug immer aus:** keine automatische `[sc6]`-Ausgabe nach 40 s; Wurst-Fehlermeldungen werden nicht mehr eingeblendet (nur gezählt). `-sc6` zeigt die Diagnose weiterhin auf Anfrage, jetzt auch Soll/Ist der zweiten Foundation.
+- **Changed – Build-Kennung:** Kartenname `… [6P Hex T7]`, damit im Spiel sichtbar ist, welche Version getestet wird.
+- **Tests/Simulation:** kombinierte Router-Simulation auf dem gebauten Legacy-Skript: 36/36 Spawns laufen bis zur Zielbasis. Suite **12/12 OK**, `validate_map.py` **8/8**.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.150.111` B | `42adc7a0` | `9d28ac42c81ae6ad3b3ee3747dec609796f8ec15` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.220.462` B | `8f8cee5d` | `001d62c335cd7b2e479d29607add624ee7014164` | `pjass 1.29` + Audit PASS |
 
 ### 5-Player (6P-Testspiel-Fixes Runde 5 + Deep Review, `2026-12-27`)
 

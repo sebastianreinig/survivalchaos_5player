@@ -109,7 +109,7 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T7]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
         "call SetPlayers(24)",
         "call SetTeams(24)",
@@ -1113,6 +1113,26 @@ def patch_slot_guards(S):
     S.sub("pUd_debug_gold_24", "exitwhen lUd>15\n", "exitwhen lUd>23\n", fn="pUd")
 
 
+def patch_playtest6(S):
+    """Playtest round 6: spawn in front of the barracks, no on-screen error/debug output."""
+    # lane spawn points (4P: 96/128/160 along the facing, inside the 12x12 barracks footprint; WC3 pushes
+    # the unit to the nearest free cell, which on the 60 degree bases is a side of the barracks / the base)
+    d96, d128, d160 = (f"{v:.0f}." for v in geo.SPAWN_OFFSETS)
+    for var, d_old, d_new in (("YKm", "160.", d160), ("kKm", "160.", d160), ("UKm", "128.", d128),
+                              ("KKm", "128.", d128), ("iKm", "96.", d96), ("eKm", "96.", d96)):
+        src = "iKm" if var in ("YKm", "UKm", "iKm") else "eKm"
+        trig = "Cos" if src == "iKm" else "Sin"
+        S.sub(f"CKm_spawn_offset_{var}", f"set {var}={src}+{d_old}*{trig}(DKm*bj_DEGTORAD)\n",
+              f"set {var}={src}+{d_new}*{trig}(DKm*bj_DEGTORAD)\n", count=3, fn="CKm")
+    # golem workshop spawns (same barracks facing, 160)
+    S.sub("Ges_spawn_offset", "set tes=OSd(tes,nes,ies*.017453293,160.)\n",
+          f"set tes=OSd(tes,nes,ies*.017453293,{d160})\n", count=4, fn="Ges")
+    # Wurst error() messages are not shown on screen (they are counted for the hidden -sc6 command)
+    # (only the display is skipped; the error listeners and the thread crash of error() stay as in 4P)
+    S.sub("WKm_quiet", "if RiR then\nelse\nif not U5 then\n",
+          "if RiR then\nelse\nif not U5 and not sc6_quiet then\n", fn="WKm")
+
+
 def part_a_extra(layout):
     """Additional part-A helpers that need map globals only."""
     L = []
@@ -1675,6 +1695,7 @@ def convert_jass(text, layout, stop_after=None):
     patch_slot_guards(S)
     patch_team_strides(S)
     patch_review_fixes(S)
+    patch_playtest6(S)
     S.insert_before_fn("main", part_b_extra(), "inject_part_b_extra")
     S.text, n_unshadow = unshadow_sc6_locals(S.text)
     S.log.append({"patch": "unshadow_sc6_locals", "count": n_unshadow})

@@ -320,12 +320,25 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
         for p in layout["positions"]:
             cx, cy = p["buildings"]["marker_center"][:2]
             self.assertGreater(math.hypot(cx - p["base"][0], cy - p["base"][1]) - geo.MARKER_POCKET, geo.BASE_CLEAR)
-            for key in ("marker", "marker2"):   # EYT and its double-bonus copy L3T side by side
+            # EYT and its double-bonus copy L3T side by side; both must keep their spot even after
+            # upgrading into a bonus building with a 16x16 footprint (playtest 6: the second one was
+            # pushed out of the clearing into the lane)
+            h = geo.MARKER_MAX_FOOTPRINT / 2
+            m1, m2 = p["buildings"]["marker"][:2], p["buildings"]["marker2"][:2]
+            self.assertGreaterEqual(math.hypot(m1[0] - m2[0], m1[1] - m2[1]), geo.MARKER_MAX_FOOTPRINT + 64 - 1)
+            self.assertLessEqual(math.hypot(m1[0] - m2[0], m1[1] - m2[1]), geo.MARKER_MAX_FOOTPRINT + 128)
+            for key in ("marker", "marker2"):
                 mx, my = p["buildings"][key][:2]
-                for dx in (-128, 0, 128):
-                    for dy in (-128, 0, 128):
+                for dx in (-h, 0, h):
+                    for dy in (-h, 0, h):
                         self.assertTrue(geo.walkable(mx + dx, my + dy, pk), f"P{p['g']} {key} footprint blocked")
-                        self.assertLess(math.hypot(mx + dx - cx, my + dy - cy), geo.MARKER_POCKET - 90)
+                        self.assertLess(math.hypot(mx + dx - cx, my + dy - cy), geo.MARKER_POCKET - 40)
+            # the clearing stays closed: no lane, gate or base pocket reaches it
+            for q in pk:
+                if (q[0], q[1]) == (cx, cy):
+                    continue
+                self.assertGreater(math.hypot(q[0] - cx, q[1] - cy) - q[2] - geo.MARKER_POCKET, 150,
+                                   f"P{p['g']} bonus clearing touches pocket {q}")
         # base buildings: 64 grid, exactly point-symmetric around the main building (playtest: barracks
         # looked off-centre on the slanted bases)
         for p in layout["positions"]:
@@ -339,12 +352,20 @@ class TestSurvivalChaosPipeline(unittest.TestCase):
             self.assertEqual(b["cw_barracks"][1] - m[1], m[1] - b["ccw_barracks"][1])
             self.assertEqual(b["towers"][0][0] - m[0], m[0] - b["towers"][2][0])
             self.assertEqual(b["towers"][1][1] - m[1], m[1] - b["towers"][3][1])
-            # barracks spawn points (+160 along the facing) lie inside their exit rects
+            # barracks spawn points (6P offsets along the facing) lie inside their exit rects, in front of
+            # every building footprint (12x12 barracks, 16x16 main, 8x8 towers + unit radius) and on walkable
+            # ground, so WC3 does not push fresh units into the base on the 60 degree positions
+            boxes = [(m, 256 + 24)] + [(b[k], 192 + 24) for k in ("cw_barracks", "ccw_barracks", "center_barracks")] \
+                + [(t, 128 + 24) for t in b["towers"]]
             for key, ex in (("cw_barracks", "cw"), ("ccw_barracks", "ccw"), ("center_barracks", "center")):
                 x, y, f = b[key]
-                sx, sy = x + 160 * math.cos(math.radians(f)), y + 160 * math.sin(math.radians(f))
-                r = p["exits"][ex]
-                self.assertTrue(r[0] <= sx <= r[2] and r[1] <= sy <= r[3], f"P{p['g']} {key} spawn outside exit")
+                for d in geo.SPAWN_OFFSETS:
+                    sx, sy = x + d * math.cos(math.radians(f)), y + d * math.sin(math.radians(f))
+                    r = p["exits"][ex]
+                    self.assertTrue(r[0] <= sx <= r[2] and r[1] <= sy <= r[3], f"P{p['g']} {key} spawn outside exit")
+                    self.assertTrue(geo.walkable(sx, sy, pk), f"P{p['g']} {key} spawn not walkable")
+                    for (bx, by, *_), hh in boxes:
+                        self.assertFalse(abs(sx - bx) < hh and abs(sy - by) < hh, f"P{p['g']} {key} spawn inside a building")
         # 6-fold symmetry of the bases
         b0 = layout["positions"][0]["base"]
         for g, p in enumerate(layout["positions"]):

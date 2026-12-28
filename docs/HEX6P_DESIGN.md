@@ -20,7 +20,8 @@ Das Hexagon ist 1:1 aus dem 4P-Quadrat abgeleitet:
 - 6P: Basen in der **Mitte der 6 Hexagon-Kanten** (Abstand `7424` zur Mitte, Winkel `90+60·g`), Lane-Ring entlang der Kanten mit Knick an den 6 Ecken (`r = 8572`), 6 Speichen zur Mitte.
 - Position `g` = Spieler-ID `0..5` (kein Platz-Shuffle mehr), Lane-Bots `g+6`, `g+12`, `g+18`, 6 Forces `{g, g+6, g+12, g+18}`.
 - Jede Basis hat exakt das lokale 4P-Layout: Haupthaus im Zentrum, Kasernen ±576 entlang der Kante und 576 Richtung Mitte, 4 Türme ±384/±384. Alle Gebäude liegen auf dem 64er-Raster (wie in 4P) und sind punktsymmetrisch zum Haupthaus (`building_pos`); auf den schrägen Basen weicht das um höchstens 32 vom exakt gedrehten Layout ab.
-- Bonus-Auswahlgebäude `EYT`: lokal `(-1152,-1152)` im Wald, kleine Lichtung (r 160) mit zwei Baumringen.
+- Bonus-Auswahlgebäude `EYT` und `L3T` (Doppel-Bonus): eigene Waldlichtung um lokal `(-1472,-1984)`, r 700, zwei Baumringe; beide stehen ±288 entlang der Kante (576 Abstand, Platz für zwei 16×16-Footprints).
+- Lane-Spawns 288/320/352 vor der Kaserne (4P: 96/128/160, im Kasernen-Footprint).
 - Lane-Korridore wie in 4P begrenzt: Wegpunkte im Pathing begehbar, Sektor-Innenflächen und Rand unbegehbar (`war3map.wpm`), dazu Baumreihen (`war3map.doo`). Offene Flächen: Basen (r 1250), Mitte (r 1200), Taschen an neutralen Gebäuden und Schreinen.
 - Spielfläche `150×130` Zellen (`±9600 × ±8320`), Kamera wie 4P mit den Engine-Rändern 512/256.
 - Pro Sektor `s` (zwischen Basis `s` und `s+1`): Lane-Ecke, ein Schrein mit Eroberungskreis (r 900 um die Lane-Ecke), zwei neutrale Bonusgebäude `XX[2s+1]`, `XX[2s+2]` mit Überquerungslinien, Flieger-Zäune im Inneren.

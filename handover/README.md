@@ -35,7 +35,8 @@ Dieser Ordner koordiniert Arbeitspakete asynchron zwischen **Mitentwicklern, Tes
 ---
 
 ## Aktive Aufgaben
-- `[OPEN]` [`2026-12-27_6player_playtest_round6/TASK.md`](2026-12-27_6player_playtest_round6/TASK.md) — **Testspiel Runde 6 (Legacy)**: Lanes nach Deep Review, `[sc6]`-Zähler `events wp/exit/spawnTag`.
+- `[OPEN]` [`2026-12-28_6player_playtest_round7/TASK.md`](2026-12-28_6player_playtest_round7/TASK.md) — **Testspiel Runde 7 (Legacy)**: Lanes, Foundations nebeneinander, Debug aus, Build `[6P Hex T7]`.
+- `[DONE]` [`2026-12-27_6player_playtest_round6/TASK.md`](2026-12-27_6player_playtest_round6/TASK.md) — Testspiel Runde 6, [`REPORT.md`](2026-12-27_6player_playtest_round6/REPORT.md).
 
 ## Abgeschlossene / Ersetzte Aufgaben
 - `[DONE]` [`2026-12-27_6player_playtest_round5/TASK.md`](2026-12-27_6player_playtest_round5/TASK.md) — Testspiel Runde 5 + Deep Review, [`REPORT.md`](2026-12-27_6player_playtest_round5/REPORT.md), [`REVIEW.md`](2026-12-27_6player_playtest_round5/REVIEW.md).
