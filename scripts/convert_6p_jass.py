@@ -109,7 +109,7 @@ def build_config(layout):
         "local integer i=0",
         "local integer j",
         "local integer k",
-        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T10]|r")',
+        'call SetMapName("|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T11]|r")',
         'call SetMapDescription("Join us for feedback: https://discord.gg/y9JuVjhJZA |n|nSite: https://w3battle.net")',
         "call SetPlayers(24)",
         "call SetTeams(24)",

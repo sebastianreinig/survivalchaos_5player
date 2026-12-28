@@ -30,7 +30,7 @@ DEFAULT_LAYOUT = os.path.join(REPO_ROOT, "docs", "hex_6p_layout.json")
 DEFAULT_REFORGED_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_reforged")
 DEFAULT_LEGACY_DIR = os.path.join(REPO_ROOT, "map", "work", "hex6p_legacy")
 
-NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T10]|r"
+NEW_MAP_NAME = "|cFF00FF00Survival Chaos Reborn v1.59c [6P Hex T11]|r"
 NEW_REC_PLAYERS = "6"
 
 

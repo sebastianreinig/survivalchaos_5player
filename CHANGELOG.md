@@ -16,6 +16,14 @@
 ---
 
 ## [Unreleased]
+### 5-Player (6P Debug-Ansicht `-sc6 show`, `2026-12-28`)
+- **Added – `-sc6 show` / `-sc6 hide`:** nur für den eingebenden Spieler sichtbare Beschriftungen: Wegpunkte der eigenen Position (L1–L3, R1–R3, M1–M5, Ecken, Zentrum, blau), Spawnpunkte vor den Kasernen (gelb), geplante Gebäudeplätze (weiß/hellblau/lila) und über jeder eigenen Lane-Einheit jede Sekunde ihr nächster Wegpunkt (grün, rot = steht).
+- **Docs:** [`docs/hex_6p_lanes_top_base.png`](docs/hex_6p_lanes_top_base.png): Top-Basis mit Laufwegen, Wegpunkten, Spawnpunkten, geplanten und von WC3 tatsächlich gesetzten Kasernen sowie den Stellen, an denen Einheiten feststanden.
+- **Build-Kennung:** `[6P Hex T11]`, `-sc6` beginnt mit `[sc6] T11`.
+| Target | Datei | Größe | CRC32 | SHA-1 | Checks |
+|---|---|---:|---|---|---|
+| `hex6p-reforged` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_REFORGED.w3x` | `95.159.324` B | `ca02de6b` | `86af39ead9db1731c1a0d2449d22170017648940` | `pjass 3.0` + Audit PASS |
+| `hex6p-legacy-129` | `map/publish/SurvivalChaosReborn_v1.59c_6P_HEX_LEGACY_129_130.w3x` | `101.241.921` B | `910f94e2` | `fb7ef62d9aa89e2346cbf27381ed9450c2ee4a94` | `pjass 1.29` + `1.30` + Audit PASS |
 ### 5-Player (6P-Testspiel-Fixes Runde 9, `2026-12-28`)
 Rückmeldung Testspiel 9 (Top-Player, Venthyr, `[6P Hex T9]`): Laufen klappt weiterhin nicht, Rest sieht gut aus. `-sc6`: `lane units 12 stuck 0 idle 11`, `orders ok=1452 fail=0`, `unstuck 6 stale 0`; Mitte-Einheit steht wie in Runde 7 exakt auf `(144,6416)` (Spawnpunkt) mit `order=0`; Gebäude schon **beim Bau** verschoben (`built off cw 0/-64 ccw -192/-64 mid 128/-128 EYT -128/-256`), ohne Einheiten in der Nähe (`units near before 0`), identisch zu Runde 8. Details: [`handover/2026-12-28_6player_playtest_round9/REPORT.md`](handover/2026-12-28_6player_playtest_round9/REPORT.md).
 - **Fixed – Einheiten bleiben trotz Befehl im Leerlauf:** Fast alle Lane-Einheiten nehmen den Laufbefehl an und stehen sofort wieder (WC3 findet von ihrem Platz aus keinen Weg). Der Anti-Stuck aus Runde 8 griff nur bei Einheiten mit Befehl. Jetzt auch für solche Einheiten: nach 2 s an Ort und Stelle neu platziert, nach 4 s 384 Richtung Wegpunkt, nach 6 s auf den Wegpunkt; danach laufen sie auf der freien Lane weiter (Simulation).
