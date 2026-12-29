@@ -1,0 +1,38 @@
+12/27 15:31:38.895  GameMain Started
+12/27 15:31:38.895  Command Line: "C:\Users\Seb\Downloads\lan-20250418T145748Z-001\lan\Warcraft III\Warcraft III.exe" 
+12/27 15:31:38.895  Current Directory: "C:\Users\Seb\Downloads\lan-20250418T145748Z-001\lan\Warcraft III"
+12/27 15:31:39.981  Telemetry Launch Info:
+
+Warcraft III.exeexplorer.exe"W3XP*W3XP
+
+12/27 15:32:50.491  Gx - Texture Width & Height should both be multiple of 4, otherwise there could be wrong behaviors
+Current Width: 480, Height: 270
+
+12/27 15:33:11.366  NGDP Diagnostic Log:
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/lightningball.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/lightningball.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/lightningball.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/lightningball.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/ground/icesplat_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple01_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.blp'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.tga'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.tga'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.tga'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.tga'
+12/27 15:33:11.366  [20261227T15:33:09] {1eec} ERR: traversal not supported by VFSFileTree::Open(), requested path '_hd.w3mod:textures/fx/flare/flaresimple02_bw.tga'
